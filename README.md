@@ -72,10 +72,10 @@ Errors use the standard [problem details](https://www.rfc-editor.org/rfc/rfc9457
 Try it while the server runs:
 
 ```bash
-# Create a habit
+# Create a habit: piano, every day
 curl -X PUT http://localhost:8080/api/habits/0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a \
   -H 'Content-Type: application/json' \
-  -d '{"name": "Drink water", "frequency": {"times": 3, "cadence": "DAILY"}}'
+  -d '{"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}'
 
 # Check it in
 curl -X PUT http://localhost:8080/api/check-ins/7d1f4b2e-3a5c-4e6f-8a9b-0c1d2e3f4a5b \
