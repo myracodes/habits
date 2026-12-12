@@ -14,7 +14,7 @@ import { ProgressRing } from "../shared/progress-ring";
     imports: [NgTemplateOutlet, ProgressRing, RouterLink],
     templateUrl: "./habit-card.html",
     styleUrl: "./habit-card.scss",
-    host: { "[class.completed]": "habit().progress.completed" },
+    host: { class: "card", "[class.completed]": "habit().progress.completed" },
 })
 export class HabitCard {
     readonly habit = input.required<HabitProgress>();

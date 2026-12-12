@@ -17,11 +17,11 @@ circle {
 }
 
 .track {
-    stroke: var(--color-track);
+    stroke: var(--color-line);
 }
 
 .fill {
-    stroke: var(--color-primary);
+    stroke: var(--color-accent);
     stroke-linecap: round;
     transition: stroke-dasharray 300ms ease-out;
 

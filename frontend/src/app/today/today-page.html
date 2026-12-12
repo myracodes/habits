@@ -1,5 +1,5 @@
 <header class="header">
-    <div class="title">
+    <div class="title-row">
         <div>
             <p class="date">{{ store.day() | date: "EEEE d MMMM" }}</p>
             <h1>Today</h1>
@@ -19,7 +19,7 @@
 </header>
 
 @if (store.refused()) {
-    <div class="error" role="alert">
+    <div class="card error" role="alert">
         <p>A change could not be saved, so it was taken back.</p>
         <button class="text-button" type="button" (click)="dismissRefused()">Dismiss</button>
     </div>

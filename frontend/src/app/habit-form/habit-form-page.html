@@ -1,6 +1,8 @@
 <header class="header">
     <a class="text-button" routerLink="/">Cancel</a>
-    <h1>{{ habitId() ? "Edit habit" : "New habit" }}</h1>
+    <div class="title-row">
+        <h1>{{ habitId() ? "Edit habit" : "New habit" }}</h1>
+    </div>
 </header>
 
 @if (view() === "missing") {
@@ -12,7 +14,7 @@
     <p class="message appear-late" role="status">Loading…</p>
 } @else {
     <!-- [formRoot] sends the form on submit, after marking every field as touched. -->
-    <form class="form" [formRoot]="habitForm">
+    <form class="card form" [formRoot]="habitForm">
         @let nameErrors = habitForm.name().touched() ? habitForm.name().errors() : [];
         <div class="field">
             <label for="habit-name">Name</label>
@@ -58,7 +60,7 @@
         </fieldset>
 
         <div class="actions">
-            <button class="button" type="submit" [disabled]="habitForm().submitting()">
+            <button class="button primary" type="submit" [disabled]="habitForm().submitting()">
                 {{ habitForm().submitting() ? "Saving…" : "Save" }}
             </button>
             @if (habitId()) {

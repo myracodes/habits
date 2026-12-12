@@ -23,7 +23,7 @@
     </button>
     @if (habit().progress.done > 0) {
         <button
-            class="undo"
+            class="text-button undo"
             type="button"
             [attr.aria-label]="'Undo the last check-in of ' + habit().name"
             (click)="undo.emit()"
