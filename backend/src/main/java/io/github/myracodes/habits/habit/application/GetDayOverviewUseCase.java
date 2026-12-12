@@ -6,12 +6,14 @@ import io.github.myracodes.habits.habit.domain.Cadence;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.Habit;
+import io.github.myracodes.habits.habit.domain.HabitId;
+import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 
 /**
- * All habits with their progress on a given day, sorted by name: the data of the "Today" screen.
+ * All the user's habits with their progress on a given day, sorted by name: the data of the "Today" screen.
  */
 public class GetDayOverviewUseCase {
 
@@ -23,10 +25,12 @@ public class GetDayOverviewUseCase {
         this.checkIns = checkIns;
     }
 
-    public List<HabitProgress> overviewOn(LocalDate day) {
+    public List<HabitProgress> overviewOn(UserId user, LocalDate day) {
+        List<Habit> userHabits = habits.findAllOwnedBy(user);
         // One query for every habit, rather than one per habit.
-        List<CheckIn> recentCheckIns = checkIns.findWithin(allPeriodsContaining(day));
-        return habits.findAll().stream()
+        List<HabitId> habitIds = userHabits.stream().map(Habit::getId).toList();
+        List<CheckIn> recentCheckIns = checkIns.findWithin(habitIds, allPeriodsContaining(day));
+        return userHabits.stream()
                 .sorted(Comparator.comparing(Habit::getName, String.CASE_INSENSITIVE_ORDER))
                 .map(habit -> new HabitProgress(habit, habit.progressOn(day, recentCheckIns)))
                 .toList();

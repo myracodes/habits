@@ -10,8 +10,10 @@ import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
+import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * Contract of the {@link CheckInRepository} port: what every adapter must do.
  *
  * <p>With PostgreSQL, other tests may have stored check-ins on the same days:
- * assertions only look at the check-ins of this test's habit.
+ * assertions only look at the check-ins of this test's habits.
  */
 public abstract class CheckInRepositoryContract {
 
@@ -27,6 +29,7 @@ public abstract class CheckInRepositoryContract {
     private static final LocalDate SUNDAY = LocalDate.of(2026, DECEMBER, 13);
     private static final DateRange WEEK = new DateRange(MONDAY, SUNDAY);
 
+    private final UserId owner = new UserId(UUID.randomUUID());
     private Habit habit;
 
     protected abstract HabitRepository habits();
@@ -36,7 +39,7 @@ public abstract class CheckInRepositoryContract {
     @BeforeEach
     void storeAHabit() {
         // A check-in always belongs to an existing habit: the database refuses it otherwise.
-        habit = Habit.create("Drink water", Frequency.daily(3));
+        habit = Habit.create(owner, "Drink water", Frequency.daily(3));
         habits().save(habit);
     }
 
@@ -61,7 +64,7 @@ public abstract class CheckInRepositoryContract {
         checkIns().save(checkIn);
         checkIns().save(checkIn);
 
-        assertThat(ofThisHabit(checkIns().findWithin(WEEK))).containsExactly(checkIn);
+        assertThat(ofThisHabitWithin(WEEK)).containsExactly(checkIn);
     }
 
     @Test
@@ -75,7 +78,30 @@ public abstract class CheckInRepositoryContract {
         checkIns().save(lastDay);
         checkIns().save(dayAfter);
 
-        assertThat(ofThisHabit(checkIns().findWithin(WEEK))).containsExactlyInAnyOrder(firstDay, lastDay);
+        assertThat(ofThisHabitWithin(WEEK)).containsExactlyInAnyOrder(firstDay, lastDay);
+    }
+
+    @Test
+    void findWithinIncludesOnlyTheGivenHabits() {
+        Habit otherHabit = Habit.create(owner, "Exercise", Frequency.daily(1));
+        Habit notAsked = Habit.create(owner, "Piano", Frequency.daily(1));
+        habits().save(otherHabit);
+        habits().save(notAsked);
+        CheckIn checkInOfThisHabit = checkInOn(MONDAY);
+        CheckIn checkInOfOtherHabit = new CheckIn(CheckInId.newId(), otherHabit.getId(), MONDAY);
+        checkIns().save(checkInOfThisHabit);
+        checkIns().save(checkInOfOtherHabit);
+        checkIns().save(new CheckIn(CheckInId.newId(), notAsked.getId(), MONDAY));
+
+        assertThat(checkIns().findWithin(List.of(habit.getId(), otherHabit.getId()), WEEK))
+                .containsExactlyInAnyOrder(checkInOfThisHabit, checkInOfOtherHabit);
+    }
+
+    @Test
+    void findWithinFindsNothingWithoutHabits() {
+        checkIns().save(checkInOn(MONDAY));
+
+        assertThat(checkIns().findWithin(List.of(), WEEK)).isEmpty();
     }
 
     @Test
@@ -87,12 +113,12 @@ public abstract class CheckInRepositoryContract {
 
         checkIns().deleteById(removed.id());
 
-        assertThat(ofThisHabit(checkIns().findWithin(WEEK))).containsExactly(kept);
+        assertThat(ofThisHabitWithin(WEEK)).containsExactly(kept);
     }
 
     @Test
     void deleteByHabitIdRemovesOnlyTheCheckInsOfThatHabit() {
-        Habit otherHabit = Habit.create("Exercise", Frequency.daily(1));
+        Habit otherHabit = Habit.create(owner, "Exercise", Frequency.daily(1));
         habits().save(otherHabit);
         CheckIn checkInOfThisHabit = checkInOn(MONDAY);
         CheckIn checkInOfOtherHabit = new CheckIn(CheckInId.newId(), otherHabit.getId(), MONDAY);
@@ -109,10 +135,8 @@ public abstract class CheckInRepositoryContract {
         return new CheckIn(CheckInId.newId(), habit.getId(), date);
     }
 
-    private List<CheckIn> ofThisHabit(List<CheckIn> checkIns) {
-        return checkIns.stream()
-                .filter(checkIn -> checkIn.habitId().equals(habit.getId()))
-                .toList();
+    private List<CheckIn> ofThisHabitWithin(DateRange range) {
+        return checkIns().findWithin(List.of(habit.getId()), range);
     }
 
 }

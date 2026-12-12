@@ -52,8 +52,8 @@ public class HabitConfiguration {
     }
 
     @Bean
-    public UndoCheckInUseCase undoCheckInUseCase(CheckInRepository checkIns) {
-        return new UndoCheckInUseCase(checkIns);
+    public UndoCheckInUseCase undoCheckInUseCase(HabitRepository habits, CheckInRepository checkIns) {
+        return new UndoCheckInUseCase(habits, checkIns);
     }
 
     @Bean

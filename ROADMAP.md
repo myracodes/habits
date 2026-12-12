@@ -16,7 +16,8 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 4a | Angular app: setup, theme, "Today" screen that reads the day from the API | ✅ |
 | 4b | Habits from the app: create, edit, delete, check in and undo, with optimistic UI | ✅ |
 | 4c | Offline: local cache and persistent sync queue (IndexedDB) | ✅ |
-| 5 | Sign-in: Supabase Auth and Spring Security | ⬜ |
+| 5a | Sign-in on the backend: Supabase tokens checked by Spring Security, data per user | ✅ |
+| 5b | Sign-in in the app: sign-in screen, token sent with each call, sign-out | 🚧 |
 | 6 | Gamification | ⬜ |
 | 7 | Dashboards: week, month, year | ⬜ |
 | 8 | Deployment and install on the iPhone (PWA) | ⬜ |
@@ -70,8 +71,8 @@ The app never waits for the server: the server may be asleep (about a minute to 
 ### Account and security
 
 - [ ] Sign-in with Supabase Auth (email and password, or magic link)
-- [ ] The backend checks Supabase tokens (OAuth2 resource server)
-- [ ] Each user only sees their own data
+- [x] The backend checks Supabase tokens (OAuth2 resource server)
+- [x] Each user only sees their own data
 - [ ] Habit tables are not exposed by Supabase's auto-generated API: the app goes through the Java backend
 - [ ] Delete my account and all my data
 - [ ] Secrets in environment variables, never in git

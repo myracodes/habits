@@ -8,6 +8,8 @@ import io.github.myracodes.habits.habit.domain.Cadence;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
+import io.github.myracodes.habits.user.domain.UserId;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -17,19 +19,24 @@ import org.junit.jupiter.params.provider.EnumSource;
  * Each adapter has a test class that extends this one, so the in-memory adapter used by the
  * use case tests is checked against the same rules as PostgreSQL.
  *
- * <p>With PostgreSQL, other tests may have stored habits too: assertions never assume an empty storage.
+ * <p>With PostgreSQL, other tests may have stored habits too: each test has its own random users,
+ * and assertions never assume an empty storage.
  */
 public abstract class HabitRepositoryContract {
+
+    private final UserId owner = new UserId(UUID.randomUUID());
+    private final UserId otherUser = new UserId(UUID.randomUUID());
 
     protected abstract HabitRepository habits();
 
     @Test
     void findsASavedHabitById() {
-        Habit habit = Habit.create("Drink water", Frequency.daily(3));
+        Habit habit = Habit.create(owner, "Drink water", Frequency.daily(3));
 
         habits().save(habit);
 
         Habit found = habits().findById(habit.getId()).orElseThrow();
+        assertThat(found.getOwnerId()).isEqualTo(owner);
         assertThat(found.getName()).isEqualTo("Drink water");
         assertThat(found.getFrequency()).isEqualTo(Frequency.daily(3));
     }
@@ -37,7 +44,7 @@ public abstract class HabitRepositoryContract {
     @ParameterizedTest
     @EnumSource(Cadence.class)
     void storesEveryCadence(Cadence cadence) {
-        Habit habit = Habit.create("Exercise", new Frequency(2, cadence));
+        Habit habit = Habit.create(owner, "Exercise", new Frequency(2, cadence));
 
         habits().save(habit);
 
@@ -47,7 +54,7 @@ public abstract class HabitRepositoryContract {
     @Test
     void storesANameOfMaximumLength() {
         String longestName = "a".repeat(Habit.MAX_NAME_LENGTH);
-        Habit habit = Habit.create(longestName, Frequency.daily(1));
+        Habit habit = Habit.create(owner, longestName, Frequency.daily(1));
 
         habits().save(habit);
 
@@ -61,7 +68,7 @@ public abstract class HabitRepositoryContract {
 
     @Test
     void savingAgainReplacesTheStoredHabit() {
-        Habit habit = Habit.create("Sing", Frequency.weekly(1));
+        Habit habit = Habit.create(owner, "Sing", Frequency.weekly(1));
         habits().save(habit);
 
         habit.rename("Singing practice");
@@ -74,8 +81,21 @@ public abstract class HabitRepositoryContract {
     }
 
     @Test
+    void savingWithTheIdOfAnotherUsersHabitChangesNothing() {
+        Habit habit = Habit.create(owner, "Sing", Frequency.weekly(1));
+        habits().save(habit);
+
+        habits().save(new Habit(habit.getId(), otherUser, "Something else", Frequency.daily(1)));
+
+        Habit found = habits().findById(habit.getId()).orElseThrow();
+        assertThat(found.getOwnerId()).isEqualTo(owner);
+        assertThat(found.getName()).isEqualTo("Sing");
+        assertThat(found.getFrequency()).isEqualTo(Frequency.weekly(1));
+    }
+
+    @Test
     void changingAFoundHabitChangesNothingUntilItIsSaved() {
-        Habit habit = Habit.create("Sing", Frequency.weekly(1));
+        Habit habit = Habit.create(owner, "Sing", Frequency.weekly(1));
         habits().save(habit);
 
         habits().findById(habit.getId()).orElseThrow().rename("Something else");
@@ -84,18 +104,25 @@ public abstract class HabitRepositoryContract {
     }
 
     @Test
-    void findAllIncludesEverySavedHabit() {
-        Habit water = Habit.create("Drink water", Frequency.daily(3));
-        Habit exercise = Habit.create("Exercise", Frequency.daily(1));
+    void findAllOwnedByFindsOnlyTheHabitsOfThatUser() {
+        Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
+        Habit exercise = Habit.create(owner, "Exercise", Frequency.daily(1));
+        Habit otherUsersHabit = Habit.create(otherUser, "Piano", Frequency.daily(1));
         habits().save(water);
         habits().save(exercise);
+        habits().save(otherUsersHabit);
 
-        assertThat(habits().findAll()).contains(water, exercise);
+        assertThat(habits().findAllOwnedBy(owner)).containsExactlyInAnyOrder(water, exercise);
+    }
+
+    @Test
+    void findAllOwnedByFindsNothingForAUserWithoutHabits() {
+        assertThat(habits().findAllOwnedBy(new UserId(UUID.randomUUID()))).isEmpty();
     }
 
     @Test
     void deleteRemovesTheHabit() {
-        Habit habit = Habit.create("Sing", Frequency.weekly(1));
+        Habit habit = Habit.create(owner, "Sing", Frequency.weekly(1));
         habits().save(habit);
 
         habits().deleteById(habit.getId());

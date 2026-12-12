@@ -3,6 +3,7 @@ package io.github.myracodes.habits.habit.adapter.in.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.myracodes.habits.IntegrationTest;
+import io.github.myracodes.habits.security.SignedInUser;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -18,19 +19,21 @@ class DayOverviewControllerTest {
     @Autowired
     private MockMvcTester mvc;
 
+    // A new user for each test: the overview only shows the habits of this test.
+    private final SignedInUser user = SignedInUser.random();
+
     @Test
     void givesEachHabitWithItsProgressOnThatDay() {
         UUID habitId = UUID.randomUUID();
-        putHabit(habitId, """
+        putHabit(user, habitId, """
                 {"name": "Sing", "frequency": {"times": 2, "cadence": "WEEKLY"}}
                 """);
         UUID checkInId = checkIn(habitId, "2026-12-07");
 
-        // Other tests share the same database: look for this habit only, by its id.
-        assertThat(mvc.get().uri("/api/days/2026-12-12"))
+        assertThat(mvc.get().uri("/api/days/2026-12-12").with(user))
                 .hasStatusOk()
                 .bodyJson()
-                .extractingPath("$.habits[?(@.id == '%s')].progress".formatted(habitId))
+                .extractingPath("$.habits[*].progress")
                 .asArray()
                 .singleElement()
                 .isEqualTo(Map.of(
@@ -46,12 +49,30 @@ class DayOverviewControllerTest {
     }
 
     @Test
-    void rejectsADateThatDoesNotExist() {
-        assertThat(mvc.get().uri("/api/days/2026-13-45")).hasStatus(HttpStatus.BAD_REQUEST);
+    void givesOnlyTheHabitsOfTheSignedInUser() {
+        putHabit(user, UUID.randomUUID(), """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+        putHabit(SignedInUser.random(), UUID.randomUUID(), """
+                {"name": "Duolingo", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+
+        assertThat(mvc.get().uri("/api/days/2026-12-12").with(user))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.habits[*].name")
+                .asArray()
+                .containsExactly("Piano");
     }
 
-    private void putHabit(UUID habitId, String json) {
+    @Test
+    void rejectsADateThatDoesNotExist() {
+        assertThat(mvc.get().uri("/api/days/2026-13-45").with(user)).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    private void putHabit(SignedInUser owner, UUID habitId, String json) {
         assertThat(mvc.put().uri("/api/habits/{habitId}", habitId)
+                .with(owner)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
                 .hasStatusOk();
@@ -60,6 +81,7 @@ class DayOverviewControllerTest {
     private UUID checkIn(UUID habitId, String date) {
         UUID checkInId = UUID.randomUUID();
         assertThat(mvc.put().uri("/api/check-ins/{checkInId}", checkInId)
+                .with(user)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"habitId": "%s", "date": "%s"}

@@ -4,6 +4,7 @@ import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.HabitId;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,8 +15,8 @@ public interface CheckInRepository {
 
     Optional<CheckIn> findById(CheckInId id);
 
-    /** Check-ins of all habits whose date is within the range. */
-    List<CheckIn> findWithin(DateRange range);
+    /** Check-ins of these habits whose date is within the range. */
+    List<CheckIn> findWithin(Collection<HabitId> habitIds, DateRange range);
 
     void save(CheckIn checkIn);
 

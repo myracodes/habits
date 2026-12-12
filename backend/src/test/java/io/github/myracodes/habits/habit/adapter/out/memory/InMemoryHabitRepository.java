@@ -3,6 +3,7 @@ package io.github.myracodes.habits.habit.adapter.out.memory;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
+import io.github.myracodes.habits.user.domain.UserId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,12 +26,19 @@ public class InMemoryHabitRepository implements HabitRepository {
     }
 
     @Override
-    public List<Habit> findAll() {
-        return habitsById.values().stream().map(InMemoryHabitRepository::copyOf).toList();
+    public List<Habit> findAllOwnedBy(UserId owner) {
+        return habitsById.values().stream()
+                .filter(habit -> habit.isOwnedBy(owner))
+                .map(InMemoryHabitRepository::copyOf)
+                .toList();
     }
 
     @Override
     public void save(Habit habit) {
+        Habit stored = habitsById.get(habit.getId());
+        if (stored != null && !stored.isOwnedBy(habit.getOwnerId())) {
+            return;
+        }
         habitsById.put(habit.getId(), copyOf(habit));
     }
 
@@ -40,7 +48,7 @@ public class InMemoryHabitRepository implements HabitRepository {
     }
 
     private static Habit copyOf(Habit habit) {
-        return new Habit(habit.getId(), habit.getName(), habit.getFrequency());
+        return new Habit(habit.getId(), habit.getOwnerId(), habit.getName(), habit.getFrequency());
     }
 
 }

@@ -5,6 +5,7 @@ import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.HabitId;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,8 +25,9 @@ public class InMemoryCheckInRepository implements CheckInRepository {
     }
 
     @Override
-    public List<CheckIn> findWithin(DateRange range) {
+    public List<CheckIn> findWithin(Collection<HabitId> habitIds, DateRange range) {
         return checkInsById.values().stream()
+                .filter(checkIn -> habitIds.contains(checkIn.habitId()))
                 .filter(checkIn -> range.contains(checkIn.date()))
                 .toList();
     }

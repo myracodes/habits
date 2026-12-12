@@ -10,8 +10,10 @@ import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
+import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class GetDayOverviewUseCaseTest {
@@ -23,19 +25,20 @@ class GetDayOverviewUseCaseTest {
     private final InMemoryHabitRepository habits = new InMemoryHabitRepository();
     private final InMemoryCheckInRepository checkIns = new InMemoryCheckInRepository();
     private final GetDayOverviewUseCase getDayOverview = new GetDayOverviewUseCase(habits, checkIns);
+    private final UserId user = new UserId(UUID.randomUUID());
 
     @Test
     void isEmptyWhenThereAreNoHabits() {
-        assertThat(getDayOverview.overviewOn(TUESDAY_DECEMBER_1)).isEmpty();
+        assertThat(getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1)).isEmpty();
     }
 
     @Test
     void sortsHabitsByNameIgnoringCase() {
-        habits.save(Habit.create("Sing", Frequency.weekly(1)));
-        habits.save(Habit.create("drink water", Frequency.daily(3)));
-        habits.save(Habit.create("Exercise", Frequency.daily(1)));
+        habits.save(Habit.create(user, "Sing", Frequency.weekly(1)));
+        habits.save(Habit.create(user, "drink water", Frequency.daily(3)));
+        habits.save(Habit.create(user, "Exercise", Frequency.daily(1)));
 
-        List<HabitProgress> overview = getDayOverview.overviewOn(TUESDAY_DECEMBER_1);
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
 
         assertThat(overview)
                 .extracting(line -> line.habit().getName())
@@ -44,15 +47,15 @@ class GetDayOverviewUseCaseTest {
 
     @Test
     void givesTheProgressOfEachHabitOnTheDay() {
-        Habit water = Habit.create("Drink water", Frequency.daily(3));
-        Habit exercise = Habit.create("Exercise", Frequency.daily(1));
+        Habit water = Habit.create(user, "Drink water", Frequency.daily(3));
+        Habit exercise = Habit.create(user, "Exercise", Frequency.daily(1));
         habits.save(water);
         habits.save(exercise);
         checkIn(water, TUESDAY_DECEMBER_1);
         checkIn(water, TUESDAY_DECEMBER_1);
         checkIn(water, MONDAY_NOVEMBER_30);
 
-        List<HabitProgress> overview = getDayOverview.overviewOn(TUESDAY_DECEMBER_1);
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
 
         assertThat(overview)
                 .extracting(line -> line.progress().done())
@@ -61,13 +64,25 @@ class GetDayOverviewUseCaseTest {
 
     @Test
     void countsWeeklyCheckInsMadeInThePreviousMonth() {
-        Habit singing = Habit.create("Sing", Frequency.weekly(1));
+        Habit singing = Habit.create(user, "Sing", Frequency.weekly(1));
         habits.save(singing);
         checkIn(singing, MONDAY_NOVEMBER_30);
 
-        List<HabitProgress> overview = getDayOverview.overviewOn(TUESDAY_DECEMBER_1);
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
 
         assertThat(overview.getFirst().progress().isCompleted()).isTrue();
+    }
+
+    @Test
+    void leavesOutTheHabitsOfOtherUsers() {
+        habits.save(Habit.create(user, "Piano", Frequency.daily(1)));
+        habits.save(Habit.create(new UserId(UUID.randomUUID()), "Duolingo", Frequency.daily(1)));
+
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+
+        assertThat(overview)
+                .extracting(line -> line.habit().getName())
+                .containsExactly("Piano");
     }
 
     private void checkIn(Habit habit, LocalDate date) {

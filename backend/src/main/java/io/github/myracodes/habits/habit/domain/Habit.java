@@ -1,37 +1,48 @@
 package io.github.myracodes.habits.habit.domain;
 
+import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Something the user wants to do regularly, e.g. "Drink water" 3 times a day.
+ * Something a user wants to do regularly, e.g. "Piano" once a day.
  *
  * <p>A habit is an entity: it keeps its identity when its name or frequency changes,
- * so two habits are equal when they have the same id.
+ * so two habits are equal when they have the same id. It always belongs to the same user.
  */
 public class Habit {
 
     public static final int MAX_NAME_LENGTH = 100;
 
     private final HabitId id;
+    private final UserId ownerId;
     private String name;
     private Frequency frequency;
 
-    public Habit(HabitId id, String name, Frequency frequency) {
+    public Habit(HabitId id, UserId ownerId, String name, Frequency frequency) {
         this.id = Objects.requireNonNull(id, "id must not be null");
+        this.ownerId = Objects.requireNonNull(ownerId, "ownerId must not be null");
         this.name = validName(name);
         this.frequency = Objects.requireNonNull(frequency, "frequency must not be null");
     }
 
     /** Creates a new habit with a freshly generated id. */
-    public static Habit create(String name, Frequency frequency) {
-        return new Habit(HabitId.newId(), name, frequency);
+    public static Habit create(UserId ownerId, String name, Frequency frequency) {
+        return new Habit(HabitId.newId(), ownerId, name, frequency);
     }
 
     public HabitId getId() {
         return id;
+    }
+
+    public UserId getOwnerId() {
+        return ownerId;
+    }
+
+    public boolean isOwnedBy(UserId user) {
+        return ownerId.equals(user);
     }
 
     public String getName() {
@@ -87,7 +98,8 @@ public class Habit {
 
     @Override
     public String toString() {
-        return "Habit[id=" + id.value() + ", name=" + name + ", frequency=" + frequency + "]";
+        return "Habit[id=" + id.value() + ", ownerId=" + ownerId.value() + ", name=" + name
+                + ", frequency=" + frequency + "]";
     }
 
 }

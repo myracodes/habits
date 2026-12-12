@@ -5,6 +5,7 @@ import io.github.myracodes.habits.habit.domain.Cadence;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
+import io.github.myracodes.habits.user.domain.UserId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -24,17 +25,20 @@ public class PostgresHabitRepository implements HabitRepository {
         this.jdbc = jdbc;
     }
 
+    private static final String COLUMNS = "id, owner_id, name, frequency_times, frequency_cadence";
+
     @Override
     public Optional<Habit> findById(HabitId id) {
-        return jdbc.sql("SELECT id, name, frequency_times, frequency_cadence FROM habit WHERE id = :id")
+        return jdbc.sql("SELECT " + COLUMNS + " FROM habit WHERE id = :id")
                 .param("id", id.value())
                 .query(PostgresHabitRepository::toHabit)
                 .optional();
     }
 
     @Override
-    public List<Habit> findAll() {
-        return jdbc.sql("SELECT id, name, frequency_times, frequency_cadence FROM habit")
+    public List<Habit> findAllOwnedBy(UserId owner) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM habit WHERE owner_id = :ownerId")
+                .param("ownerId", owner.value())
                 .query(PostgresHabitRepository::toHabit)
                 .list();
     }
@@ -42,18 +46,21 @@ public class PostgresHabitRepository implements HabitRepository {
     /**
      * "Upsert" in one statement: inserts the habit, or updates it if the id already exists.
      * Two identical requests arriving at the same time cannot create the habit twice.
+     * The WHERE clause is a last line of defence: a habit of another owner is never overwritten.
      */
     @Override
     public void save(Habit habit) {
         jdbc.sql("""
-                INSERT INTO habit (id, name, frequency_times, frequency_cadence)
-                VALUES (:id, :name, :times, :cadence)
+                INSERT INTO habit (id, owner_id, name, frequency_times, frequency_cadence)
+                VALUES (:id, :ownerId, :name, :times, :cadence)
                 ON CONFLICT (id) DO UPDATE
                 SET name = EXCLUDED.name,
                     frequency_times = EXCLUDED.frequency_times,
                     frequency_cadence = EXCLUDED.frequency_cadence
+                WHERE habit.owner_id = EXCLUDED.owner_id
                 """)
                 .param("id", habit.getId().value())
+                .param("ownerId", habit.getOwnerId().value())
                 .param("name", habit.getName())
                 .param("times", habit.getFrequency().times())
                 .param("cadence", habit.getFrequency().cadence().name())
@@ -71,7 +78,11 @@ public class PostgresHabitRepository implements HabitRepository {
         Frequency frequency = new Frequency(
                 row.getInt("frequency_times"),
                 Cadence.valueOf(row.getString("frequency_cadence")));
-        return new Habit(new HabitId(row.getObject("id", UUID.class)), row.getString("name"), frequency);
+        return new Habit(
+                new HabitId(row.getObject("id", UUID.class)),
+                new UserId(row.getObject("owner_id", UUID.class)),
+                row.getString("name"),
+                frequency);
     }
 
 }

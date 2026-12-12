@@ -8,6 +8,7 @@ import io.github.myracodes.habits.habit.domain.HabitId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,8 +34,17 @@ public class PostgresCheckInRepository implements CheckInRepository {
     }
 
     @Override
-    public List<CheckIn> findWithin(DateRange range) {
-        return jdbc.sql("SELECT id, habit_id, date FROM check_in WHERE date BETWEEN :start AND :end")
+    public List<CheckIn> findWithin(Collection<HabitId> habitIds, DateRange range) {
+        // "IN ()" is not valid SQL: without habits, there is nothing to look for.
+        if (habitIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.sql("""
+                SELECT id, habit_id, date FROM check_in
+                WHERE habit_id IN (:habitIds) AND date BETWEEN :start AND :end
+                """)
+                // A list parameter becomes one placeholder per value: IN (?, ?, ?).
+                .param("habitIds", habitIds.stream().map(HabitId::value).toList())
                 .param("start", range.start())
                 .param("end", range.end())
                 .query(PostgresCheckInRepository::toCheckIn)

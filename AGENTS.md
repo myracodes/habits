@@ -42,6 +42,8 @@ io.github.myracodes.habits.<feature>
         └── memory/          in-memory adapters, in src/test only: fast use case tests
 ```
 
+Two packages are shared by the features: `user/domain` (`UserId`, the id of the signed-in user) and `security` (Spring Security: which requests need a token, how tokens are checked).
+
 - Dependencies point inwards: `adapter` → `application` → `domain`, never the other way.
 - `domain` is pure Java: no Spring, JPA or Jackson annotations, no framework import. It is tested without starting anything.
 - `application` is pure Java too: it only uses Java and the domain.
@@ -57,8 +59,17 @@ io.github.myracodes.habits.<feature>
 - Writes use `PUT` on a client-generated id (create or update), so they are idempotent. `DELETE` answers 204, even when there was nothing to delete.
 - Request and response bodies are records in `adapter/in/web` (DTOs), converted with `from(...)` and `toDomain()`. Domain objects are never serialised directly.
 - DTOs only check that fields are present (`@NotNull`, `@Valid`). Business rules stay in the domain.
-- Errors use the problem details format (RFC 9457), mapped in `ApiExceptionHandler`: 400 invalid value, 404 not found, 409 conflict.
+- Errors use the problem details format (RFC 9457), mapped in `ApiExceptionHandler`: 400 invalid value, 404 not found, 409 conflict. Spring Security answers 401, without a body, when the token is missing or invalid.
 - Dates in URLs and JSON use the ISO format: `2026-12-12`.
+
+## Security
+
+- Users sign in with Supabase Auth, in the app. The API never sees passwords: every call carries the user's Supabase access token (`Authorization: Bearer <token>`), a JWT.
+- The API is an OAuth2 resource server: it checks each token with the public keys that Supabase publishes (JWKS), so no secret is needed. A valid token is signed by the project's key (ES256 or RS256), not expired, issued by the project (`iss`), for a signed-in user (`aud` is `authenticated`), about a user whose id (`sub`) is a UUID. See `SupabaseTokens`.
+- Controllers receive the user with `@AuthenticationPrincipal UserId user`, and give it to the use case, first argument.
+- Each user only sees their own data. Every habit has an owner. Use cases check it with `isOwnedBy`; lists are filtered by owner in SQL; the upsert never changes the owner of an existing habit.
+- Another user's habit answers as if it did not exist: 404, or 204 for `DELETE`. Never 403: the answer must not tell that the id is taken.
+- Public values may be committed: the Supabase project URL and its publishable key, which every browser receives. Secret values never: secret or service role keys, JWT secrets, database passwords.
 
 ## Database
 
@@ -87,6 +98,7 @@ io.github.myracodes.habits.<feature>
 - Tests that start Spring use `@IntegrationTest`: one shared context, with a throwaway PostgreSQL started by Testcontainers. Docker must be running.
 - The API is tested with `@IntegrationTest` and `MockMvcTester`. A `MockMvcTester` request is only sent when it is asserted or when `.exchange()` is called: helpers that prepare data must call `.exchange()`.
 - Tests that share the Spring context also share its data: use random ids, and look for your own data by id.
+- `@IntegrationTest` checks tokens as in production, but against a fake Supabase (`TestTokens`), whose public key is served without network. Requests sign in with `.with(user)`, where `user` is a `SignedInUser.random()`: each test has its own users, so it only sees its own habits.
 - After a test, check that it fails for the right reason: break the code on purpose, run the test, then restore the code.
 - Test names describe the expected behaviour, e.g. `rejectsBlankName`.
 - Run `./mvnw test` in `backend/` and `npm test` in `frontend/` before each commit: all tests must pass.
