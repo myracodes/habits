@@ -20,7 +20,7 @@ class HelloControllerTest {
                 .hasStatusOk()
                 .bodyJson()
                 .extractingPath("$.message")
-                .isEqualTo("Bonjour Alice !");
+                .isEqualTo("Hello, Alice!");
     }
 
     @Test
@@ -29,7 +29,7 @@ class HelloControllerTest {
                 .hasStatusOk()
                 .bodyJson()
                 .extractingPath("$.message")
-                .isEqualTo("Bonjour toi !");
+                .isEqualTo("Hello, world!");
     }
 
 }
