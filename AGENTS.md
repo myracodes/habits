@@ -65,7 +65,7 @@ io.github.myracodes.habits.<feature>
 - PostgreSQL, accessed with plain SQL through Spring's `JdbcClient`, not JPA: the domain stays free of persistence annotations, and queries stay explicit (upserts, date ranges, statistics).
 - The schema only changes through Flyway migrations in `backend/src/main/resources/db/migration`, named `V<number>__<description>.sql`. Never edit a migration once committed: add a new one.
 - Writes are idempotent in the database too, with `ON CONFLICT`: two identical requests at the same time are stored once.
-- Local database: `docker compose up -d` in `backend/`. Keep the same PostgreSQL major version in `compose.yaml`, `TestcontainersConfiguration` and production.
+- Local database: `compose.yaml` in `backend/`, started and stopped by Spring Boot's Docker Compose support with `./mvnw spring-boot:run` (development only, not in tests or in the production jar). Keep the same PostgreSQL major version in `compose.yaml`, `TestcontainersConfiguration` and production.
 - Connection settings come from environment variables in production (`DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`). Never commit real credentials.
 
 ## Java code

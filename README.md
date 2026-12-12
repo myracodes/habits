@@ -21,15 +21,15 @@ habits/
 
 ## Run the backend
 
-Prerequisites: Java 25 and Docker. Maven does not need to be installed: the `mvnw` script downloads it.
+Prerequisites: Java 25 and Docker (running). Maven does not need to be installed: the `mvnw` script downloads it.
 
 ```bash
 cd backend
-docker compose up -d     # starts the local PostgreSQL database (its data is kept between runs)
-./mvnw spring-boot:run   # starts the API on http://localhost:8080 (Flyway creates the tables)
-./mvnw test              # runs the tests (Docker must be running: they use their own database)
-docker compose down      # stops the database (add -v to also delete its data)
+./mvnw spring-boot:run   # starts the local database and the API on http://localhost:8080; Ctrl+C stops both
+./mvnw test              # runs the tests, on their own throwaway database
 ```
+
+The local PostgreSQL database is described in `compose.yaml`. Spring Boot starts it with Docker Compose when the API starts, and stops it when the API stops; its data is kept between runs. To delete that data: `docker compose down -v`.
 
 ## API
 

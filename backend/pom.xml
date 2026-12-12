@@ -60,6 +60,14 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
+        <!-- Local development only: `./mvnw spring-boot:run` starts the database from
+             compose.yaml and connects to it. Left out of the production jar and of tests. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-docker-compose</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Test tools: JUnit, AssertJ, MockMvc (only used by tests) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
