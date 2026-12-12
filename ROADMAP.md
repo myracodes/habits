@@ -9,7 +9,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | # | Step | Status |
 |---|---|---|
 | 1 | Backend setup: Spring Boot project, first endpoint, first tests | ✅ |
-| 2 | Habit domain in pure Java: habits, frequencies, check-ins, progress | 🚧 |
+| 2 | Habit domain in pure Java: habits, frequencies, check-ins, progress | ✅ |
 | 3 | Persistence and REST API: PostgreSQL in Docker, Flyway, use cases, controllers, architecture tests | ⬜ |
 | 4 | Angular app: the "Today" screen | ⬜ |
 | 5 | Sign-in: Supabase Auth and Spring Security | ⬜ |
@@ -26,9 +26,9 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 
 ### Habits
 
-- [ ] A habit has a name and a frequency: N times per day, per week or per month
-- [ ] Check in a habit on a given day
-- [ ] Progress over the current period, e.g. 2 out of 3 today, 1 out of 1 this week
+- [x] A habit has a name and a frequency: N times per day, per week or per month
+- [x] Check in a habit on a given day
+- [x] Progress over the current period, e.g. 2 out of 3 today, 1 out of 1 this week
 - [ ] Create, edit and delete habits through the API
 - [ ] Undo a check-in
 - [ ] Archive a habit without losing its history
