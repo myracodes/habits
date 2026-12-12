@@ -29,6 +29,8 @@ cd backend
 ./mvnw test              # runs the tests, on their own throwaway database
 ```
 
+While the API runs, it restarts by itself in about a second whenever its compiled code changes (Spring Boot DevTools). VS Code compiles Java files on save; elsewhere, run `./mvnw compile`.
+
 The local PostgreSQL database is described in `compose.yaml`. Spring Boot starts it with Docker Compose when the API starts, and stops it when the API stops; its data is kept between runs. To delete that data: `docker compose down -v`.
 
 ## Run the frontend

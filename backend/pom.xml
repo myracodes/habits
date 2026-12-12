@@ -68,6 +68,15 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Local development only: restarts the API when compiled code changes (watch mode).
+             Left out of the production jar. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Test tools: JUnit, AssertJ, MockMvc (only used by tests) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
