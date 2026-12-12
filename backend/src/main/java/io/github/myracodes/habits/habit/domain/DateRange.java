@@ -20,4 +20,11 @@ public record DateRange(LocalDate start, LocalDate end) {
         return !day.isBefore(start) && !day.isAfter(end);
     }
 
+    /** Returns the smallest range that covers both this range and the other one. */
+    public DateRange spanWith(DateRange other) {
+        LocalDate earliestStart = start.isBefore(other.start) ? start : other.start;
+        LocalDate latestEnd = end.isAfter(other.end) ? end : other.end;
+        return new DateRange(earliestStart, latestEnd);
+    }
+
 }

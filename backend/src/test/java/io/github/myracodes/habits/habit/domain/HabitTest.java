@@ -73,9 +73,9 @@ class HabitTest {
     void dailyProgressOnlyCountsTheGivenDay() {
         Habit water = Habit.create("Drink water", Frequency.daily(3));
         List<CheckIn> checkIns = List.of(
-                new CheckIn(water.getId(), SATURDAY),
-                new CheckIn(water.getId(), SATURDAY),
-                new CheckIn(water.getId(), SATURDAY.minusDays(1)));
+                checkIn(water, SATURDAY),
+                checkIn(water, SATURDAY),
+                checkIn(water, SATURDAY.minusDays(1)));
 
         Progress progress = water.progressOn(SATURDAY, checkIns);
 
@@ -89,8 +89,8 @@ class HabitTest {
     void weeklyProgressCountsTheWholeWeekFromMonday() {
         Habit singing = Habit.create("Sing", Frequency.weekly(1));
         List<CheckIn> checkIns = List.of(
-                new CheckIn(singing.getId(), MONDAY),
-                new CheckIn(singing.getId(), PREVIOUS_SUNDAY));
+                checkIn(singing, MONDAY),
+                checkIn(singing, PREVIOUS_SUNDAY));
 
         Progress progress = singing.progressOn(SATURDAY, checkIns);
 
@@ -102,7 +102,7 @@ class HabitTest {
     void progressIgnoresCheckInsOfOtherHabits() {
         Habit water = Habit.create("Drink water", Frequency.daily(3));
         Habit sport = Habit.create("Exercise", Frequency.daily(1));
-        List<CheckIn> checkIns = List.of(new CheckIn(sport.getId(), SATURDAY));
+        List<CheckIn> checkIns = List.of(checkIn(sport, SATURDAY));
 
         assertThat(water.progressOn(SATURDAY, checkIns).done()).isZero();
     }
@@ -115,6 +115,10 @@ class HabitTest {
                 .isEqualTo(new Habit(id, "Singing practice", Frequency.weekly(2)));
         assertThat(Habit.create("Sing", Frequency.weekly(1)))
                 .isNotEqualTo(Habit.create("Sing", Frequency.weekly(1)));
+    }
+
+    private static CheckIn checkIn(Habit habit, LocalDate date) {
+        return new CheckIn(CheckInId.newId(), habit.getId(), date);
     }
 
 }

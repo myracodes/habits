@@ -10,7 +10,9 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 |---|---|---|
 | 1 | Backend setup: Spring Boot project, first endpoint, first tests | ✅ |
 | 2 | Habit domain in pure Java: habits, frequencies, check-ins, progress | ✅ |
-| 3 | Persistence and REST API: PostgreSQL in Docker, Flyway, use cases, controllers, architecture tests. The API is idempotent, ready for offline sync | ⬜ |
+| 3a | Application layer: use cases, ports, idempotent writes, architecture tests | ✅ |
+| 3b | REST API: controllers, JSON, error handling, with temporary in-memory storage | ⬜ |
+| 3c | PostgreSQL: Docker, Flyway, persistence adapter, integration tests | ⬜ |
 | 4 | Angular app: the "Today" screen, optimistic UI, local cache and sync queue | ⬜ |
 | 5 | Sign-in: Supabase Auth and Spring Security | ⬜ |
 | 6 | Gamification | ⬜ |
@@ -94,7 +96,7 @@ The app never waits for the server: the server may be asleep (about a minute to 
 - [ ] README with screenshots, architecture diagram and design decisions
 - [ ] Continuous integration: GitHub Actions runs the tests on every push
 - [ ] API documentation (OpenAPI)
-- [ ] Architecture tests (ArchUnit)
+- [x] Architecture tests (ArchUnit)
 - [ ] Integration tests with a real database (Testcontainers)
 - [ ] Live demo with a demo account
 

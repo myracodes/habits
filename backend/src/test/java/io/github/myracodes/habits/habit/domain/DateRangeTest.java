@@ -33,6 +33,21 @@ class DateRangeTest {
     }
 
     @Test
+    void spanWithCoversBothRanges() {
+        DateRange tenDaysBefore = new DateRange(MONDAY.minusDays(10), MONDAY.minusDays(1));
+
+        assertThat(tenDaysBefore.spanWith(week)).isEqualTo(new DateRange(MONDAY.minusDays(10), SUNDAY));
+        assertThat(week.spanWith(tenDaysBefore)).isEqualTo(new DateRange(MONDAY.minusDays(10), SUNDAY));
+    }
+
+    @Test
+    void spanWithARangeInsideKeepsTheOuterRange() {
+        DateRange wednesday = new DateRange(MONDAY.plusDays(2), MONDAY.plusDays(2));
+
+        assertThat(week.spanWith(wednesday)).isEqualTo(week);
+    }
+
+    @Test
     void rejectsAnEndBeforeTheStart() {
         assertThatThrownBy(() -> new DateRange(SUNDAY, MONDAY))
                 .isInstanceOf(IllegalArgumentException.class)

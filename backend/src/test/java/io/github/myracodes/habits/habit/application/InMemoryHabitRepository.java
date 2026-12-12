@@ -1,0 +1,45 @@
+package io.github.myracodes.habits.habit.application;
+
+import io.github.myracodes.habits.habit.application.port.HabitRepository;
+import io.github.myracodes.habits.habit.domain.Habit;
+import io.github.myracodes.habits.habit.domain.HabitId;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Test adapter for the {@link HabitRepository} port: keeps habits in a map instead of a database.
+ *
+ * <p>It stores and returns copies, like a database would: a use case that changes a habit
+ * but forgets to call {@code save()} fails its tests.
+ */
+class InMemoryHabitRepository implements HabitRepository {
+
+    private final Map<HabitId, Habit> habitsById = new HashMap<>();
+
+    @Override
+    public Optional<Habit> findById(HabitId id) {
+        return Optional.ofNullable(habitsById.get(id)).map(InMemoryHabitRepository::copyOf);
+    }
+
+    @Override
+    public List<Habit> findAll() {
+        return habitsById.values().stream().map(InMemoryHabitRepository::copyOf).toList();
+    }
+
+    @Override
+    public void save(Habit habit) {
+        habitsById.put(habit.getId(), copyOf(habit));
+    }
+
+    @Override
+    public void deleteById(HabitId id) {
+        habitsById.remove(id);
+    }
+
+    private static Habit copyOf(Habit habit) {
+        return new Habit(habit.getId(), habit.getName(), habit.getFrequency());
+    }
+
+}
