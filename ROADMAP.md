@@ -10,8 +10,8 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 |---|---|---|
 | 1 | Backend setup: Spring Boot project, first endpoint, first tests | ✅ |
 | 2 | Habit domain in pure Java: habits, frequencies, check-ins, progress | ✅ |
-| 3 | Persistence and REST API: PostgreSQL in Docker, Flyway, use cases, controllers, architecture tests | ⬜ |
-| 4 | Angular app: the "Today" screen | ⬜ |
+| 3 | Persistence and REST API: PostgreSQL in Docker, Flyway, use cases, controllers, architecture tests. The API is idempotent, ready for offline sync | ⬜ |
+| 4 | Angular app: the "Today" screen, optimistic UI, local cache and sync queue | ⬜ |
 | 5 | Sign-in: Supabase Auth and Spring Security | ⬜ |
 | 6 | Gamification | ⬜ |
 | 7 | Dashboards: week, month, year | ⬜ |
@@ -33,6 +33,18 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 - [ ] Undo a check-in
 - [ ] Archive a habit without losing its history
 - [ ] Icon or colour per habit
+
+### Fluid UI and offline sync
+
+The app never waits for the server: the server may be asleep (about a minute to wake up on some free hosts) or the network may be missing.
+
+- [ ] Optimistic UI: a check-in shows at once, before the server answers
+- [ ] The last known data is stored on the phone (IndexedDB) and shown as soon as the app opens
+- [ ] Pending changes wait in a queue stored on the phone (outbox), so they survive closing the app, and are sent as soon as the server answers
+- [ ] Idempotent API: each check-in gets an id generated on the phone, so a check-in sent twice is counted once
+- [ ] The check-in date is the phone's local day at the time of the tap, not the time the server receives it
+- [ ] When the server answers, its data replaces the local data
+- [ ] Discreet indicator while changes are waiting to be sent
 
 ### Gamification
 
@@ -75,7 +87,7 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 - [ ] Front end on GitHub Pages or an equivalent free host
 - [ ] Backend on a free host chosen at step 8 (Koyeb, Render, Cloud Run or Oracle Cloud): compare sleeping, memory (often 512 MB) and card requirements
 - [ ] Docker image, JVM tuned for low memory
-- [ ] PWA: manifest, icons, offline display of the last known data
+- [ ] PWA: manifest, icons, app files cached by a service worker so the app opens without network
 
 ### CV showcase
 
@@ -90,7 +102,6 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 
 - Habits on specific weekdays, e.g. Monday, Wednesday and Friday
 - Setting for the first day of the week
-- Offline-first: check habits without network, sync later
 - Native iOS app with Capacitor, home-screen widgets in Swift
 - App Store release: developer account (about €99 a year), Apple review, privacy policy, in-app account deletion
 - Sign in with Apple

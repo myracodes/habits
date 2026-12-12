@@ -62,9 +62,9 @@ io.github.myracodes.habits.<feature>
 
 ## Git
 
-- One branch per step or feature: `feat/<short-name>`, `fix/<short-name>`, `docs/<short-name>`.
+- For now, commit directly on `main` (the user's choice).
 - Conventional Commits, in English, lowercase, with a scope: `feat(backend): ...`, `docs(global): ...`.
-- The agent may commit on the working branch. It never pushes or merges: the user does.
+- The agent may commit. It never pushes or merges: the user does.
 - Never commit secrets: passwords, API keys, `.env` files.
 
 ## Front end (later)
