@@ -2,6 +2,7 @@ package io.github.myracodes.habits.habit.domain;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -55,11 +56,11 @@ public class Habit {
      */
     public Progress progressOn(LocalDate day, Collection<CheckIn> checkIns) {
         DateRange period = frequency.cadence().periodContaining(day);
-        long done = checkIns.stream()
+        List<CheckIn> checkInsInPeriod = checkIns.stream()
                 .filter(checkIn -> checkIn.habitId().equals(id))
                 .filter(checkIn -> period.contains(checkIn.date()))
-                .count();
-        return new Progress(period, Math.toIntExact(done), frequency.times());
+                .toList();
+        return new Progress(period, checkInsInPeriod, frequency.times());
     }
 
     private static String validName(String name) {

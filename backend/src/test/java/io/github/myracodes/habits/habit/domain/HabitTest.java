@@ -72,14 +72,14 @@ class HabitTest {
     @Test
     void dailyProgressOnlyCountsTheGivenDay() {
         Habit water = Habit.create("Drink water", Frequency.daily(3));
-        List<CheckIn> checkIns = List.of(
-                checkIn(water, SATURDAY),
-                checkIn(water, SATURDAY),
-                checkIn(water, SATURDAY.minusDays(1)));
+        CheckIn morning = checkIn(water, SATURDAY);
+        CheckIn evening = checkIn(water, SATURDAY);
+        List<CheckIn> checkIns = List.of(morning, evening, checkIn(water, SATURDAY.minusDays(1)));
 
         Progress progress = water.progressOn(SATURDAY, checkIns);
 
         assertThat(progress.period()).isEqualTo(new DateRange(SATURDAY, SATURDAY));
+        assertThat(progress.checkIns()).containsExactlyInAnyOrder(morning, evening);
         assertThat(progress.done()).isEqualTo(2);
         assertThat(progress.target()).isEqualTo(3);
         assertThat(progress.isCompleted()).isFalse();

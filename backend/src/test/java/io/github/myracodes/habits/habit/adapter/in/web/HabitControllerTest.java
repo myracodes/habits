@@ -48,6 +48,28 @@ class HabitControllerTest {
     }
 
     @Test
+    void getReturnsTheSavedHabit() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(habitId, """
+                {"name": "Drink water", "frequency": {"times": 3, "cadence": "DAILY"}}
+                """);
+
+        assertThat(mvc.get().uri("/api/habits/{habitId}", habitId))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        {"id": "%s", "name": "Drink water", "frequency": {"times": 3, "cadence": "DAILY"}}
+                        """.formatted(habitId));
+    }
+
+    @Test
+    void getAnswersNotFoundForAnUnknownHabit() {
+        assertThat(mvc.get().uri("/api/habits/{habitId}", UUID.randomUUID()))
+                .hasStatus(HttpStatus.NOT_FOUND)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    @Test
     void rejectsABlankNameWithTheDomainMessage() {
         assertThat(putHabit(UUID.randomUUID(), """
                 {"name": "  ", "frequency": {"times": 1, "cadence": "DAILY"}}

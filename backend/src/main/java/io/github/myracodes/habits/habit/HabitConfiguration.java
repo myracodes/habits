@@ -5,6 +5,7 @@ import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresHabitRep
 import io.github.myracodes.habits.habit.application.CheckInHabitUseCase;
 import io.github.myracodes.habits.habit.application.DeleteHabitUseCase;
 import io.github.myracodes.habits.habit.application.GetDayOverviewUseCase;
+import io.github.myracodes.habits.habit.application.GetHabitUseCase;
 import io.github.myracodes.habits.habit.application.SaveHabitUseCase;
 import io.github.myracodes.habits.habit.application.UndoCheckInUseCase;
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
@@ -28,6 +29,11 @@ public class HabitConfiguration {
     @Bean
     public CheckInRepository checkInRepository(JdbcClient jdbc) {
         return new PostgresCheckInRepository(jdbc);
+    }
+
+    @Bean
+    public GetHabitUseCase getHabitUseCase(HabitRepository habits) {
+        return new GetHabitUseCase(habits);
     }
 
     @Bean

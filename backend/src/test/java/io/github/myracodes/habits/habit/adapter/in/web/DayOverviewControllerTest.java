@@ -3,6 +3,7 @@ package io.github.myracodes.habits.habit.adapter.in.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.myracodes.habits.IntegrationTest;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ class DayOverviewControllerTest {
         putHabit(habitId, """
                 {"name": "Sing", "frequency": {"times": 2, "cadence": "WEEKLY"}}
                 """);
-        checkIn(habitId, "2026-12-07");
+        UUID checkInId = checkIn(habitId, "2026-12-07");
 
         // Other tests share the same database: look for this habit only, by its id.
         assertThat(mvc.get().uri("/api/days/2026-12-12"))
@@ -37,7 +38,11 @@ class DayOverviewControllerTest {
                         "target", 2,
                         "completed", false,
                         "periodStart", "2026-12-07",
-                        "periodEnd", "2026-12-13"));
+                        "periodEnd", "2026-12-13",
+                        "checkIns", List.of(Map.of(
+                                "id", checkInId.toString(),
+                                "habitId", habitId.toString(),
+                                "date", "2026-12-07"))));
     }
 
     @Test
@@ -52,13 +57,15 @@ class DayOverviewControllerTest {
                 .hasStatusOk();
     }
 
-    private void checkIn(UUID habitId, String date) {
-        assertThat(mvc.put().uri("/api/check-ins/{checkInId}", UUID.randomUUID())
+    private UUID checkIn(UUID habitId, String date) {
+        UUID checkInId = UUID.randomUUID();
+        assertThat(mvc.put().uri("/api/check-ins/{checkInId}", checkInId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"habitId": "%s", "date": "%s"}
                         """.formatted(habitId, date)))
                 .hasStatusOk();
+        return checkInId;
     }
 
 }
