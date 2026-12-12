@@ -1,10 +1,10 @@
-import { Component, inject, input, linkedSignal, signal } from "@angular/core";
+import { Component, computed, inject, input, linkedSignal, OnInit } from "@angular/core";
 import { form, FormField, FormRoot, maxLength, min, validate } from "@angular/forms/signals";
 import { Router, RouterLink } from "@angular/router";
 import { Cadence, Habit } from "../habits/habit";
-import { HabitApi } from "../habits/habit-api";
+import { HabitStore } from "../habits/habit-store";
 
-/** What the form edits: a habit's fields, before they are sent. */
+/** What the form edits: a habit's fields, before they are saved. */
 interface HabitFormModel {
     name: string;
     times: number;
@@ -23,22 +23,43 @@ const MAX_NAME_LENGTH = 100;
     templateUrl: "./habit-form-page.html",
     styleUrl: "./habit-form-page.scss",
 })
-export class HabitFormPage {
-    private readonly api = inject(HabitApi);
+export class HabitFormPage implements OnInit {
+    protected readonly store = inject(HabitStore);
     private readonly router = inject(Router);
 
     /** The id in the address, given by the router. Undefined for a new habit. */
     readonly habitId = input<string>();
 
-    /** Chosen once: saving again after an error must not create a second habit. */
+    /** Chosen once: saving twice must not create two habits. */
     private readonly newHabitId = crypto.randomUUID();
 
-    protected readonly existing = this.api.habit(this.habitId);
+    /** The habit being edited, as known on the phone. */
+    protected readonly existing = computed(() => {
+        const habitId = this.habitId();
+        return habitId === undefined ? undefined : this.store.habit(habitId);
+    });
 
-    /** Empty for a new habit; filled with the habit once it is loaded. */
-    protected readonly model = linkedSignal<HabitFormModel>(() =>
-        this.existing.hasValue() ? toFormModel(this.existing.value()) : NEW_HABIT,
-    );
+    /**
+     * The habit the form is filled with. It only changes when another habit is found, not when
+     * new data arrive for the same habit: what is being typed is kept.
+     */
+    private readonly habitToEdit = computed(() => this.existing(), {
+        equal: (first, second) => first?.id === second?.id,
+    });
+
+    /** Empty for a new habit; filled with the habit once it is known. */
+    protected readonly model = linkedSignal<HabitFormModel>(() => {
+        const habit = this.habitToEdit();
+        return habit === undefined ? NEW_HABIT : toFormModel(habit);
+    });
+
+    /** "loading" and "missing": the habit of the address is not known on the phone. */
+    protected readonly view = computed(() => {
+        if (this.habitId() === undefined || this.existing() !== undefined) {
+            return "form";
+        }
+        return this.store.refreshState() === "loading" ? "loading" : "missing";
+    });
 
     // The same rules as the backend's domain, checked here to answer at once.
     protected readonly habitForm = form(
@@ -64,8 +85,12 @@ export class HabitFormPage {
         { submission: { action: () => this.save() } },
     );
 
-    protected readonly error = signal<string | undefined>(undefined);
-    protected readonly deleting = signal(false);
+    ngOnInit(): void {
+        // Opened from its address (e.g. a bookmark): the habits may not be known on the phone yet.
+        if (this.view() !== "form") {
+            void this.store.refresh();
+        }
+    }
 
     protected async delete(): Promise<void> {
         const habitId = this.habitId();
@@ -75,31 +100,19 @@ export class HabitFormPage {
         ) {
             return;
         }
-        this.error.set(undefined);
-        this.deleting.set(true);
-        try {
-            await this.api.deleteHabit(habitId);
-        } catch {
-            this.error.set("The habit could not be deleted. Check your connection and try again.");
-            return;
-        } finally {
-            this.deleting.set(false);
-        }
+        // Leaves the page first: without its habit, it would say "could not be loaded" for a moment.
         await this.router.navigateByUrl("/");
+        this.store.deleteHabit(habitId);
     }
 
+    /** Saved on the phone and shown at once; the outbox sends it to the server. */
     private async save(): Promise<void> {
-        this.error.set(undefined);
         const { name, times, cadence } = this.model();
-        try {
-            await this.api.saveHabit(this.habitId() ?? this.newHabitId, {
-                name: name.trim(),
-                frequency: { times, cadence },
-            });
-        } catch {
-            this.error.set("The habit could not be saved. Check your connection and try again.");
-            return;
-        }
+        this.store.saveHabit({
+            id: this.habitId() ?? this.newHabitId,
+            name: name.trim(),
+            frequency: { times, cadence },
+        });
         await this.router.navigateByUrl("/");
     }
 }

@@ -104,9 +104,9 @@ io.github.myracodes.habits.<feature>
 ```
 frontend/src/app
 ├── <feature>/      a screen and its components, e.g. today/, habit-form/
-├── habits/         the API: JSON shapes (interfaces), calls, outbox, progress rules for the phone
+├── habits/         the data: JSON shapes (interfaces), API calls, store and outbox, rules for the phone
 │   └── testing.ts  test data shared by the tests, never imported by the app
-└── shared/         reusable pieces: components (progress ring), helpers (local date)
+└── shared/         reusable pieces: components (progress ring), helpers (local date), storage on the phone
 ```
 
 - Modern Angular: standalone components, signals (`signal`, `computed`, `input()`), `inject()`, built-in control flow (`@if`, `@for`). Zoneless and OnPush are the defaults: state that the template shows lives in signals.
@@ -114,12 +114,16 @@ frontend/src/app
 - The API's JSON shapes are TypeScript interfaces that mirror the backend's DTOs, with `readonly` fields.
 - Calls use relative URLs (`/api/...`). In development, `ng serve` forwards them to the backend on port 8080 (`proxy.conf.json`), so no CORS is needed.
 - Route parameters reach pages as inputs (`withComponentInputBinding`), e.g. `habitId = input<string>()`.
-- Check-ins and undos are optimistic: shown at once, sent through the `Outbox` one at a time and in order, taken back with a message if they fail. The progress rules used on the phone (`habits/habit-progress.ts`) mirror the backend's `Progress`; the server's answers stay the reference.
+- The app never waits for the server. Pages read and change habits through `HabitStore`. Every change (check-in, undo, habit saved or deleted) is a plain-data `Change` (`habits/changes.ts`) added to the `Outbox`, which saves it on the phone and sends it one at a time, in order.
+- What is shown is computed: the server's last answer (saved on the phone), plus the changes the server confirmed since, plus the changes still waiting. Applying a change must stay idempotent: applying it twice gives the same result as once.
+- A change the server cannot get (no network, 5xx, 408, 429) waits and is sent again later. A change the server refuses (other 4xx) is dropped, which takes it back, with a message.
+- The rules used on the phone (`habit-progress.ts`, `period.ts`, `day-overview.ts`) mirror the backend's (`Progress`, `Cadence`, `GetDayOverviewUseCase`); the server's answers stay the reference.
+- Data kept on the phone go through the `LocalStore` port (`shared/local-store.ts`): `IndexedDbStore` in the app (wired in `app.config.ts`), `MemoryStore` in the tests. Both pass the same contract tests (`local-store.contract.ts`, excluded from the app build). Saved values are plain data, never functions or class instances.
 - Ids of new habits and check-ins are made on the phone with `crypto.randomUUID()`, once per object: a retry reuses the same id.
 - Forms use Signal Forms (`form()`, `[formField]`, `[formRoot]`). Their rules mirror the backend's domain rules, to answer at once. Attributes such as `min` come from the validators, never written by hand.
 - Days are ISO strings (`2026-12-12`) computed from the phone's local day with `toLocalIsoDate`, never with `toISOString()`, which gives the UTC day.
 - No UI component library: plain HTML and SCSS keep the app small and fully under control.
 - No inline styles. Colours are theme tokens (CSS variables in `styles.scss`), never hard-coded in components. Light and dark follow the phone's setting.
 - Accessible colours: WCAG AAA contrast, at least 7:1 for text on both the background and the surface. Check new colours before adding them.
-- Tests use Vitest through `ng test`. HTTP is faked with `HttpTestingController`, the clock with `vi.setSystemTime`. Tests check what the user sees (text, elements), not the component's internals.
+- Tests use Vitest through `ng test`. HTTP is faked with `HttpTestingController`, the phone's storage with `MemoryStore`, the clock with `vi.setSystemTime`, timers with `vi.useFakeTimers` and `vi.advanceTimersByTimeAsync`. Tests check what the user sees (text, elements), not the component's internals.
 - Prettier formats the code (`npm run format`; on save in VS Code).

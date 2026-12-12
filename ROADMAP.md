@@ -15,7 +15,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 3c | PostgreSQL: Docker, Flyway, persistence adapter, integration tests | ✅ |
 | 4a | Angular app: setup, theme, "Today" screen that reads the day from the API | ✅ |
 | 4b | Habits from the app: create, edit, delete, check in and undo, with optimistic UI | ✅ |
-| 4c | Offline: local cache and persistent sync queue (IndexedDB) | ⬜ |
+| 4c | Offline: local cache and persistent sync queue (IndexedDB) | ✅ |
 | 5 | Sign-in: Supabase Auth and Spring Security | ⬜ |
 | 6 | Gamification | ⬜ |
 | 7 | Dashboards: week, month, year | ⬜ |
@@ -46,12 +46,12 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 The app never waits for the server: the server may be asleep (about a minute to wake up on some free hosts) or the network may be missing.
 
 - [x] Optimistic UI: a check-in shows at once, before the server answers
-- [ ] The last known data is stored on the phone (IndexedDB) and shown as soon as the app opens
-- [ ] Pending changes wait in a queue stored on the phone (outbox), so they survive closing the app, and are sent as soon as the server answers
+- [x] The last known data is stored on the phone (IndexedDB) and shown as soon as the app opens
+- [x] Pending changes wait in a queue stored on the phone (outbox), so they survive closing the app, and are sent as soon as the server answers
 - [x] Idempotent API: each check-in gets an id generated on the phone, so a check-in sent twice is counted once
 - [x] The check-in date is the phone's local day at the time of the tap, not the time the server receives it
-- [ ] When the server answers, its data replaces the local data
-- [ ] Discreet indicator while changes are waiting to be sent
+- [x] When the server answers, its data replaces the local data
+- [x] Discreet indicator while changes are waiting to be sent
 
 ### Gamification
 

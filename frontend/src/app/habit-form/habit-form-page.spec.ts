@@ -2,24 +2,34 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
-import { Habit } from "../habits/habit";
-import { settle } from "../habits/testing";
+import { DayOverview, HabitProgress } from "../habits/habit";
+import { HabitStore } from "../habits/habit-store";
+import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
+import { LocalStore } from "../shared/local-store";
+import { MemoryStore } from "../shared/memory-store";
 import { HabitFormPage } from "./habit-form-page";
 
 describe("HabitFormPage", () => {
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-    const water: Habit = {
-        id: "0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a",
-        name: "Drink water",
-        frequency: { times: 3, cadence: "DAILY" },
-    };
+    const dayUrl = `/api/days/${TEST_DAY}`;
 
     let backend: HttpTestingController;
     let router: Router;
 
+    let water: HabitProgress;
+
     beforeEach(() => {
+        // Only the clock is faked: Saturday 12 December 2026, 9:00 on the phone.
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date(2026, 11, 12, 9, 0));
+        water = dailyHabit("Drink water", 1, 3);
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                provideRouter([]),
+                { provide: LocalStore, useClass: MemoryStore },
+            ],
         });
         backend = TestBed.inject(HttpTestingController);
         router = TestBed.inject(Router);
@@ -29,6 +39,7 @@ describe("HabitFormPage", () => {
     afterEach(() => {
         backend.verify();
         vi.restoreAllMocks();
+        vi.useRealTimers();
     });
 
     async function renderNewHabitForm(): Promise<ComponentFixture<HabitFormPage>> {
@@ -37,13 +48,28 @@ describe("HabitFormPage", () => {
         return fixture;
     }
 
-    async function renderFormOf(habit: Habit): Promise<ComponentFixture<HabitFormPage>> {
+    /** The form of a habit opened from its address: the phone knows no habit yet. */
+    async function openFormOf(habitId: string): Promise<ComponentFixture<HabitFormPage>> {
         const fixture = TestBed.createComponent(HabitFormPage);
-        fixture.componentRef.setInput("habitId", habit.id);
-        TestBed.tick();
-        backend.expectOne({ method: "GET", url: `/api/habits/${habit.id}` }).flush(habit);
-        await fixture.whenStable();
+        fixture.componentRef.setInput("habitId", habitId);
+        await update(fixture);
         return fixture;
+    }
+
+    async function renderFormOf(habit: HabitProgress): Promise<ComponentFixture<HabitFormPage>> {
+        const fixture = await openFormOf(habit.id);
+        await answer(fixture, { date: TEST_DAY, habits: [habit] });
+        return fixture;
+    }
+
+    async function answer(fixture: ComponentFixture<HabitFormPage>, overview: DayOverview) {
+        backend.expectOne(dayUrl).flush(overview);
+        await update(fixture);
+    }
+
+    async function update(fixture: ComponentFixture<HabitFormPage>): Promise<void> {
+        await settle();
+        await fixture.whenStable();
     }
 
     function field<T extends HTMLElement>(
@@ -92,6 +118,8 @@ describe("HabitFormPage", () => {
 
             await submit(fixture);
 
+            // Back to today at once: the outbox sends the habit, even if the server is far.
+            expect(router.navigateByUrl).toHaveBeenCalledWith("/");
             const request = backend.expectOne(
                 ({ method, url }) => method === "PUT" && url.startsWith("/api/habits/"),
             );
@@ -100,9 +128,6 @@ describe("HabitFormPage", () => {
                 name: "Sing",
                 frequency: { times: 2, cadence: "WEEKLY" },
             });
-            request.flush({ id: "any", name: "Sing", frequency: { times: 2, cadence: "WEEKLY" } });
-            await settle();
-            expect(router.navigateByUrl).toHaveBeenCalledWith("/");
         });
 
         it("explains what is wrong instead of sending an invalid habit", async () => {
@@ -125,23 +150,6 @@ describe("HabitFormPage", () => {
             await submit(fixture);
 
             expect(text(fixture)).toContain("100 characters at most.");
-        });
-
-        it("keeps the form and the same id when the server cannot be reached", async () => {
-            const fixture = await renderNewHabitForm();
-            type(fixture, "#habit-name", "Sing");
-            await submit(fixture);
-            const first = backend.expectOne({ method: "PUT" });
-            first.error(new ProgressEvent("error"));
-            await settle();
-            fixture.detectChanges();
-
-            expect(text(fixture)).toContain("The habit could not be saved.");
-            expect(router.navigateByUrl).not.toHaveBeenCalled();
-
-            // Saving again must not create a second habit: same id, so the server stores it once.
-            await submit(fixture);
-            expect(backend.expectOne({ method: "PUT" }).request.url).toBe(first.request.url);
         });
     });
 
@@ -175,14 +183,11 @@ describe("HabitFormPage", () => {
             field<HTMLButtonElement>(fixture, "button.danger").click();
             await settle();
 
-            backend
-                .expectOne({ method: "DELETE", url: `/api/habits/${water.id}` })
-                .flush(null, { status: 204, statusText: "No Content" });
-            await settle();
             expect(window.confirm).toHaveBeenCalledWith(
                 "Delete “Drink water” and all its check-ins?",
             );
             expect(router.navigateByUrl).toHaveBeenCalledWith("/");
+            backend.expectOne({ method: "DELETE", url: `/api/habits/${water.id}` });
         });
 
         it("keeps the habit when the deletion is not confirmed", async () => {
@@ -196,17 +201,45 @@ describe("HabitFormPage", () => {
             expect(router.navigateByUrl).not.toHaveBeenCalled();
         });
 
+        it("does not ask the server when the habit is known on the phone", async () => {
+            const store = TestBed.inject(HabitStore);
+            const refreshed = store.refresh();
+            backend.expectOne(dayUrl).flush({ date: TEST_DAY, habits: [water] });
+            await refreshed;
+
+            const fixture = await openFormOf(water.id);
+
+            expect(field<HTMLInputElement>(fixture, "#habit-name").value).toBe("Drink water");
+        });
+
+        it("keeps what is being typed when new data arrive", async () => {
+            const fixture = await renderFormOf(water);
+            type(fixture, "#habit-name", "Drink more water");
+
+            const refreshed = TestBed.inject(HabitStore).refresh();
+            await answer(fixture, { date: TEST_DAY, habits: [{ ...water, name: "Water" }] });
+            await refreshed;
+
+            expect(field<HTMLInputElement>(fixture, "#habit-name").value).toBe("Drink more water");
+        });
+
         it("says so when the habit cannot be loaded", async () => {
-            const fixture = TestBed.createComponent(HabitFormPage);
-            fixture.componentRef.setInput("habitId", water.id);
-            TestBed.tick();
-            backend
-                .expectOne(`/api/habits/${water.id}`)
-                .flush(null, { status: 404, statusText: "Not Found" });
-            await fixture.whenStable();
+            const fixture = await openFormOf(water.id);
+            expect(text(fixture)).toContain("Loading…");
+
+            backend.expectOne(dayUrl).error(new ProgressEvent("error"));
+            await update(fixture);
 
             expect(text(fixture)).toContain("This habit could not be loaded.");
             expect(fixture.nativeElement.querySelector("form")).toBeNull();
+        });
+
+        it("says so when the habit does not exist", async () => {
+            const fixture = await openFormOf(water.id);
+
+            await answer(fixture, { date: TEST_DAY, habits: [] });
+
+            expect(text(fixture)).toContain("This habit could not be loaded.");
         });
     });
 });

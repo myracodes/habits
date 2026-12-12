@@ -1,0 +1,36 @@
+import { updateHabit, withHabit, withoutHabit } from "./day-overview";
+import { CheckIn, DayOverview, Habit } from "./habit";
+import { withCheckIn, withoutCheckIn } from "./habit-progress";
+
+/**
+ * A change made on the phone, waiting to be sent to the server.
+ * Plain data, not functions, so that it can be saved on the phone and sent after a restart.
+ * The `type` field tells TypeScript which variant it is, like a sealed interface of records in Java.
+ */
+export type Change =
+    | { readonly type: "checkIn"; readonly checkIn: CheckIn }
+    | { readonly type: "undoCheckIn"; readonly checkIn: CheckIn }
+    | { readonly type: "saveHabit"; readonly habit: Habit }
+    | { readonly type: "deleteHabit"; readonly habitId: string };
+
+/**
+ * The overview as it will be once the server has the change.
+ * Applying a change twice gives the same result as once: a change the server already has
+ * can be applied again on top of its data without counting it twice.
+ */
+export function applyChange(overview: DayOverview, change: Change): DayOverview {
+    switch (change.type) {
+        case "checkIn":
+            return updateHabit(overview, change.checkIn.habitId, (habit) =>
+                withCheckIn(habit, change.checkIn),
+            );
+        case "undoCheckIn":
+            return updateHabit(overview, change.checkIn.habitId, (habit) =>
+                withoutCheckIn(habit, change.checkIn.id),
+            );
+        case "saveHabit":
+            return withHabit(overview, change.habit);
+        case "deleteHabit":
+            return withoutHabit(overview, change.habitId);
+    }
+}

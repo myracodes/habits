@@ -3,13 +3,13 @@
     <h1>{{ habitId() ? "Edit habit" : "New habit" }}</h1>
 </header>
 
-@if (existing.error()) {
+@if (view() === "missing") {
     <div class="message" role="alert">
         <p>This habit could not be loaded.</p>
         <a class="button" routerLink="/">Back to today</a>
     </div>
-} @else if (existing.isLoading()) {
-    <p class="message" role="status">Loading…</p>
+} @else if (view() === "loading") {
+    <p class="message appear-late" role="status">Loading…</p>
 } @else {
     <!-- [formRoot] sends the form on submit, after marking every field as touched. -->
     <form class="form" [formRoot]="habitForm">
@@ -57,21 +57,12 @@
             }
         </fieldset>
 
-        @if (error(); as message) {
-            <p class="form-error" role="alert">{{ message }}</p>
-        }
-
         <div class="actions">
             <button class="button" type="submit" [disabled]="habitForm().submitting()">
                 {{ habitForm().submitting() ? "Saving…" : "Save" }}
             </button>
             @if (habitId()) {
-                <button
-                    class="text-button danger"
-                    type="button"
-                    [disabled]="deleting()"
-                    (click)="delete()"
-                >
+                <button class="text-button danger" type="button" (click)="delete()">
                     Delete habit
                 </button>
             }

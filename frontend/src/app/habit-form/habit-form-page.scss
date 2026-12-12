@@ -57,13 +57,9 @@ legend {
     width: 5rem;
 }
 
-.field-error,
-.form-error {
-    color: var(--color-danger);
-}
-
 .field-error {
     font-size: 0.875rem;
+    color: var(--color-danger);
 }
 
 .actions {

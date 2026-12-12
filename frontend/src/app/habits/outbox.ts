@@ -1,39 +1,162 @@
-import { inject, Injectable } from "@angular/core";
-import { CheckIn } from "./habit";
+import { DOCUMENT } from "@angular/common";
+import { HttpErrorResponse } from "@angular/common/http";
+import { DestroyRef, inject, Injectable, signal } from "@angular/core";
+import { LocalStore } from "../shared/local-store";
+import { Change } from "./changes";
 import { HabitApi } from "./habit-api";
 
-/** A change made on the phone, waiting to be sent. Plain data, so that it can be stored. */
-export type Change =
-    | { readonly type: "checkIn"; readonly checkIn: CheckIn }
-    | { readonly type: "undoCheckIn"; readonly checkIn: CheckIn };
+/**
+ * idle: nothing to send. sending: a change is on its way.
+ * waiting: the server could not be reached; the outbox tries again until it answers.
+ */
+export type OutboxState = "idle" | "sending" | "waiting";
+
+const SAVED_KEY = "outbox";
+const FIRST_RETRY_DELAY = 2_000;
+const MAX_RETRY_DELAY = 60_000;
 
 /**
- * Sends the changes made on the phone to the server, one at a time, in the order they were made.
+ * The changes made on the phone, waiting to be sent to the server, like the outbox of an email app.
  *
- * The order matters: if "undo" reached the server before the check-in it undoes, the server would
- * delete nothing, then store the check-in.
+ * - They are saved on the phone: closing the app loses nothing, they are sent at the next visit.
+ * - They are sent one at a time, in the order they were made: if "undo" reached the server
+ *   before the check-in it undoes, the server would delete nothing, then store the check-in.
+ * - Without network, they wait: the outbox tries again later, and as soon as the phone is online.
+ * - A change the server refuses (e.g. a check-in of a habit deleted on another device) can never
+ *   succeed: it is dropped, and `refused` tells the screen.
  */
 @Injectable({ providedIn: "root" })
 export class Outbox {
     private readonly api = inject(HabitApi);
-    private queue: Promise<unknown> = Promise.resolve();
+    private readonly localStore = inject(LocalStore);
 
-    /** Resolves once the server has the change; rejects if it refused it or could not be reached. */
-    send(change: Change): Promise<void> {
-        const sent = this.queue.then(() => this.sendNow(change));
-        // A failed change must not block the ones after it.
-        this.queue = sent.catch(() => undefined);
-        return sent;
+    private readonly pendingChanges = signal<readonly Change[]>([]);
+    private readonly confirmedChanges = signal<readonly Change[]>([]);
+    private readonly currentState = signal<OutboxState>("idle");
+    private readonly lastRefused = signal<Change | undefined>(undefined);
+
+    /** Changes not confirmed by the server yet, oldest first. */
+    readonly pending = this.pendingChanges.asReadonly();
+    /** Changes the server confirmed during this visit, oldest first. A few a day: kept, never trimmed. */
+    readonly confirmed = this.confirmedChanges.asReadonly();
+    readonly state = this.currentState.asReadonly();
+    /** The last change the server refused, until the screen has shown it. */
+    readonly refused = this.lastRefused.asReadonly();
+
+    private loaded = false;
+    private sending = false;
+    private retryTimer: ReturnType<typeof setTimeout> | undefined;
+    private retryDelay = FIRST_RETRY_DELAY;
+
+    constructor() {
+        const window = inject(DOCUMENT).defaultView;
+        const sendNow = () => void this.flush();
+        // The phone tells the page when the network comes back: no need to wait for the next try.
+        window?.addEventListener("online", sendNow);
+        inject(DestroyRef).onDestroy(() => {
+            window?.removeEventListener("online", sendNow);
+            clearTimeout(this.retryTimer);
+        });
+        void this.load();
     }
 
-    private async sendNow(change: Change): Promise<void> {
-        switch (change.type) {
-            case "checkIn":
-                await this.api.checkIn(change.checkIn);
-                return;
-            case "undoCheckIn":
-                await this.api.undoCheckIn(change.checkIn.id);
-                return;
+    /** Takes back the changes left by a previous visit, then sends them. */
+    private async load(): Promise<void> {
+        const saved = (await this.localStore.get<Change[]>(SAVED_KEY)) ?? [];
+        // Changes made while loading come after the saved ones.
+        this.pendingChanges.update((madeMeanwhile) => [...saved, ...madeMeanwhile]);
+        this.loaded = true;
+        await this.save();
+        void this.flush();
+    }
+
+    add(change: Change): void {
+        this.pendingChanges.update((pending) => [...pending, change]);
+        void this.save();
+        void this.flush();
+    }
+
+    forgetRefused(): void {
+        this.lastRefused.set(undefined);
+    }
+
+    /** Sends the pending changes, one at a time, in order. Does nothing if it is already sending. */
+    async flush(): Promise<void> {
+        if (!this.loaded || this.sending) {
+            return;
+        }
+        this.sending = true;
+        clearTimeout(this.retryTimer);
+        try {
+            while (this.pending().length > 0) {
+                const change = this.pending()[0];
+                // After a failure, it stays "waiting" until the server answers: no flicker at each try.
+                if (this.state() === "idle") {
+                    this.currentState.set("sending");
+                }
+                try {
+                    await send(this.api, change);
+                    this.confirmedChanges.update((confirmed) => [...confirmed, change]);
+                } catch (error) {
+                    if (!isRefusal(error)) {
+                        this.currentState.set("waiting");
+                        this.retryLater();
+                        return;
+                    }
+                    this.lastRefused.set(change);
+                }
+                this.currentState.set("sending");
+                this.pendingChanges.update(([, ...rest]) => rest);
+                await this.save();
+                this.retryDelay = FIRST_RETRY_DELAY;
+            }
+            this.currentState.set("idle");
+        } finally {
+            this.sending = false;
         }
     }
+
+    /** Waits longer after each failure (2 s, 4 s, 8 s... up to a minute), not to flood a sleeping server. */
+    private retryLater(): void {
+        this.retryTimer = setTimeout(() => void this.flush(), this.retryDelay);
+        this.retryDelay = Math.min(this.retryDelay * 2, MAX_RETRY_DELAY);
+    }
+
+    private async save(): Promise<void> {
+        // Before loading, saving would erase the changes left by the previous visit.
+        if (this.loaded) {
+            await this.localStore.set(SAVED_KEY, this.pending());
+        }
+    }
+}
+
+function send(api: HabitApi, change: Change): Promise<unknown> {
+    switch (change.type) {
+        case "checkIn":
+            return api.checkIn(change.checkIn);
+        case "undoCheckIn":
+            return api.undoCheckIn(change.checkIn.id);
+        case "saveHabit":
+            return api.saveHabit(change.habit.id, {
+                name: change.habit.name,
+                frequency: change.habit.frequency,
+            });
+        case "deleteHabit":
+            return api.deleteHabit(change.habitId);
+    }
+}
+
+/**
+ * The server answered that the change is wrong (4xx): sending it again would get the same answer.
+ * Except 408 (timeout) and 429 (too many requests), which mean "try again later".
+ * No answer (status 0) or a server error (5xx): it may work later.
+ */
+function isRefusal(error: unknown): boolean {
+    return (
+        error instanceof HttpErrorResponse &&
+        error.status >= 400 &&
+        error.status < 500 &&
+        error.status !== 408 &&
+        error.status !== 429
+    );
 }

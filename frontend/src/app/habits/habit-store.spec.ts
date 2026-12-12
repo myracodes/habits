@@ -1,0 +1,294 @@
+import { provideHttpClient } from "@angular/common/http";
+import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+import { TestBed } from "@angular/core/testing";
+import { LocalStore } from "../shared/local-store";
+import { MemoryStore } from "../shared/memory-store";
+import { DayOverview, HabitProgress } from "./habit";
+import { HabitStore } from "./habit-store";
+import { dailyHabit, settle, TEST_DAY } from "./testing";
+
+describe("HabitStore", () => {
+    const dayUrl = `/api/days/${TEST_DAY}`;
+    const NO_CONTENT = { status: 204, statusText: "No Content" };
+
+    let localStore: LocalStore;
+    let backend: HttpTestingController;
+
+    beforeEach(() => {
+        // Only the clock is faked: Saturday 12 December 2026, 9:00 on the phone.
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date(2026, 11, 12, 9, 0));
+        TestBed.configureTestingModule({
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                { provide: LocalStore, useClass: MemoryStore },
+            ],
+        });
+        localStore = TestBed.inject(LocalStore);
+        backend = TestBed.inject(HttpTestingController);
+    });
+
+    afterEach(() => {
+        backend.verify(); // no unexpected request
+        vi.useRealTimers();
+    });
+
+    async function startStore(): Promise<HabitStore> {
+        const store = TestBed.inject(HabitStore);
+        await settle();
+        return store;
+    }
+
+    function overviewOf(...habits: HabitProgress[]): DayOverview {
+        return { date: TEST_DAY, habits };
+    }
+
+    async function refreshWith(store: HabitStore, overview: DayOverview): Promise<void> {
+        const refreshed = store.refresh();
+        backend.expectOne(`/api/days/${overview.date}`).flush(overview);
+        await refreshed;
+    }
+
+    function doneOf(store: HabitStore, habitId: string): number | undefined {
+        return store.habit(habitId)?.progress.done;
+    }
+
+    describe("showing the habits", () => {
+        it("knows nothing before the first answer", async () => {
+            const store = await startStore();
+
+            expect(store.overview()).toBeUndefined();
+            expect(store.refreshState()).toBe("idle");
+        });
+
+        it("shows the server's answer", async () => {
+            const store = await startStore();
+            const overview = overviewOf(dailyHabit("Drink water", 1, 3));
+
+            await refreshWith(store, overview);
+
+            expect(store.overview()).toEqual(overview);
+            expect(store.refreshState()).toBe("done");
+        });
+
+        it("says when the server cannot be reached", async () => {
+            const store = await startStore();
+
+            const refreshed = store.refresh();
+            backend.expectOne(dayUrl).error(new ProgressEvent("error"));
+            await refreshed;
+
+            expect(store.refreshState()).toBe("failed");
+        });
+
+        it("asks for the day again once the outbox reaches the server", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+            const refreshed = store.refresh();
+            backend.expectOne(dayUrl).error(new ProgressEvent("error"));
+            await refreshed;
+
+            store.checkIn(water.id);
+            await settle();
+            backend.expectOne({ method: "PUT" }).flush({});
+            await settle();
+            TestBed.tick(); // runs the effects
+
+            backend.expectOne(dayUrl).flush(overviewOf(water));
+            await settle();
+            expect(store.refreshState()).toBe("done");
+        });
+
+        it("keeps the most recent answer when two arrive in the wrong order", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+
+            const first = store.refresh();
+            const second = store.refresh();
+            const [older, newer] = backend.match(dayUrl);
+            newer.flush(overviewOf(water));
+            older.flush(overviewOf());
+            await Promise.all([first, second]);
+
+            expect(store.overview()).toEqual(overviewOf(water));
+        });
+    });
+
+    describe("on the phone", () => {
+        it("saves what the server has, for the next visit", async () => {
+            const store = await startStore();
+            const overview = overviewOf(dailyHabit("Drink water", 1, 3));
+
+            await refreshWith(store, overview);
+            TestBed.tick(); // runs the effect that saves it
+
+            expect(await localStore.get("overview")).toEqual(overview);
+        });
+
+        it("shows what was saved by the previous visit before the server answers", async () => {
+            const saved = overviewOf(dailyHabit("Drink water", 2, 3));
+            await localStore.set("overview", saved);
+
+            const store = await startStore();
+
+            expect(store.overview()).toEqual(saved);
+        });
+
+        it("starts a new day from what was saved, when the server cannot be reached", async () => {
+            await localStore.set("overview", overviewOf(dailyHabit("Drink water", 3, 3)));
+            const store = await startStore();
+
+            vi.setSystemTime(new Date(2026, 11, 13, 8, 0));
+            const refreshed = store.refresh();
+            backend.expectOne("/api/days/2026-12-13").error(new ProgressEvent("error"));
+            await refreshed;
+
+            expect(store.day()).toBe("2026-12-13");
+            expect(store.overview()?.habits[0].progress.done).toBe(0);
+        });
+
+        it("shows a check-in of the new day on the habits saved the day before", async () => {
+            const water = dailyHabit("Drink water", 3, 3);
+            await localStore.set("overview", overviewOf(water));
+            const store = await startStore();
+            vi.setSystemTime(new Date(2026, 11, 13, 8, 0));
+            const refreshed = store.refresh();
+            backend.expectOne("/api/days/2026-12-13").error(new ProgressEvent("error"));
+            await refreshed;
+
+            store.checkIn(water.id);
+
+            expect(doneOf(store, water.id)).toBe(1);
+            await settle();
+            backend.expectOne({ method: "PUT" });
+        });
+    });
+
+    describe("changes", () => {
+        it("shows a check-in at once, with the phone's day", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+
+            store.checkIn(water.id);
+
+            expect(doneOf(store, water.id)).toBe(2);
+            expect(store.pendingCount()).toBe(1);
+            await settle();
+            const request = backend.expectOne({ method: "PUT" });
+            expect(request.request.body).toEqual({ habitId: water.id, date: TEST_DAY });
+        });
+
+        it("removes the last check-in of the period on undo", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 2, 3);
+            await refreshWith(store, overviewOf(water));
+
+            store.undo(store.habit(water.id)!);
+
+            expect(doneOf(store, water.id)).toBe(1);
+            await settle();
+            const lastCheckIn = water.progress.checkIns[1];
+            backend.expectOne({ method: "DELETE", url: `/api/check-ins/${lastCheckIn.id}` });
+        });
+
+        it("shows a new habit at once, and removes a deleted one", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 0, 3);
+            await refreshWith(store, overviewOf(water));
+
+            store.saveHabit({
+                id: "a6c2e1f0-1b2d-4c3e-8f4a-5b6c7d8e9f00",
+                name: "Read",
+                frequency: { times: 1, cadence: "DAILY" },
+            });
+            store.deleteHabit(water.id);
+
+            expect(store.overview()?.habits.map(({ name }) => name)).toEqual(["Read"]);
+            await settle();
+            backend.expectOne({ method: "PUT" });
+        });
+
+        it("keeps a change the server confirmed after it was asked for the day", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+            store.checkIn(water.id);
+            await settle();
+
+            // The day is asked for, then the check-in is confirmed: the answer may not include it.
+            const refreshed = store.refresh();
+            backend.expectOne({ method: "PUT" }).flush({});
+            await settle();
+            backend.expectOne(dayUrl).flush(overviewOf(water));
+            await refreshed;
+
+            expect(store.pendingCount()).toBe(0);
+            expect(doneOf(store, water.id)).toBe(2);
+        });
+
+        it("does not count twice a change that the server's answer includes", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+            store.checkIn(water.id);
+            await settle();
+            const put = backend.expectOne({ method: "PUT" });
+            put.flush({});
+            await settle();
+
+            const checkIn = {
+                id: put.request.url.split("/").at(-1)!,
+                habitId: water.id,
+                date: TEST_DAY,
+            };
+            const withCheckIn: HabitProgress = {
+                ...water,
+                progress: {
+                    ...water.progress,
+                    done: 2,
+                    checkIns: [...water.progress.checkIns, checkIn],
+                },
+            };
+            await refreshWith(store, overviewOf(withCheckIn));
+
+            expect(doneOf(store, water.id)).toBe(2);
+        });
+
+        it("takes back a change the server refuses, and says so", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+
+            store.checkIn(water.id);
+            await settle();
+            backend.expectOne({ method: "PUT" }).flush(null, {
+                status: 404,
+                statusText: "Not Found",
+            });
+            await settle();
+
+            expect(doneOf(store, water.id)).toBe(1);
+            expect(store.refused()?.type).toBe("checkIn");
+            store.forgetRefused();
+            expect(store.refused()).toBeUndefined();
+        });
+
+        it("saves on the phone the changes the server confirmed", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 2, 3);
+            await refreshWith(store, overviewOf(water));
+
+            store.undo(store.habit(water.id)!);
+            await settle();
+            backend.expectOne({ method: "DELETE" }).flush(null, NO_CONTENT);
+            await settle();
+            TestBed.tick();
+
+            const saved = await localStore.get<DayOverview>("overview");
+            expect(saved?.habits[0].progress.done).toBe(1);
+        });
+    });
+});

@@ -1,33 +1,40 @@
 <header class="header">
-    <div>
-        <p class="date">{{ today() | date: "EEEE d MMMM" }}</p>
-        <h1>Today</h1>
+    <div class="title">
+        <div>
+            <p class="date">{{ store.day() | date: "EEEE d MMMM" }}</p>
+            <h1>Today</h1>
+        </div>
+        @if (store.overview()?.habits?.length) {
+            <button class="text-button" type="button" (click)="editing.set(!editing())">
+                {{ editing() ? "Done" : "Edit" }}
+            </button>
+        }
     </div>
-    @if (overview.hasValue() && overview.value().habits.length > 0) {
-        <button class="text-button" type="button" (click)="editing.set(!editing())">
-            {{ editing() ? "Done" : "Edit" }}
-        </button>
-    }
+    <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
+    <p class="sync" role="status">
+        @if (syncMessage(); as message) {
+            <span class="appear-late">{{ message }}</span>
+        }
+    </p>
 </header>
 
-@if (error(); as message) {
+@if (store.refused()) {
     <div class="error" role="alert">
-        <p>{{ message }}</p>
-        <button class="text-button" type="button" (click)="error.set(undefined)">Dismiss</button>
+        <p>A change could not be saved, so it was taken back.</p>
+        <button class="text-button" type="button" (click)="dismissRefused()">Dismiss</button>
     </div>
 }
 
-@if (overview.hasValue()) {
-    @let habits = overview.value().habits;
-    @if (habits.length > 0) {
+@if (store.overview(); as overview) {
+    @if (overview.habits.length > 0) {
         <ul class="habit-list">
-            @for (habit of habits; track habit.id) {
+            @for (habit of overview.habits; track habit.id) {
                 <li>
                     <app-habit-card
                         [habit]="habit"
                         [editing]="editing()"
-                        (checkIn)="checkIn(habit)"
-                        (undo)="undo(habit)"
+                        (checkIn)="store.checkIn(habit.id)"
+                        (undo)="store.undo(habit)"
                     />
                 </li>
             }
@@ -39,11 +46,11 @@
             <a class="button" routerLink="/habits/new">Create your first habit</a>
         </div>
     }
-} @else if (overview.error()) {
+} @else if (store.refreshState() === "failed") {
     <div class="message" role="alert">
         <p>The server cannot be reached.</p>
-        <button class="button" type="button" (click)="overview.reload()">Try again</button>
+        <button class="button" type="button" (click)="store.refresh()">Try again</button>
     </div>
 } @else {
-    <p class="message" role="status">Loading…</p>
+    <p class="message appear-late" role="status">Loading…</p>
 }

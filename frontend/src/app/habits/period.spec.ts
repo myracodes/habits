@@ -1,0 +1,51 @@
+import { Cadence } from "./habit";
+import { contains, periodContaining } from "./period";
+
+describe("periodContaining", () => {
+    // The same cases as the backend's CadenceTest.
+    it.each([
+        ["a day is its own period", "DAILY", "2026-12-12", "2026-12-12", "2026-12-12"],
+        [
+            "a Saturday belongs to the week from Monday to Sunday",
+            "WEEKLY",
+            "2026-12-12",
+            "2026-12-07",
+            "2026-12-13",
+        ],
+        ["a Monday starts its week", "WEEKLY", "2026-12-07", "2026-12-07", "2026-12-13"],
+        ["a Sunday ends its week", "WEEKLY", "2026-12-13", "2026-12-07", "2026-12-13"],
+        ["a week can span two years", "WEEKLY", "2026-12-31", "2026-12-28", "2027-01-03"],
+        [
+            "a month runs from its first to its last day",
+            "MONTHLY",
+            "2026-12-12",
+            "2026-12-01",
+            "2026-12-31",
+        ],
+        ["February has 28 days in 2026", "MONTHLY", "2026-02-10", "2026-02-01", "2026-02-28"],
+        [
+            "February has 29 days in a leap year",
+            "MONTHLY",
+            "2028-02-10",
+            "2028-02-01",
+            "2028-02-29",
+        ],
+        ["summer time does not shift the week", "WEEKLY", "2026-03-29", "2026-03-23", "2026-03-29"],
+    ] as const)("%s", (_, cadence: Cadence, day, start, end) => {
+        expect(periodContaining(cadence, day)).toEqual({ start, end });
+    });
+});
+
+describe("contains", () => {
+    const week = { start: "2026-12-07", end: "2026-12-13" };
+
+    it("includes both ends of the period", () => {
+        expect(contains(week, "2026-12-07")).toBe(true);
+        expect(contains(week, "2026-12-13")).toBe(true);
+    });
+
+    it("excludes the days around it", () => {
+        expect(contains(week, "2026-12-06")).toBe(false);
+        expect(contains(week, "2026-12-14")).toBe(false);
+    });
+});

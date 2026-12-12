@@ -1,30 +1,20 @@
-import { HttpClient, httpResource } from "@angular/common/http";
-import { inject, Injectable, Signal } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import { CheckIn, DayOverview, Habit, SaveHabitRequest } from "./habit";
 
 /**
  * Calls to the backend's habit API.
  * URLs are relative: in development, `ng serve` forwards `/api` to the backend (proxy.conf.json).
- *
- * Reads are resources: signals that follow their parameters. Like `inject()`, they must be created
- * while a component is being created, e.g. in a field. Writes return a promise: one answer, awaited.
+ * Each call returns a promise: one answer, awaited. The outbox and the store decide when to call.
  */
 @Injectable({ providedIn: "root" })
 export class HabitApi {
     private readonly http = inject(HttpClient);
 
-    /** Every habit with its progress on a day. The request is sent again whenever the day changes. */
-    dayOverview(day: Signal<string>) {
-        return httpResource<DayOverview>(() => `/api/days/${day()}`);
-    }
-
-    /** One habit. Nothing is requested while the id is undefined, e.g. for a new habit. */
-    habit(id: Signal<string | undefined>) {
-        return httpResource<Habit>(() => {
-            const habitId = id();
-            return habitId === undefined ? undefined : `/api/habits/${habitId}`;
-        });
+    /** Every habit with its progress on a day, and the check-ins of its current period. */
+    dayOverview(day: string): Promise<DayOverview> {
+        return firstValueFrom(this.http.get<DayOverview>(`/api/days/${day}`));
     }
 
     saveHabit(id: string, request: SaveHabitRequest): Promise<Habit> {

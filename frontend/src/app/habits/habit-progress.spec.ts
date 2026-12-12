@@ -1,5 +1,5 @@
 import { CheckIn, HabitProgress } from "./habit";
-import { lastCheckIn, withCheckIn, withoutCheckIn } from "./habit-progress";
+import { lastCheckIn, progressOf, withCheckIn, withoutCheckIn } from "./habit-progress";
 
 describe("habit progress on the phone", () => {
     const habitId = "0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a";
@@ -24,6 +24,41 @@ describe("habit progress on the phone", () => {
             },
         };
     }
+
+    describe("progressOf", () => {
+        const sing = {
+            id: habitId,
+            name: "Sing",
+            frequency: { times: 2, cadence: "WEEKLY" },
+        } as const;
+
+        it("counts the known check-ins of the period that contains the day, oldest first", () => {
+            const monday = checkInOn("2026-12-07");
+            const saturday = checkInOn("2026-12-12");
+            const previousSunday = checkInOn("2026-12-06");
+
+            const { progress } = progressOf(sing, "2026-12-12", [saturday, previousSunday, monday]);
+
+            expect(progress).toEqual({
+                done: 2,
+                target: 2,
+                completed: true,
+                periodStart: "2026-12-07",
+                periodEnd: "2026-12-13",
+                checkIns: [monday, saturday],
+            });
+        });
+
+        it("ignores the check-ins of other habits", () => {
+            const otherHabit = {
+                id: crypto.randomUUID(),
+                habitId: crypto.randomUUID(),
+                date: "2026-12-12",
+            };
+
+            expect(progressOf(sing, "2026-12-12", [otherHabit]).progress.done).toBe(0);
+        });
+    });
 
     describe("withCheckIn", () => {
         it("adds the check-in and counts it", () => {

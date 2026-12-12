@@ -5,6 +5,8 @@ import { provideRouter, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { routes } from "./app.routes";
 import { HabitFormPage } from "./habit-form/habit-form-page";
+import { LocalStore } from "./shared/local-store";
+import { MemoryStore } from "./shared/memory-store";
 import { TodayPage } from "./today/today-page";
 
 describe("routes", () => {
@@ -16,6 +18,7 @@ describe("routes", () => {
                 provideRouter(routes, withComponentInputBinding()),
                 provideHttpClient(),
                 provideHttpClientTesting(),
+                { provide: LocalStore, useClass: MemoryStore },
             ],
         });
         harness = await RouterTestingHarness.create();

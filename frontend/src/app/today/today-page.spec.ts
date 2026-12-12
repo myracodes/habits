@@ -4,6 +4,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { DayOverview, HabitProgress } from "../habits/habit";
 import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
+import { LocalStore } from "../shared/local-store";
+import { MemoryStore } from "../shared/memory-store";
 import { TodayPage } from "./today-page";
 
 describe("TodayPage", () => {
@@ -17,7 +19,12 @@ describe("TodayPage", () => {
         vi.setSystemTime(new Date(2026, 11, 12, 9, 0));
 
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                provideRouter([]),
+                { provide: LocalStore, useClass: MemoryStore },
+            ],
         });
         backend = TestBed.inject(HttpTestingController);
     });
@@ -27,27 +34,41 @@ describe("TodayPage", () => {
         vi.useRealTimers();
     });
 
-    function renderPage(): ComponentFixture<TodayPage> {
+    async function renderPage(): Promise<ComponentFixture<TodayPage>> {
         const fixture = TestBed.createComponent(TodayPage);
-        TestBed.tick(); // runs the effects: the overview request is sent
+        await update(fixture);
         return fixture;
+    }
+
+    /** Lets the promises run (answers, the phone's storage), then shows the result. */
+    async function update(fixture: ComponentFixture<TodayPage>): Promise<void> {
+        await settle();
+        await fixture.whenStable();
     }
 
     async function answer(fixture: ComponentFixture<TodayPage>, overview: DayOverview) {
         backend.expectOne(`/api/days/${overview.date}`).flush(overview);
-        await fixture.whenStable();
+        await update(fixture);
+    }
+
+    function cannotReachServer(): void {
+        backend.expectOne(`/api/days/${TEST_DAY}`).error(new ProgressEvent("error"));
     }
 
     async function renderPageWith(
         ...habits: HabitProgress[]
     ): Promise<ComponentFixture<TodayPage>> {
-        const fixture = renderPage();
+        const fixture = await renderPage();
         await answer(fixture, { date: TEST_DAY, habits });
         return fixture;
     }
 
     function text(fixture: ComponentFixture<TodayPage>): string {
         return fixture.nativeElement.textContent;
+    }
+
+    function status(fixture: ComponentFixture<TodayPage>): string {
+        return fixture.nativeElement.querySelector("header [role=status]").textContent.trim();
     }
 
     function click(fixture: ComponentFixture<TodayPage>, selector: string): void {
@@ -84,25 +105,50 @@ describe("TodayPage", () => {
             expect(link.getAttribute("href")).toBe("/habits/new");
         });
 
-        it("says it is loading until the server answers", () => {
-            const fixture = renderPage();
-            fixture.detectChanges();
+        it("says it is loading until the server answers", async () => {
+            const fixture = await renderPage();
 
             expect(text(fixture)).toContain("Loading…");
             backend.expectOne(`/api/days/${TEST_DAY}`);
         });
 
         it("offers to try again when the server cannot be reached", async () => {
-            const fixture = renderPage();
-            backend.expectOne(`/api/days/${TEST_DAY}`).error(new ProgressEvent("error"));
-            await fixture.whenStable();
+            const fixture = await renderPage();
+            cannotReachServer();
+            await update(fixture);
             expect(text(fixture)).toContain("The server cannot be reached.");
 
             click(fixture, "button");
-            TestBed.tick();
             await answer(fixture, { date: TEST_DAY, habits: [dailyHabit("Drink water", 0, 3)] });
 
             expect(text(fixture)).toContain("Drink water");
+        });
+
+        it("shows the habits saved on the phone at once, then the server's", async () => {
+            await TestBed.inject(LocalStore).set("overview", {
+                date: TEST_DAY,
+                habits: [dailyHabit("Drink water", 1, 3)],
+            });
+
+            const fixture = await renderPage();
+            expect(text(fixture)).toContain("1 of 3 today");
+
+            await answer(fixture, { date: TEST_DAY, habits: [dailyHabit("Drink water", 2, 3)] });
+            expect(text(fixture)).toContain("2 of 3 today");
+        });
+
+        it("says it shows the saved habits when the server cannot be reached", async () => {
+            await TestBed.inject(LocalStore).set("overview", {
+                date: TEST_DAY,
+                habits: [dailyHabit("Drink water", 1, 3)],
+            });
+            const fixture = await renderPage();
+
+            cannotReachServer();
+            await update(fixture);
+
+            expect(text(fixture)).toContain("1 of 3 today");
+            expect(status(fixture)).toBe("Offline · showing the data saved on this phone");
         });
 
         it("shows the new day when the app comes back on screen the next morning", async () => {
@@ -110,7 +156,6 @@ describe("TodayPage", () => {
 
             vi.setSystemTime(new Date(2026, 11, 13, 8, 0));
             document.dispatchEvent(new Event("visibilitychange"));
-            TestBed.tick();
             await answer(fixture, {
                 date: "2026-12-13",
                 habits: [dailyHabit("Drink water", 0, 3)],
@@ -120,12 +165,20 @@ describe("TodayPage", () => {
             expect(text(fixture)).toContain("0 of 3 today");
         });
 
+        it("reloads the day when the phone gets its network back", async () => {
+            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
+
+            window.dispatchEvent(new Event("online"));
+            await answer(fixture, { date: TEST_DAY, habits: [dailyHabit("Drink water", 2, 3)] });
+
+            expect(text(fixture)).toContain("2 of 3 today");
+        });
+
         it("reloads the day when the app comes back on screen the same day", async () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
             vi.setSystemTime(new Date(2026, 11, 12, 18, 0));
             document.dispatchEvent(new Event("visibilitychange"));
-            TestBed.tick();
             await answer(fixture, { date: TEST_DAY, habits: [dailyHabit("Drink water", 2, 3)] });
 
             expect(text(fixture)).toContain("2 of 3 today");
@@ -157,19 +210,51 @@ describe("TodayPage", () => {
             expect(request.request.body).toEqual({ habitId: habit.id, date: TEST_DAY });
         });
 
-        it("takes the check-in back and says so when the server cannot be reached", async () => {
+        it("says it is saving until the server has the check-in", async () => {
+            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
+
+            click(fixture, "button.main");
+            expect(status(fixture)).toBe("Saving…");
+
+            await settle();
+            backend.expectOne({ method: "PUT" }).flush({});
+            await update(fixture);
+            expect(status(fixture)).toBe("");
+        });
+
+        it("keeps the check-in and says it will be sent when the server cannot be reached", async () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
             click(fixture, "button.main");
             await settle();
             backend.expectOne({ method: "PUT" }).error(new ProgressEvent("error"));
+            await update(fixture);
+
+            expect(text(fixture)).toContain("2 of 3 today");
+            expect(status(fixture)).toBe("Offline · 1 change to send");
+        });
+
+        it("takes the check-in back and says so when the server refuses it", async () => {
+            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
+
+            click(fixture, "button.main");
             await settle();
-            fixture.detectChanges();
+            backend.expectOne({ method: "PUT" }).flush(null, {
+                status: 404,
+                statusText: "Not Found",
+            });
+            await update(fixture);
 
             expect(text(fixture)).toContain("1 of 3 today");
             expect(fixture.nativeElement.querySelector("[role=alert]").textContent).toContain(
-                "Your check-in of “Drink water” could not be saved.",
+                "A change could not be saved, so it was taken back.",
             );
+
+            // Dismissing asks the server for the day again: the phone's data may be outdated.
+            click(fixture, "[role=alert] button");
+            await answer(fixture, { date: TEST_DAY, habits: [] });
+            expect(fixture.nativeElement.querySelector("[role=alert]")).toBeNull();
+            expect(text(fixture)).toContain("No habits yet.");
         });
     });
 
@@ -184,19 +269,6 @@ describe("TodayPage", () => {
             await settle();
             const lastCheckIn = habit.progress.checkIns[1];
             backend.expectOne({ method: "DELETE", url: `/api/check-ins/${lastCheckIn.id}` });
-        });
-
-        it("puts the check-in back and says so when the server cannot be reached", async () => {
-            const fixture = await renderPageWith(dailyHabit("Drink water", 2, 3));
-
-            click(fixture, "button.undo");
-            await settle();
-            backend.expectOne({ method: "DELETE" }).error(new ProgressEvent("error"));
-            await settle();
-            fixture.detectChanges();
-
-            expect(text(fixture)).toContain("2 of 3 today");
-            expect(text(fixture)).toContain("The check-in of “Drink water” could not be undone.");
         });
     });
 
