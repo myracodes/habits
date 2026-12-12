@@ -1,0 +1,78 @@
+// Theme tokens: every colour of the app is defined here, never in a component.
+// Light and dark follow the phone's setting. Text colours reach WCAG AAA contrast
+// (at least 7:1) on both the background and the surface.
+
+:root {
+    color-scheme: light dark;
+
+    --color-background: #f5f4fa;
+    --color-surface: #ffffff;
+    --color-text: #17151f;
+    --color-text-muted: #45405a;
+    --color-primary: #4a2ea3;
+    --color-on-primary: #ffffff;
+    --color-success: #16592f;
+    --color-danger: #9e1230;
+    --color-track: #dcd8ea;
+    --shadow-card: 0 1px 3px rgb(23 21 31 / 10%);
+
+    --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --radius: 1rem;
+    --space-xs: 0.25rem;
+    --space-s: 0.5rem;
+    --space-m: 1rem;
+    --space-l: 1.5rem;
+    --space-xl: 2.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-background: #121019;
+        --color-surface: #1d1a28;
+        --color-text: #f2f0f8;
+        --color-text-muted: #c3bdd6;
+        --color-primary: #bba9ff;
+        --color-on-primary: #121019;
+        --color-success: #7ed79b;
+        --color-danger: #ffa0ad;
+        --color-track: #3a3550;
+        --shadow-card: none;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-family);
+    line-height: 1.4;
+    color: var(--color-text);
+    background-color: var(--color-background);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+.button {
+    padding: var(--space-s) var(--space-l);
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-on-primary);
+    background-color: var(--color-primary);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 3px solid var(--color-primary);
+        outline-offset: 3px;
+    }
+}

@@ -1,0 +1,27 @@
+:host {
+    display: flex;
+    gap: var(--space-m);
+    align-items: center;
+    padding: var(--space-m);
+    background-color: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+}
+
+.text {
+    min-width: 0;
+}
+
+.name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.details {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+:host(.completed) .details {
+    color: var(--color-success);
+}

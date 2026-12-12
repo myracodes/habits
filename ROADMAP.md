@@ -13,7 +13,9 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 3a | Application layer: use cases, ports, idempotent writes, architecture tests | ✅ |
 | 3b | REST API: controllers, JSON, error handling, with temporary in-memory storage | ✅ |
 | 3c | PostgreSQL: Docker, Flyway, persistence adapter, integration tests | ✅ |
-| 4 | Angular app: the "Today" screen, optimistic UI, local cache and sync queue | ⬜ |
+| 4a | Angular app: setup, theme, "Today" screen that reads the day from the API | ✅ |
+| 4b | Habits from the app: create, edit, delete, check in and undo, with optimistic UI | ⬜ |
+| 4c | Offline: local cache and persistent sync queue (IndexedDB) | ⬜ |
 | 5 | Sign-in: Supabase Auth and Spring Security | ⬜ |
 | 6 | Gamification | ⬜ |
 | 7 | Dashboards: week, month, year | ⬜ |
@@ -33,6 +35,9 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 - [x] Progress over the current period, e.g. 2 out of 3 today, 1 out of 1 this week
 - [x] Create, edit and delete habits through the API
 - [x] Undo a check-in
+- [x] See today's habits and their progress in the app, in light or dark mode like the phone
+- [ ] Create, edit and delete habits from the app
+- [ ] Check in and undo from the app
 - [ ] Archive a habit without losing its history
 - [ ] Icon or colour per habit
 
@@ -57,7 +62,7 @@ The app never waits for the server: the server may be asleep (about a minute to 
 
 ### Dashboards
 
-- [ ] Day: today's habits with progress rings
+- [x] Day: today's habits with progress rings
 - [ ] Week: 7-day grid
 - [ ] Month: calendar coloured by completion
 - [ ] Year: heatmap with one square per day

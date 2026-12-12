@@ -1,0 +1,24 @@
+<header>
+    <p class="date">{{ today() | date: "EEEE d MMMM" }}</p>
+    <h1>Today</h1>
+</header>
+
+@if (overview.hasValue()) {
+    @let habits = overview.value().habits;
+    @if (habits.length > 0) {
+        <ul class="habit-list">
+            @for (habit of habits; track habit.id) {
+                <li><app-habit-card [habit]="habit" /></li>
+            }
+        </ul>
+    } @else {
+        <p class="message">No habits yet.</p>
+    }
+} @else if (overview.error()) {
+    <div class="message" role="alert">
+        <p>The server cannot be reached.</p>
+        <button class="button" type="button" (click)="overview.reload()">Try again</button>
+    </div>
+} @else {
+    <p class="message" role="status">Loading…</p>
+}

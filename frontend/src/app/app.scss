@@ -1,0 +1,6 @@
+// Phone-sized column, centred on larger screens.
+.page {
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: var(--space-l) var(--space-m);
+}

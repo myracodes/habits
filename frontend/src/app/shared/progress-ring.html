@@ -1,0 +1,17 @@
+<!-- A radius of 15.9155 gives a circumference of 100: the dash length is a percentage. -->
+<svg class="ring" [class.completed]="completed()" viewBox="0 0 36 36">
+    <circle class="track" cx="18" cy="18" r="15.9155" />
+    @if (filled() > 0) {
+        <circle
+            class="fill"
+            cx="18"
+            cy="18"
+            r="15.9155"
+            transform="rotate(-90 18 18)"
+            [attr.stroke-dasharray]="filled() + ' 100'"
+        />
+    }
+    @if (completed()) {
+        <path class="check" d="M12 18.5l4 4 8-9" />
+    }
+</svg>

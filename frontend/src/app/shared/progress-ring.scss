@@ -1,0 +1,43 @@
+:host {
+    display: block;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+.ring {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+circle {
+    fill: none;
+    stroke-width: 3.5;
+}
+
+.track {
+    stroke: var(--color-track);
+}
+
+.fill {
+    stroke: var(--color-primary);
+    stroke-linecap: round;
+    transition: stroke-dasharray 300ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.completed .fill {
+    stroke: var(--color-success);
+}
+
+.check {
+    fill: none;
+    stroke: var(--color-success);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

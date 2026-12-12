@@ -7,7 +7,7 @@ Side project built to learn Java.
 ## Stack
 
 - **Backend:** Java 25, Spring Boot 4, Maven
-- **Frontend:** Angular (coming soon)
+- **Frontend:** Angular 22 (signals, zoneless), SCSS, Vitest
 - **Database:** PostgreSQL, plain SQL with Spring's `JdbcClient`, schema managed by Flyway
 - **Sign-in:** Supabase Auth (coming soon)
 
@@ -16,7 +16,7 @@ Side project built to learn Java.
 ```
 habits/
 ├── backend/    REST API (Java, Spring Boot)
-└── frontend/   Web app (Angular), coming soon
+└── frontend/   Web app (Angular)
 ```
 
 ## Run the backend
@@ -30,6 +30,19 @@ cd backend
 ```
 
 The local PostgreSQL database is described in `compose.yaml`. Spring Boot starts it with Docker Compose when the API starts, and stops it when the API stops; its data is kept between runs. To delete that data: `docker compose down -v`.
+
+## Run the frontend
+
+Prerequisites: Node 24. The backend must be running: the app gets its data from it.
+
+```bash
+cd frontend
+npm install       # once, and after each change of package.json
+npm start         # starts the app on http://localhost:4200
+npm test          # runs the tests
+```
+
+In development, the app calls `/api/...` on its own address, and `ng serve` forwards these calls to the backend on port 8080 (`proxy.conf.json`).
 
 ## API
 

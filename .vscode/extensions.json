@@ -2,6 +2,8 @@
   "recommendations": [
     "vscjava.vscode-java-pack",
     "vmware.vscode-boot-dev-pack",
-    "editorconfig.editorconfig"
+    "editorconfig.editorconfig",
+    "angular.ng-template",
+    "esbenp.prettier-vscode"
   ]
 }

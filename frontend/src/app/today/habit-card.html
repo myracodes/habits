@@ -1,0 +1,5 @@
+<app-progress-ring [done]="habit().progress.done" [target]="habit().progress.target" />
+<div class="text">
+    <p class="name">{{ habit().name }}</p>
+    <p class="details">{{ frequency() }} · {{ progress() }}</p>
+</div>
