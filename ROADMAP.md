@@ -14,7 +14,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 3b | REST API: controllers, JSON, error handling, with temporary in-memory storage | ✅ |
 | 3c | PostgreSQL: Docker, Flyway, persistence adapter, integration tests | ✅ |
 | 4a | Angular app: setup, theme, "Today" screen that reads the day from the API | ✅ |
-| 4b | Habits from the app: create, edit, delete, check in and undo, with optimistic UI | ⬜ |
+| 4b | Habits from the app: create, edit, delete, check in and undo, with optimistic UI | ✅ |
 | 4c | Offline: local cache and persistent sync queue (IndexedDB) | ⬜ |
 | 5 | Sign-in: Supabase Auth and Spring Security | ⬜ |
 | 6 | Gamification | ⬜ |
@@ -36,8 +36,8 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 - [x] Create, edit and delete habits through the API
 - [x] Undo a check-in
 - [x] See today's habits and their progress in the app, in light or dark mode like the phone
-- [ ] Create, edit and delete habits from the app
-- [ ] Check in and undo from the app
+- [x] Create, edit and delete habits from the app
+- [x] Check in and undo from the app
 - [ ] Archive a habit without losing its history
 - [ ] Icon or colour per habit
 
@@ -45,11 +45,11 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 
 The app never waits for the server: the server may be asleep (about a minute to wake up on some free hosts) or the network may be missing.
 
-- [ ] Optimistic UI: a check-in shows at once, before the server answers
+- [x] Optimistic UI: a check-in shows at once, before the server answers
 - [ ] The last known data is stored on the phone (IndexedDB) and shown as soon as the app opens
 - [ ] Pending changes wait in a queue stored on the phone (outbox), so they survive closing the app, and are sent as soon as the server answers
 - [x] Idempotent API: each check-in gets an id generated on the phone, so a check-in sent twice is counted once
-- [ ] The check-in date is the phone's local day at the time of the tap, not the time the server receives it
+- [x] The check-in date is the phone's local day at the time of the tap, not the time the server receives it
 - [ ] When the server answers, its data replaces the local data
 - [ ] Discreet indicator while changes are waiting to be sent
 

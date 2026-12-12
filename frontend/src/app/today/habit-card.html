@@ -1,5 +1,34 @@
-<app-progress-ring [done]="habit().progress.done" [target]="habit().progress.target" />
-<div class="text">
-    <p class="name">{{ habit().name }}</p>
-    <p class="details">{{ frequency() }} · {{ progress() }}</p>
-</div>
+<!-- Written once, shown inside the button or inside the link. -->
+<ng-template #summary>
+    <app-progress-ring [done]="habit().progress.done" [target]="habit().progress.target" />
+    <span class="text">
+        <span class="name">{{ habit().name }}</span>
+        <span class="details">{{ frequency() }} · {{ progress() }}</span>
+    </span>
+</ng-template>
+
+@if (editing()) {
+    <a
+        class="main"
+        [routerLink]="['/habits', habit().id]"
+        [attr.aria-label]="'Edit ' + habit().name"
+    >
+        <ng-container [ngTemplateOutlet]="summary" />
+        <span class="chevron" aria-hidden="true">›</span>
+    </a>
+} @else {
+    <button class="main" type="button" (click)="checkIn.emit()">
+        <span class="visually-hidden">Check in:</span>
+        <ng-container [ngTemplateOutlet]="summary" />
+    </button>
+    @if (habit().progress.done > 0) {
+        <button
+            class="undo"
+            type="button"
+            [attr.aria-label]="'Undo the last check-in of ' + habit().name"
+            (click)="undo.emit()"
+        >
+            Undo
+        </button>
+    }
+}

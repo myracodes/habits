@@ -14,6 +14,7 @@
     --color-success: #16592f;
     --color-danger: #9e1230;
     --color-track: #dcd8ea;
+    --color-border: #77718f; // at least 3:1 on the background and the surface
     --shadow-card: 0 1px 3px rgb(23 21 31 / 10%);
 
     --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -36,6 +37,7 @@
         --color-success: #7ed79b;
         --color-danger: #ffa0ad;
         --color-track: #3a3550;
+        --color-border: #8a83a3;
         --shadow-card: none;
     }
 }
@@ -61,18 +63,79 @@ p {
     margin: 0;
 }
 
+// Read by screen readers, not shown.
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+// Main action: a filled pill. Works on <button> and <a>.
 .button {
+    display: inline-block;
     padding: var(--space-s) var(--space-l);
     font: inherit;
     font-weight: 600;
     color: var(--color-on-primary);
+    text-decoration: none;
     background-color: var(--color-primary);
     border: none;
     border-radius: 999px;
     cursor: pointer;
 
+    &:disabled {
+        cursor: default;
+        opacity: 0.6;
+    }
+}
+
+// Secondary action: text only, e.g. "Edit", "Cancel".
+.text-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-s);
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+    background: none;
+    border: none;
+    border-radius: var(--space-s);
+    cursor: pointer;
+
+    &.danger {
+        color: var(--color-danger);
+    }
+}
+
+.button,
+.text-button,
+input,
+select {
     &:focus-visible {
         outline: 3px solid var(--color-primary);
         outline-offset: 3px;
+    }
+}
+
+input,
+select {
+    min-height: 2.75rem;
+    padding: var(--space-s) var(--space-m);
+    // 16px at least: below that, Safari on iPhone zooms into the field.
+    font: inherit;
+    font-size: max(1rem, 16px);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--space-s);
+
+    &[aria-invalid="true"] {
+        border-color: var(--color-danger);
     }
 }

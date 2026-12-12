@@ -4,6 +4,13 @@
     gap: var(--space-l);
 }
 
+.header {
+    display: flex;
+    gap: var(--space-m);
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
 .date {
     font-size: 0.875rem;
     font-weight: 600;
@@ -17,6 +24,18 @@ h1 {
     font-weight: 700;
 }
 
+.error {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-s) var(--space-s) var(--space-s) var(--space-m);
+    color: var(--color-danger);
+    background-color: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+}
+
 .habit-list {
     display: flex;
     flex-direction: column;
@@ -24,6 +43,10 @@ h1 {
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+.new-habit {
+    align-self: center;
 }
 
 .message {

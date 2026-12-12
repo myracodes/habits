@@ -1,0 +1,80 @@
+<header class="header">
+    <a class="text-button" routerLink="/">Cancel</a>
+    <h1>{{ habitId() ? "Edit habit" : "New habit" }}</h1>
+</header>
+
+@if (existing.error()) {
+    <div class="message" role="alert">
+        <p>This habit could not be loaded.</p>
+        <a class="button" routerLink="/">Back to today</a>
+    </div>
+} @else if (existing.isLoading()) {
+    <p class="message" role="status">Loading…</p>
+} @else {
+    <!-- [formRoot] sends the form on submit, after marking every field as touched. -->
+    <form class="form" [formRoot]="habitForm">
+        @let nameErrors = habitForm.name().touched() ? habitForm.name().errors() : [];
+        <div class="field">
+            <label for="habit-name">Name</label>
+            <input
+                id="habit-name"
+                type="text"
+                autocomplete="off"
+                [formField]="habitForm.name"
+                [attr.aria-invalid]="nameErrors.length > 0"
+                [attr.aria-describedby]="nameErrors.length > 0 ? 'habit-name-error' : null"
+            />
+            @if (nameErrors.length > 0) {
+                <p class="field-error" id="habit-name-error">{{ nameErrors[0].message }}</p>
+            }
+        </div>
+
+        @let timesErrors = habitForm.times().touched() ? habitForm.times().errors() : [];
+        <fieldset class="field">
+            <legend>How often</legend>
+            <div class="frequency">
+                <input
+                    class="times"
+                    type="number"
+                    inputmode="numeric"
+                    step="1"
+                    aria-label="Number of times"
+                    [formField]="habitForm.times"
+                    [attr.aria-invalid]="timesErrors.length > 0"
+                    [attr.aria-describedby]="timesErrors.length > 0 ? 'habit-times-error' : null"
+                />
+                <span aria-hidden="true">
+                    {{ habitForm.times().value() === 1 ? "time per" : "times per" }}
+                </span>
+                <select aria-label="Period" [formField]="habitForm.cadence">
+                    <option value="DAILY">day</option>
+                    <option value="WEEKLY">week</option>
+                    <option value="MONTHLY">month</option>
+                </select>
+            </div>
+            @if (timesErrors.length > 0) {
+                <p class="field-error" id="habit-times-error">{{ timesErrors[0].message }}</p>
+            }
+        </fieldset>
+
+        @if (error(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+        }
+
+        <div class="actions">
+            <button class="button" type="submit" [disabled]="habitForm().submitting()">
+                {{ habitForm().submitting() ? "Saving…" : "Save" }}
+            </button>
+            @if (habitId()) {
+                <button
+                    class="text-button danger"
+                    type="button"
+                    [disabled]="deleting()"
+                    (click)="delete()"
+                >
+                    Delete habit
+                </button>
+            }
+        </div>
+    </form>
+}

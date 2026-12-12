@@ -26,6 +26,7 @@ describe("progressLabel", () => {
                 completed: done >= target,
                 periodStart: "2026-12-07",
                 periodEnd: "2026-12-13",
+                checkIns: [],
             },
         };
     }

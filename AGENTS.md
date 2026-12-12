@@ -103,8 +103,9 @@ io.github.myracodes.habits.<feature>
 
 ```
 frontend/src/app
-├── <feature>/      a screen and its components, e.g. today/
-├── habits/         JSON shapes of the API (interfaces) and the calls to it
+├── <feature>/      a screen and its components, e.g. today/, habit-form/
+├── habits/         the API: JSON shapes (interfaces), calls, outbox, progress rules for the phone
+│   └── testing.ts  test data shared by the tests, never imported by the app
 └── shared/         reusable pieces: components (progress ring), helpers (local date)
 ```
 
@@ -112,6 +113,10 @@ frontend/src/app
 - File names follow Angular's 2025 style guide: `today-page.ts` holds `TodayPage`, without a `.component` suffix.
 - The API's JSON shapes are TypeScript interfaces that mirror the backend's DTOs, with `readonly` fields.
 - Calls use relative URLs (`/api/...`). In development, `ng serve` forwards them to the backend on port 8080 (`proxy.conf.json`), so no CORS is needed.
+- Route parameters reach pages as inputs (`withComponentInputBinding`), e.g. `habitId = input<string>()`.
+- Check-ins and undos are optimistic: shown at once, sent through the `Outbox` one at a time and in order, taken back with a message if they fail. The progress rules used on the phone (`habits/habit-progress.ts`) mirror the backend's `Progress`; the server's answers stay the reference.
+- Ids of new habits and check-ins are made on the phone with `crypto.randomUUID()`, once per object: a retry reuses the same id.
+- Forms use Signal Forms (`form()`, `[formField]`, `[formRoot]`). Their rules mirror the backend's domain rules, to answer at once. Attributes such as `min` come from the validators, never written by hand.
 - Days are ISO strings (`2026-12-12`) computed from the phone's local day with `toLocalIsoDate`, never with `toISOString()`, which gives the UTC day.
 - No UI component library: plain HTML and SCSS keep the app small and fully under control.
 - No inline styles. Colours are theme tokens (CSS variables in `styles.scss`), never hard-coded in components. Light and dark follow the phone's setting.

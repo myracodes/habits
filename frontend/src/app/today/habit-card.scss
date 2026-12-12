@@ -1,14 +1,48 @@
 :host {
     display: flex;
-    gap: var(--space-m);
     align-items: center;
-    padding: var(--space-m);
     background-color: var(--color-surface);
     border-radius: var(--radius);
     box-shadow: var(--shadow-card);
 }
 
+// The whole card is the tap target: a big area is easier to hit with a thumb.
+.main {
+    display: flex;
+    flex: 1;
+    gap: var(--space-m);
+    align-items: center;
+    min-width: 0;
+    padding: var(--space-m);
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+    background: none;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 100ms ease-out;
+
+    &:active {
+        transform: scale(0.98);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
 .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     min-width: 0;
 }
 
@@ -24,4 +58,29 @@
 
 :host(.completed) .details {
     color: var(--color-success);
+}
+
+.chevron {
+    font-size: 1.5rem;
+    color: var(--color-text-muted);
+}
+
+.undo {
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    margin-inline-end: var(--space-s);
+    padding: 0 var(--space-m);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: none;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 3px solid var(--color-primary);
+        outline-offset: 2px;
+    }
 }
