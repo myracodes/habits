@@ -1,22 +1,24 @@
-package io.github.myracodes.habits.habit.application;
+package io.github.myracodes.habits.habit.adapter.out.memory;
 
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Test adapter for the {@link HabitRepository} port: keeps habits in a map instead of a database.
+ * Adapter for the {@link HabitRepository} port that keeps habits in memory: they are lost when the server stops.
+ * Used by the tests, and as temporary storage until PostgreSQL arrives.
  *
  * <p>It stores and returns copies, like a database would: a use case that changes a habit
  * but forgets to call {@code save()} fails its tests.
  */
-class InMemoryHabitRepository implements HabitRepository {
+public class InMemoryHabitRepository implements HabitRepository {
 
-    private final Map<HabitId, Habit> habitsById = new HashMap<>();
+    // Thread-safe map: the server handles several requests at the same time.
+    private final Map<HabitId, Habit> habitsById = new ConcurrentHashMap<>();
 
     @Override
     public Optional<Habit> findById(HabitId id) {

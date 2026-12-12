@@ -1,22 +1,23 @@
-package io.github.myracodes.habits.habit.application;
+package io.github.myracodes.habits.habit.adapter.out.memory;
 
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.HabitId;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Test adapter for the {@link CheckInRepository} port: keeps check-ins in a map.
+ * Adapter for the {@link CheckInRepository} port that keeps check-ins in memory.
  * Check-ins are immutable records, so they can be stored as they are, without copies.
  */
-class InMemoryCheckInRepository implements CheckInRepository {
+public class InMemoryCheckInRepository implements CheckInRepository {
 
-    private final Map<CheckInId, CheckIn> checkInsById = new HashMap<>();
+    // Thread-safe map: the server handles several requests at the same time.
+    private final Map<CheckInId, CheckIn> checkInsById = new ConcurrentHashMap<>();
 
     @Override
     public Optional<CheckIn> findById(CheckInId id) {
@@ -43,11 +44,6 @@ class InMemoryCheckInRepository implements CheckInRepository {
     @Override
     public void deleteByHabitId(HabitId habitId) {
         checkInsById.values().removeIf(checkIn -> checkIn.habitId().equals(habitId));
-    }
-
-    /** For assertions only: not part of the port. */
-    int count() {
-        return checkInsById.size();
     }
 
 }

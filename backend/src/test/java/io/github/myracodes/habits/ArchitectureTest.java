@@ -1,6 +1,7 @@
 package io.github.myracodes.habits;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -25,5 +26,11 @@ class ArchitectureTest {
             .that().resideInAPackage("..application..")
             .should().onlyDependOnClassesThat().resideInAnyPackage("java..", "..domain..", "..application..")
             .because("use cases are plain Java: frameworks and technical details belong to the adapters");
+
+    @ArchTest
+    static final ArchRule incomingAdaptersDoNotUseOutgoingAdapters = noClasses()
+            .that().resideInAPackage("..adapter.in..")
+            .should().dependOnClassesThat().resideInAPackage("..adapter.out..")
+            .because("a controller goes through the use cases, never straight to the storage");
 
 }

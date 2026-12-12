@@ -1,0 +1,58 @@
+package io.github.myracodes.habits.habit;
+
+import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInRepository;
+import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
+import io.github.myracodes.habits.habit.application.CheckInHabitUseCase;
+import io.github.myracodes.habits.habit.application.DeleteHabitUseCase;
+import io.github.myracodes.habits.habit.application.GetDayOverviewUseCase;
+import io.github.myracodes.habits.habit.application.SaveHabitUseCase;
+import io.github.myracodes.habits.habit.application.UndoCheckInUseCase;
+import io.github.myracodes.habits.habit.application.port.CheckInRepository;
+import io.github.myracodes.habits.habit.application.port.HabitRepository;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Wires the habit feature: tells Spring which adapter implements each port,
+ * and how to build each use case. The use cases themselves stay free of Spring.
+ */
+@Configuration
+public class HabitConfiguration {
+
+    // Temporary storage, lost when the server stops: replaced by PostgreSQL at step 3c.
+    @Bean
+    public HabitRepository habitRepository() {
+        return new InMemoryHabitRepository();
+    }
+
+    @Bean
+    public CheckInRepository checkInRepository() {
+        return new InMemoryCheckInRepository();
+    }
+
+    @Bean
+    public SaveHabitUseCase saveHabitUseCase(HabitRepository habits) {
+        return new SaveHabitUseCase(habits);
+    }
+
+    @Bean
+    public DeleteHabitUseCase deleteHabitUseCase(HabitRepository habits, CheckInRepository checkIns) {
+        return new DeleteHabitUseCase(habits, checkIns);
+    }
+
+    @Bean
+    public CheckInHabitUseCase checkInHabitUseCase(HabitRepository habits, CheckInRepository checkIns) {
+        return new CheckInHabitUseCase(habits, checkIns);
+    }
+
+    @Bean
+    public UndoCheckInUseCase undoCheckInUseCase(CheckInRepository checkIns) {
+        return new UndoCheckInUseCase(checkIns);
+    }
+
+    @Bean
+    public GetDayOverviewUseCase getDayOverviewUseCase(HabitRepository habits, CheckInRepository checkIns) {
+        return new GetDayOverviewUseCase(habits, checkIns);
+    }
+
+}

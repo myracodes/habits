@@ -3,6 +3,8 @@ package io.github.myracodes.habits.habit.application;
 import static java.time.Month.DECEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInRepository;
+import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
