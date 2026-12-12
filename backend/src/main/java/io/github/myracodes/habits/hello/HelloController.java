@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class HelloController {
 
-    // GET /api/hello?name=Alice  ->  {"message": "Bonjour Alice !"}
+    // GET /api/hello?name=Alice  ->  {"message": "Hello, Alice!"}
     @GetMapping("/hello")
-    public Greeting hello(@RequestParam(defaultValue = "toi") String name) {
-        return new Greeting("Bonjour " + name + " !");
+    public Greeting hello(@RequestParam(defaultValue = "world") String name) {
+        return new Greeting("Hello, " + name + "!");
     }
 
 }
