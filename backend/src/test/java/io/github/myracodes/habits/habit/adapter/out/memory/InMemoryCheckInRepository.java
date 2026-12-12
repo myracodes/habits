@@ -5,19 +5,18 @@ import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.HabitId;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Adapter for the {@link CheckInRepository} port that keeps check-ins in memory.
+ * Test adapter for the {@link CheckInRepository} port that keeps check-ins in memory.
  * Check-ins are immutable records, so they can be stored as they are, without copies.
  */
 public class InMemoryCheckInRepository implements CheckInRepository {
 
-    // Thread-safe map: the server handles several requests at the same time.
-    private final Map<CheckInId, CheckIn> checkInsById = new ConcurrentHashMap<>();
+    private final Map<CheckInId, CheckIn> checkInsById = new HashMap<>();
 
     @Override
     public Optional<CheckIn> findById(CheckInId id) {

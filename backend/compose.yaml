@@ -1,0 +1,18 @@
+# Local PostgreSQL database for development. Start it with: docker compose up -d
+services:
+  postgres:
+    # Keep the same major version as the tests (TestcontainersConfiguration) and as production (Supabase).
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: habits
+      POSTGRES_USER: habits
+      POSTGRES_PASSWORD: habits
+    ports:
+      # Reachable from this computer only, not from the local network.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Keeps the data when the container is stopped or recreated.
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:

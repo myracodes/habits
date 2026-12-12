@@ -1,7 +1,7 @@
 package io.github.myracodes.habits.habit;
 
-import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInRepository;
-import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
+import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresCheckInRepository;
+import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresHabitRepository;
 import io.github.myracodes.habits.habit.application.CheckInHabitUseCase;
 import io.github.myracodes.habits.habit.application.DeleteHabitUseCase;
 import io.github.myracodes.habits.habit.application.GetDayOverviewUseCase;
@@ -11,6 +11,7 @@ import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
  * Wires the habit feature: tells Spring which adapter implements each port,
@@ -19,15 +20,14 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class HabitConfiguration {
 
-    // Temporary storage, lost when the server stops: replaced by PostgreSQL at step 3c.
     @Bean
-    public HabitRepository habitRepository() {
-        return new InMemoryHabitRepository();
+    public HabitRepository habitRepository(JdbcClient jdbc) {
+        return new PostgresHabitRepository(jdbc);
     }
 
     @Bean
-    public CheckInRepository checkInRepository() {
-        return new InMemoryCheckInRepository();
+    public CheckInRepository checkInRepository(JdbcClient jdbc) {
+        return new PostgresCheckInRepository(jdbc);
     }
 
     @Bean

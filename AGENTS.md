@@ -38,8 +38,8 @@ io.github.myracodes.habits.<feature>
 └── adapter/
     ├── in/web/              REST controllers, JSON DTOs, error handling
     └── out/
-        ├── memory/          in-memory storage (tests, and temporary storage)
-        └── persistence/     database access, which implements the ports
+        ├── persistence/     PostgreSQL adapters, which implement the ports
+        └── memory/          in-memory adapters, in src/test only: fast use case tests
 ```
 
 - Dependencies point inwards: `adapter` → `application` → `domain`, never the other way.
@@ -60,6 +60,14 @@ io.github.myracodes.habits.<feature>
 - Errors use the problem details format (RFC 9457), mapped in `ApiExceptionHandler`: 400 invalid value, 404 not found, 409 conflict.
 - Dates in URLs and JSON use the ISO format: `2026-12-12`.
 
+## Database
+
+- PostgreSQL, accessed with plain SQL through Spring's `JdbcClient`, not JPA: the domain stays free of persistence annotations, and queries stay explicit (upserts, date ranges, statistics).
+- The schema only changes through Flyway migrations in `backend/src/main/resources/db/migration`, named `V<number>__<description>.sql`. Never edit a migration once committed: add a new one.
+- Writes are idempotent in the database too, with `ON CONFLICT`: two identical requests at the same time are stored once.
+- Local database: `docker compose up -d` in `backend/`. Keep the same PostgreSQL major version in `compose.yaml`, `TestcontainersConfiguration` and production.
+- Connection settings come from environment variables in production (`DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`). Never commit real credentials.
+
 ## Java code
 
 - Use modern Java (25): records, enums, switch expressions, pattern matching, `java.time`.
@@ -75,7 +83,9 @@ io.github.myracodes.habits.<feature>
 
 - Every domain rule has a unit test (JUnit 5 and AssertJ), without Spring.
 - Use cases are tested with in-memory adapters of the ports (fakes), not with mocks.
-- The API is tested with `@SpringBootTest` and `MockMvcTester`. A `MockMvcTester` request is only sent when it is asserted or when `.exchange()` is called: helpers that prepare data must call `.exchange()`.
+- Every port has a contract test, an abstract `<Port>Contract` class, extended once per adapter (in-memory and PostgreSQL): the fakes are proven to behave like the real database.
+- Tests that start Spring use `@IntegrationTest`: one shared context, with a throwaway PostgreSQL started by Testcontainers. Docker must be running.
+- The API is tested with `@IntegrationTest` and `MockMvcTester`. A `MockMvcTester` request is only sent when it is asserted or when `.exchange()` is called: helpers that prepare data must call `.exchange()`.
 - Tests that share the Spring context also share its data: use random ids, and look for your own data by id.
 - After a test, check that it fails for the right reason: break the code on purpose, run the test, then restore the code.
 - Test names describe the expected behaviour, e.g. `rejectsBlankName`.

@@ -2,18 +2,16 @@ package io.github.myracodes.habits.habit.adapter.in.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.myracodes.habits.IntegrationTest;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+@IntegrationTest
 class DayOverviewControllerTest {
 
     @Autowired
@@ -27,7 +25,7 @@ class DayOverviewControllerTest {
                 """);
         checkIn(habitId, "2026-12-07");
 
-        // Other tests share the same in-memory storage: look for this habit only, by its id.
+        // Other tests share the same database: look for this habit only, by its id.
         assertThat(mvc.get().uri("/api/days/2026-12-12"))
                 .hasStatusOk()
                 .bodyJson()

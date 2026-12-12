@@ -12,7 +12,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 2 | Habit domain in pure Java: habits, frequencies, check-ins, progress | ✅ |
 | 3a | Application layer: use cases, ports, idempotent writes, architecture tests | ✅ |
 | 3b | REST API: controllers, JSON, error handling, with temporary in-memory storage | ✅ |
-| 3c | PostgreSQL: Docker, Flyway, persistence adapter, integration tests | ⬜ |
+| 3c | PostgreSQL: Docker, Flyway, persistence adapter, integration tests | ✅ |
 | 4 | Angular app: the "Today" screen, optimistic UI, local cache and sync queue | ⬜ |
 | 5 | Sign-in: Supabase Auth and Spring Security | ⬜ |
 | 6 | Gamification | ⬜ |
@@ -73,7 +73,7 @@ The app never waits for the server: the server may be asleep (about a minute to 
 
 ### Data and backups
 
-- [ ] Local development: PostgreSQL in Docker
+- [x] Local development: PostgreSQL in Docker
 - [ ] Production: Supabase PostgreSQL (free plan: 500 MB, paused after 7 days without activity, no automatic backups)
 - [ ] Scheduled export of the database (e.g. GitHub Actions and `pg_dump`), stored privately and encrypted, never in a public repository
 - [ ] Export my data (JSON or CSV)
@@ -97,7 +97,7 @@ The app never waits for the server: the server may be asleep (about a minute to 
 - [ ] Continuous integration: GitHub Actions runs the tests on every push
 - [ ] API documentation (OpenAPI)
 - [x] Architecture tests (ArchUnit)
-- [ ] Integration tests with a real database (Testcontainers)
+- [x] Integration tests with a real database (Testcontainers)
 - [ ] Live demo with a demo account
 
 ## Later ideas

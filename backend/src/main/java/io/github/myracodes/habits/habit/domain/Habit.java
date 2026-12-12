@@ -12,7 +12,7 @@ import java.util.Objects;
  */
 public class Habit {
 
-    static final int MAX_NAME_LENGTH = 100;
+    public static final int MAX_NAME_LENGTH = 100;
 
     private final HabitId id;
     private String name;

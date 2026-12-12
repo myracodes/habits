@@ -2,19 +2,17 @@ package io.github.myracodes.habits.habit.adapter.in.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.myracodes.habits.IntegrationTest;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-// Starts the whole application and sends real HTTP requests to it, without opening a network port.
-@SpringBootTest
-@AutoConfigureMockMvc
+// Sends real HTTP requests to the whole application (and its database), without opening a network port.
+@IntegrationTest
 class HabitControllerTest {
 
     @Autowired

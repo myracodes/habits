@@ -8,7 +8,8 @@ Side project built to learn Java.
 
 - **Backend:** Java 25, Spring Boot 4, Maven
 - **Frontend:** Angular (coming soon)
-- **Database and sign-in:** PostgreSQL and Supabase Auth (coming soon)
+- **Database:** PostgreSQL, plain SQL with Spring's `JdbcClient`, schema managed by Flyway
+- **Sign-in:** Supabase Auth (coming soon)
 
 ## Project structure
 
@@ -20,15 +21,15 @@ habits/
 
 ## Run the backend
 
-Prerequisite: Java 25. Maven does not need to be installed: the `mvnw` script downloads it.
+Prerequisites: Java 25 and Docker. Maven does not need to be installed: the `mvnw` script downloads it.
 
 ```bash
 cd backend
-./mvnw spring-boot:run   # starts the API on http://localhost:8080
-./mvnw test              # runs the tests
+docker compose up -d     # starts the local PostgreSQL database (its data is kept between runs)
+./mvnw spring-boot:run   # starts the API on http://localhost:8080 (Flyway creates the tables)
+./mvnw test              # runs the tests (Docker must be running: they use their own database)
+docker compose down      # stops the database (add -v to also delete its data)
 ```
-
-Data is kept in memory for now, and lost when the server stops (PostgreSQL is coming).
 
 ## API
 
