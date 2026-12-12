@@ -95,6 +95,7 @@ io.github.myracodes.habits.<feature>
 
 - For now, commit directly on `main` (the user's choice).
 - Conventional Commits, in English, lowercase, with a scope: `feat(backend): ...`, `feat(frontend): ...`, `docs(global): ...`.
+- Commit messages describe the change itself, never the roadmap step (no "step 4b"): step numbers mean nothing outside the roadmap. Same in code, comments and docs other than ROADMAP.md.
 - The agent may commit. It never pushes or merges: the user does.
 - Never commit secrets: passwords, API keys, `.env` files.
 
