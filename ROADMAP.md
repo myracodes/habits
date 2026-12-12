@@ -1,0 +1,97 @@
+# Roadmap
+
+Habit tracker for iPhone: an installable web app with gamification and dashboards.
+
+Legend: ✅ done · 🚧 in progress · ⬜ to do
+
+## Steps
+
+| # | Step | Status |
+|---|---|---|
+| 1 | Backend setup: Spring Boot project, first endpoint, first tests | ✅ |
+| 2 | Habit domain in pure Java: habits, frequencies, check-ins, progress | 🚧 |
+| 3 | Persistence and REST API: PostgreSQL in Docker, Flyway, use cases, controllers, architecture tests | ⬜ |
+| 4 | Angular app: the "Today" screen | ⬜ |
+| 5 | Sign-in: Supabase Auth and Spring Security | ⬜ |
+| 6 | Gamification | ⬜ |
+| 7 | Dashboards: week, month, year | ⬜ |
+| 8 | Deployment and install on the iPhone (PWA) | ⬜ |
+| 9 | Backups | ⬜ |
+| 10 | Reminders | ⬜ |
+| 11 | CV showcase: final polish | ⬜ |
+
+Showcase items (tests, CI, README) are added along the way; step 11 is the final polish.
+
+## Features
+
+### Habits
+
+- [ ] A habit has a name and a frequency: N times per day, per week or per month
+- [ ] Check in a habit on a given day
+- [ ] Progress over the current period, e.g. 2 out of 3 today, 1 out of 1 this week
+- [ ] Create, edit and delete habits through the API
+- [ ] Undo a check-in
+- [ ] Archive a habit without losing its history
+- [ ] Icon or colour per habit
+
+### Gamification
+
+- [ ] Streaks: number of periods in a row where the target was reached
+- [ ] Experience points (XP) for each check-in, and levels
+- [ ] Badges, e.g. 7 days in a row, 100 glasses of water
+- [ ] Celebration when a habit is completed: confetti, vibration
+
+### Dashboards
+
+- [ ] Day: today's habits with progress rings
+- [ ] Week: 7-day grid
+- [ ] Month: calendar coloured by completion
+- [ ] Year: heatmap with one square per day
+
+### Account and security
+
+- [ ] Sign-in with Supabase Auth (email and password, or magic link)
+- [ ] The backend checks Supabase tokens (OAuth2 resource server)
+- [ ] Each user only sees their own data
+- [ ] Habit tables are not exposed by Supabase's auto-generated API: the app goes through the Java backend
+- [ ] Delete my account and all my data
+- [ ] Secrets in environment variables, never in git
+
+### Data and backups
+
+- [ ] Local development: PostgreSQL in Docker
+- [ ] Production: Supabase PostgreSQL (free plan: 500 MB, paused after 7 days without activity, no automatic backups)
+- [ ] Scheduled export of the database (e.g. GitHub Actions and `pg_dump`), stored privately and encrypted, never in a public repository
+- [ ] Export my data (JSON or CSV)
+
+### Reminders
+
+- [ ] Web push notifications (iOS 16.4 or later, app added to the home screen)
+- [ ] Reminder times per habit, e.g. water at 9:00, 13:00 and 18:00
+- [ ] Sent by the server at the chosen times: needs a server awake at those times, or an external scheduler that wakes it up
+
+### Deployment (free tiers only)
+
+- [ ] Front end on GitHub Pages or an equivalent free host
+- [ ] Backend on a free host chosen at step 8 (Koyeb, Render, Cloud Run or Oracle Cloud): compare sleeping, memory (often 512 MB) and card requirements
+- [ ] Docker image, JVM tuned for low memory
+- [ ] PWA: manifest, icons, offline display of the last known data
+
+### CV showcase
+
+- [ ] README with screenshots, architecture diagram and design decisions
+- [ ] Continuous integration: GitHub Actions runs the tests on every push
+- [ ] API documentation (OpenAPI)
+- [ ] Architecture tests (ArchUnit)
+- [ ] Integration tests with a real database (Testcontainers)
+- [ ] Live demo with a demo account
+
+## Later ideas
+
+- Habits on specific weekdays, e.g. Monday, Wednesday and Friday
+- Setting for the first day of the week
+- Offline-first: check habits without network, sync later
+- Native iOS app with Capacitor, home-screen widgets in Swift
+- App Store release: developer account (about €99 a year), Apple review, privacy policy, in-app account deletion
+- Sign in with Apple
+- Android
