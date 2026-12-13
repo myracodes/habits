@@ -1,34 +1,12 @@
-<header class="header">
-    <div class="title-row">
-        <h1>Week</h1>
-    </div>
-    <div class="range-switch">
-        <button
-            class="text-button arrow"
-            type="button"
-            aria-label="Previous week"
-            (click)="previousWeek()"
-        >
-            ‹
-        </button>
-        <p class="range" aria-live="polite">{{ title() }}</p>
-        <button
-            class="text-button arrow"
-            type="button"
-            aria-label="Next week"
-            [disabled]="isThisWeek()"
-            (click)="nextWeek()"
-        >
-            ›
-        </button>
-    </div>
-    <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
-    <p class="sync" role="status">
-        @if (rows() && state() === "failed") {
-            <span class="appear-late">Offline · showing the data saved on this phone</span>
-        }
-    </p>
-</header>
+<app-dashboard-header
+    heading="Week"
+    unit="week"
+    [range]="title()"
+    [isCurrent]="isThisWeek()"
+    [offline]="history.offline()"
+    (previous)="previousWeek()"
+    (next)="nextWeek()"
+/>
 
 @if (rows(); as rows) {
     @if (rows.length > 0) {
@@ -74,10 +52,10 @@
             <a class="button" routerLink="/habits/new">Create your first habit</a>
         </div>
     }
-} @else if (state() === "failed" || store.refreshState() === "failed") {
+} @else if (history.failed()) {
     <div class="message" role="alert">
         <p>The server cannot be reached.</p>
-        <button class="button" type="button" (click)="tryAgain()">Try again</button>
+        <button class="button" type="button" (click)="history.tryAgain()">Try again</button>
     </div>
 } @else {
     <p class="message appear-late" role="status">Loading…</p>

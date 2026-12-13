@@ -1,3 +1,4 @@
+@use "../shared/calendar";
 @use "../shared/dashboard";
 
 .calendar {
@@ -9,15 +10,11 @@
     padding: var(--space-m);
 }
 
-// Seven equal columns, Monday to Sunday: the letters of the weekdays, then the days.
-.weekdays,
-.calendar-days {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: var(--space-xs);
-}
-
+// The letters of the weekdays, above the days.
 .weekdays {
+    @include calendar.week-columns;
+
+    gap: var(--space-xs);
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--color-text-muted);
@@ -25,16 +22,12 @@
 }
 
 .calendar-days {
+    gap: var(--space-xs);
     margin: 0;
     padding: 0;
     list-style: none;
-}
 
-// The first day of the month goes under its weekday; the others follow.
-@for $column from 2 through 7 {
-    .starts-on-#{$column} > :first-child {
-        grid-column-start: $column;
-    }
+    @include calendar.month-grid;
 }
 
 .day {
@@ -55,51 +48,8 @@
         text-decoration: underline;
         text-underline-offset: 0.2em;
     }
-}
 
-// How much of a followed day was done, on the days and in the legend.
-.day,
-.swatch {
-    &.none {
-        box-shadow: inset 0 0 0 2px var(--color-line);
-    }
-
-    &.some {
-        color: var(--color-on-completion-some);
-        background-color: var(--color-completion-some);
-    }
-
-    &.most {
-        color: var(--color-on-pastel);
-        background-color: var(--color-completion-most);
-    }
-
-    &.all {
-        color: var(--color-on-pastel);
-        background-color: var(--color-completion-all);
-    }
-}
-
-.legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-m);
-    margin: 0;
-    padding: 0;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    list-style: none;
-
-    li {
-        display: flex;
-        gap: var(--space-xs);
-        align-items: center;
-    }
-}
-
-.swatch {
-    width: 0.875rem;
-    height: 0.875rem;
+    @include calendar.completion-levels;
 }
 
 // One column per week of the month, or a single one for the month of a monthly habit.

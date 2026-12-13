@@ -101,6 +101,7 @@ describe("WeekPage", () => {
     it("shows each habit's week, day by day", async () => {
         const fixture = await renderPageWith([water], weekHistory(waterWeek));
 
+        expect(element(fixture).querySelector("h1")?.textContent).toBe("Week");
         expect(element(fixture).querySelector("h2")?.textContent).toBe("Drink water");
         expect(days(fixture)).toEqual([
             "Monday 7 December: not followed yet",
@@ -222,9 +223,30 @@ describe("WeekPage", () => {
         backend.expectOne(urlOf(TEST_WEEK)).error(new ProgressEvent("error"));
         await update(fixture);
         expect(element(fixture).textContent).toContain("The server cannot be reached.");
+        // Nothing saved on the phone: there is no data to say it is offline about.
+        expect(element(fixture).querySelector("header [role=status]")?.textContent?.trim()).toBe(
+            "",
+        );
 
         element(fixture).querySelector<HTMLButtonElement>(".message button")!.click();
         await update(fixture);
+        backend.expectOne(urlOf(TEST_WEEK)).flush(weekHistory(waterWeek));
+        await update(fixture);
+
+        expect(days(fixture)).toHaveLength(7);
+    });
+
+    it("says so when the habits cannot be loaded, and asks for them again", async () => {
+        const fixture = TestBed.createComponent(WeekPage);
+        await update(fixture);
+        backend.expectOne(`/api/days/${TEST_DAY}`).error(new ProgressEvent("error"));
+        backend.expectOne(urlOf(TEST_WEEK)).flush(weekHistory(waterWeek));
+        await update(fixture);
+        expect(element(fixture).textContent).toContain("The server cannot be reached.");
+
+        element(fixture).querySelector<HTMLButtonElement>(".message button")!.click();
+        await update(fixture);
+        backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, [water]));
         backend.expectOne(urlOf(TEST_WEEK)).flush(weekHistory(waterWeek));
         await update(fixture);
 

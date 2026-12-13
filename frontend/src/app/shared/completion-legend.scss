@@ -1,0 +1,25 @@
+@use "calendar";
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-m);
+    margin: 0;
+    padding: 0;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    list-style: none;
+
+    li {
+        display: flex;
+        gap: var(--space-xs);
+        align-items: center;
+    }
+}
+
+.swatch {
+    width: 0.875rem;
+    height: 0.875rem;
+
+    @include calendar.completion-levels;
+}

@@ -1,0 +1,31 @@
+<header class="header">
+    <div class="title-row">
+        <h1>{{ heading() }}</h1>
+    </div>
+    <div class="range-switch">
+        <button
+            class="text-button arrow"
+            type="button"
+            [attr.aria-label]="'Previous ' + unit()"
+            (click)="previous.emit()"
+        >
+            ‹
+        </button>
+        <p class="range" aria-live="polite">{{ range() }}</p>
+        <button
+            class="text-button arrow"
+            type="button"
+            [attr.aria-label]="'Next ' + unit()"
+            [disabled]="isCurrent()"
+            (click)="next.emit()"
+        >
+            ›
+        </button>
+    </div>
+    <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
+    <p class="sync" role="status">
+        @if (offline()) {
+            <span class="appear-late">Offline · showing the data saved on this phone</span>
+        }
+    </p>
+</header>

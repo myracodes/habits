@@ -1,34 +1,12 @@
-<header class="header">
-    <div class="title-row">
-        <h1>Month</h1>
-    </div>
-    <div class="range-switch">
-        <button
-            class="text-button arrow"
-            type="button"
-            aria-label="Previous month"
-            (click)="previousMonth()"
-        >
-            ‹
-        </button>
-        <p class="range" aria-live="polite">{{ title() }}</p>
-        <button
-            class="text-button arrow"
-            type="button"
-            aria-label="Next month"
-            [disabled]="isThisMonth()"
-            (click)="nextMonth()"
-        >
-            ›
-        </button>
-    </div>
-    <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
-    <p class="sync" role="status">
-        @if (view() && state() === "failed") {
-            <span class="appear-late">Offline · showing the data saved on this phone</span>
-        }
-    </p>
-</header>
+<app-dashboard-header
+    heading="Month"
+    unit="month"
+    [range]="title()"
+    [isCurrent]="isThisMonth()"
+    [offline]="history.offline()"
+    (previous)="previousMonth()"
+    (next)="nextMonth()"
+/>
 
 @if (view(); as view) {
     @if (view.hasHabits) {
@@ -55,13 +33,7 @@
                         </li>
                     }
                 </ol>
-                <!-- For the eyes: each day says its own count to screen readers. -->
-                <ul class="legend" aria-hidden="true">
-                    <li><span class="swatch none"></span>None</li>
-                    <li><span class="swatch some"></span>Some</li>
-                    <li><span class="swatch most"></span>Half or more</li>
-                    <li><span class="swatch all"></span>All</li>
-                </ul>
+                <app-completion-legend />
             </section>
         }
         @if (view.rows.length > 0) {
@@ -104,10 +76,10 @@
             <a class="button" routerLink="/habits/new">Create your first habit</a>
         </div>
     }
-} @else if (state() === "failed" || store.refreshState() === "failed") {
+} @else if (history.failed()) {
     <div class="message" role="alert">
         <p>The server cannot be reached.</p>
-        <button class="button" type="button" (click)="tryAgain()">Try again</button>
+        <button class="button" type="button" (click)="history.tryAgain()">Try again</button>
     </div>
 } @else {
     <p class="message appear-late" role="status">Loading…</p>

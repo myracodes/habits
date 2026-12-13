@@ -1,0 +1,41 @@
+// What the month and year calendars share. Mixins only: they write nothing until included.
+
+// Seven columns, Monday to Sunday.
+@mixin week-columns {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+// The days of a month in week columns: the first day goes under its weekday, set by a
+// "starts-on-N" class, and the others follow.
+@mixin month-grid {
+    @include week-columns;
+
+    @for $column from 2 through 7 {
+        &.starts-on-#{$column} > :first-child {
+            grid-column-start: $column;
+        }
+    }
+}
+
+// How much was done, set by a class: none, some, most (half or more) or all.
+@mixin completion-levels {
+    &.none {
+        box-shadow: inset 0 0 0 2px var(--color-line);
+    }
+
+    &.some {
+        color: var(--color-on-completion-some);
+        background-color: var(--color-completion-some);
+    }
+
+    &.most {
+        color: var(--color-on-pastel);
+        background-color: var(--color-completion-most);
+    }
+
+    &.all {
+        color: var(--color-on-pastel);
+        background-color: var(--color-completion-all);
+    }
+}

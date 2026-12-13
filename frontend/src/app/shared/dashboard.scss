@@ -1,45 +1,10 @@
-// The layout shared by the dashboards (week, month): header with the range switch and the
-// sync status, habit cards, messages. Each page adds its own grid with @use "../shared/dashboard".
+// The layout shared by the dashboards (week, month), below their DashboardHeader: habit
+// cards, messages. Each page adds its own grid with @use "../shared/dashboard".
 
 :host {
     display: flex;
     flex-direction: column;
     gap: var(--space-l);
-}
-
-.header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-}
-
-// The range shown, between the arrows that change it.
-.range-switch {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.arrow {
-    min-width: var(--control-height);
-    font-size: 1.5rem;
-    text-decoration: none;
-
-    &:disabled {
-        cursor: default;
-        opacity: 0.3;
-    }
-}
-
-.range {
-    font-weight: 600;
-}
-
-// One line is always kept for it: the habits do not move when it appears.
-.sync {
-    min-height: 1lh;
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
 }
 
 .habit-list {

@@ -1,14 +1,5 @@
 import { DatePipe, formatDate } from "@angular/common";
-import {
-    Component,
-    computed,
-    effect,
-    inject,
-    LOCALE_ID,
-    OnInit,
-    signal,
-    untracked,
-} from "@angular/core";
+import { Component, computed, inject, LOCALE_ID, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Cadence } from "../habits/habit";
 import {
@@ -18,7 +9,6 @@ import {
     periodRowSummaryLabel,
 } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
-import { HistoryStore } from "../habits/history-store";
 import {
     CalendarDay,
     calendarDays,
@@ -31,6 +21,9 @@ import {
     PeriodRowSummary,
 } from "../habits/month";
 import { contains, daysIn, periodAfter, periodBefore, periodContaining } from "../habits/period";
+import { CompletionLegend } from "../shared/completion-legend";
+import { DashboardHeader } from "../shared/dashboard-header";
+import { dashboardHistory } from "../shared/dashboard-history";
 import { ProgressRing } from "../shared/progress-ring";
 
 /**
@@ -39,23 +32,22 @@ import { ProgressRing } from "../shared/progress-ring";
  */
 @Component({
     selector: "app-month-page",
-    imports: [DatePipe, ProgressRing, RouterLink],
+    imports: [CompletionLegend, DashboardHeader, DatePipe, ProgressRing, RouterLink],
     templateUrl: "./month-page.html",
     styleUrl: "./month-page.scss",
 })
-export class MonthPage implements OnInit {
+export class MonthPage {
     protected readonly store = inject(HabitStore);
-    private readonly histories = inject(HistoryStore);
     private readonly locale = inject(LOCALE_ID);
 
     protected readonly month = signal(periodContaining("MONTHLY", this.store.day()));
+    protected readonly history = dashboardHistory(this.month);
     protected readonly isThisMonth = computed(() => contains(this.month(), this.store.day()));
-    protected readonly state = computed(() => this.histories.stateOf(this.month()));
     protected readonly title = computed(() => this.format(this.month().start, "MMMM y"));
 
     /** What the month shows. Undefined until the server's answer and the habits are known. */
     protected readonly view = computed(() => {
-        const history = this.histories.historyDuring(this.month());
+        const history = this.history.value();
         if (history === undefined) {
             return undefined;
         }
@@ -81,34 +73,12 @@ export class MonthPage implements OnInit {
         () => this.weekdays().indexOf(this.month().start) + 1,
     );
 
-    constructor() {
-        // Each month shown is asked to the server; meanwhile, its answer saved on the phone is shown.
-        effect(() => {
-            const month = this.month();
-            untracked(() => void this.histories.refresh(month));
-        });
-    }
-
-    ngOnInit(): void {
-        // Opened from its address: the habits may not be known on the phone yet.
-        if (this.store.overview() === undefined) {
-            void this.store.refresh();
-        }
-    }
-
     protected previousMonth(): void {
         this.month.update((month) => periodBefore("MONTHLY", month));
     }
 
     protected nextMonth(): void {
         this.month.update((month) => periodAfter("MONTHLY", month));
-    }
-
-    protected tryAgain(): void {
-        void this.histories.refresh(this.month());
-        if (this.store.overview() === undefined) {
-            void this.store.refresh();
-        }
     }
 
     /** The class that colours the day: its level when followed, else future or untracked. */
