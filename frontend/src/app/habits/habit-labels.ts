@@ -1,4 +1,5 @@
 import { Badge, Cadence, Frequency, HabitProgress } from "./habit";
+import { CalendarDay, CalendarSummary, PeriodCell, PeriodRow, PeriodRowSummary } from "./month";
 import { WeekDay, WeekSummary } from "./week";
 
 // A Record over the Cadence type: adding a cadence without its label does not compile.
@@ -69,8 +70,49 @@ export function weekDayLabel(cadence: Cadence, { state, done, target }: WeekDay)
 
 /** How the week went: "4 of 6 days" for a daily habit, "1 of 2 times" for a weekly one. */
 export function weekSummaryLabel(cadence: Cadence, { done, target }: WeekSummary): string {
-    const unit = cadence === "DAILY" ? "day" : "time";
-    return `${done} of ${target} ${target === 1 ? unit : `${unit}s`}`;
+    return outOf(done, target, cadence === "DAILY" ? "day" : "time");
+}
+
+/** A day of the month dashboard, for screen readers: "2 of 3 daily habits done", "to come"... */
+export function calendarDayLabel({ state, completed, followed }: CalendarDay): string {
+    switch (state) {
+        case "future":
+            return "to come";
+        case "untracked":
+            return "no daily habit followed yet";
+        case "followed":
+            return `${outOf(completed, followed, "daily habit")} done`;
+    }
+}
+
+/** How the daily habits went: "All daily habits done on 5 of 12 days". */
+export function calendarSummaryLabel({ done, followed }: CalendarSummary): string {
+    return `All daily habits done on ${outOf(done, followed, "day")}`;
+}
+
+/** A week or a month of a habit, for screen readers: "1 of 2", "not followed yet"... */
+export function periodCellLabel({ state, done, target }: PeriodCell): string {
+    switch (state) {
+        case "future":
+            return "to come";
+        case "untracked":
+            return "not followed yet";
+        case "followed":
+            return `${done} of ${target}`;
+    }
+}
+
+/** How a weekly or monthly habit went: "2 of 3 weeks", or "2 of 4 times" over its single month. */
+export function periodRowSummaryLabel(
+    { cadence, periods }: PeriodRow,
+    { done, target }: PeriodRowSummary,
+): string {
+    return outOf(done, target, periods.length === 1 ? "time" : PERIOD[cadence]);
+}
+
+/** "2 of 3 days", "0 of 1 day": the unit follows the total. */
+function outOf(done: number, total: number, unit: string): string {
+    return `${done} of ${total} ${total === 1 ? unit : `${unit}s`}`;
 }
 
 function timesLabel(count: number): string {

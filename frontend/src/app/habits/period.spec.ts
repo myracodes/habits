@@ -1,5 +1,13 @@
 import { Cadence } from "./habit";
-import { contains, daysIn, overlaps, periodAfter, periodBefore, periodContaining } from "./period";
+import {
+    contains,
+    daysIn,
+    overlaps,
+    periodAfter,
+    periodBefore,
+    periodContaining,
+    periodsOverlapping,
+} from "./period";
 
 describe("periodContaining", () => {
     // The same cases as the backend's CadenceTest.
@@ -112,6 +120,40 @@ describe("periodAfter", () => {
             start: expectedStart,
             end: expectedEnd,
         });
+    });
+});
+
+describe("periodsOverlapping", () => {
+    const starts = (cadence: Cadence, start: string, end: string) =>
+        periodsOverlapping(cadence, { start, end }).map((period) => period.start);
+
+    it("gives every week with a day in the month, the first and last ones whole", () => {
+        expect(periodsOverlapping("WEEKLY", { start: "2026-12-01", end: "2026-12-31" })).toEqual([
+            { start: "2026-11-30", end: "2026-12-06" },
+            { start: "2026-12-07", end: "2026-12-13" },
+            { start: "2026-12-14", end: "2026-12-20" },
+            { start: "2026-12-21", end: "2026-12-27" },
+            { start: "2026-12-28", end: "2027-01-03" },
+        ]);
+    });
+
+    it("gives each day of a range for a daily cadence", () => {
+        expect(starts("DAILY", "2026-12-30", "2027-01-02")).toEqual([
+            "2026-12-30",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-01-02",
+        ]);
+    });
+
+    it("gives the month of a range within a month", () => {
+        expect(periodsOverlapping("MONTHLY", { start: "2026-12-07", end: "2026-12-13" })).toEqual([
+            { start: "2026-12-01", end: "2026-12-31" },
+        ]);
+    });
+
+    it("includes a period that starts on the range's last day", () => {
+        expect(starts("WEEKLY", "2026-12-01", "2026-12-07")).toEqual(["2026-11-30", "2026-12-07"]);
     });
 });
 

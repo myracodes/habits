@@ -59,6 +59,13 @@
     --color-accent: #816fc3;
     --color-success: #166534;
     --color-danger: #8c1730;
+    // How much of a day was done, on the dashboards' calendars: violet while in progress, like
+    // the rings, green when all is done, like their check. Text on each: at least 7:1.
+    // "some" is the periwinkle mixed with the surface: half in light, a quarter in dark.
+    --color-completion-some: #e7dcf8;
+    --color-on-completion-some: var(--color-on-pastel);
+    --color-completion-most: var(--color-periwinkle);
+    --color-completion-all: var(--color-celadon);
     --shadow-soft: 0 2px 16px rgb(105 90 166 / 10%);
     // How much the coloured blobs tint the page background.
     --blob-strength: 35%;
@@ -85,6 +92,8 @@
         --color-accent: var(--color-periwinkle);
         --color-success: #86e0a3;
         --color-danger: #ffb0bb;
+        --color-completion-some: #4d445e;
+        --color-on-completion-some: var(--color-text);
         --shadow-soft: 0 2px 16px rgb(0 0 0 / 35%);
         --blob-strength: 14%;
     }

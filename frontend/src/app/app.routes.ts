@@ -27,6 +27,10 @@ export const routes: Routes = [
                         path: "week",
                         loadComponent: () => import("./week/week-page").then((m) => m.WeekPage),
                     },
+                    {
+                        path: "month",
+                        loadComponent: () => import("./month/month-page").then((m) => m.MonthPage),
+                    },
                 ],
             },
             {

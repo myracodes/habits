@@ -1,0 +1,114 @@
+<header class="header">
+    <div class="title-row">
+        <h1>Month</h1>
+    </div>
+    <div class="range-switch">
+        <button
+            class="text-button arrow"
+            type="button"
+            aria-label="Previous month"
+            (click)="previousMonth()"
+        >
+            ‹
+        </button>
+        <p class="range" aria-live="polite">{{ title() }}</p>
+        <button
+            class="text-button arrow"
+            type="button"
+            aria-label="Next month"
+            [disabled]="isThisMonth()"
+            (click)="nextMonth()"
+        >
+            ›
+        </button>
+    </div>
+    <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
+    <p class="sync" role="status">
+        @if (view() && state() === "failed") {
+            <span class="appear-late">Offline · showing the data saved on this phone</span>
+        }
+    </p>
+</header>
+
+@if (view(); as view) {
+    @if (view.hasHabits) {
+        @if (view.days; as days) {
+            <section class="card calendar" aria-labelledby="daily-habits">
+                <h2 id="daily-habits">Daily habits</h2>
+                @if (view.summary; as summary) {
+                    <p class="summary">{{ summaryLabel(summary) }}</p>
+                }
+                <div class="weekdays" aria-hidden="true">
+                    @for (day of weekdays(); track day) {
+                        <span>{{ day | date: "EEEEE" }}</span>
+                    }
+                </div>
+                <ol class="calendar-days" [class]="'starts-on-' + firstColumn()">
+                    @for (day of days; track day.date) {
+                        <li
+                            class="day"
+                            [class]="levelOf(day)"
+                            [class.today]="day.date === store.day()"
+                        >
+                            <span aria-hidden="true">{{ day.date | date: "d" }}</span>
+                            <span class="visually-hidden">{{ dayLabel(day) }}</span>
+                        </li>
+                    }
+                </ol>
+                <!-- For the eyes: each day says its own count to screen readers. -->
+                <ul class="legend" aria-hidden="true">
+                    <li><span class="swatch none"></span>None</li>
+                    <li><span class="swatch some"></span>Some</li>
+                    <li><span class="swatch most"></span>Half or more</li>
+                    <li><span class="swatch all"></span>All</li>
+                </ul>
+            </section>
+        }
+        @if (view.rows.length > 0) {
+            <ul class="habit-list">
+                @for (row of view.rows; track row.id) {
+                    <li class="card habit" [class.completed]="row.summary?.completed">
+                        <div class="top">
+                            <h2>{{ row.name }}</h2>
+                            @if (row.summary; as summary) {
+                                <p class="summary">{{ rowSummaryLabel(row, summary) }}</p>
+                            }
+                        </div>
+                        <ol class="periods">
+                            @for (period of row.periods; track period.start) {
+                                <li class="period" [class]="period.state">
+                                    @if (period.state === "followed") {
+                                        <app-progress-ring
+                                            [done]="period.done"
+                                            [target]="period.target"
+                                        />
+                                    } @else {
+                                        <span class="dot" aria-hidden="true"></span>
+                                    }
+                                    <span class="period-name" aria-hidden="true">{{
+                                        periodName(row.cadence, period)
+                                    }}</span>
+                                    <span class="visually-hidden">{{
+                                        periodLabel(row.cadence, period)
+                                    }}</span>
+                                </li>
+                            }
+                        </ol>
+                    </li>
+                }
+            </ul>
+        }
+    } @else {
+        <div class="message">
+            <p>No habits yet.</p>
+            <a class="button" routerLink="/habits/new">Create your first habit</a>
+        </div>
+    }
+} @else if (state() === "failed" || store.refreshState() === "failed") {
+    <div class="message" role="alert">
+        <p>The server cannot be reached.</p>
+        <button class="button" type="button" (click)="tryAgain()">Try again</button>
+    </div>
+} @else {
+    <p class="message appear-late" role="status">Loading…</p>
+}

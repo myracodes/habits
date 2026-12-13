@@ -45,6 +45,19 @@ export function periodAfter(cadence: Cadence, { end }: Period): Period {
     return periodContaining(cadence, isoDay(dayAfter));
 }
 
+/** Every period of the cadence with at least one day in the range, in order, like Cadence.periodsOverlapping. */
+export function periodsOverlapping(cadence: Cadence, range: Period): Period[] {
+    const periods: Period[] = [];
+    for (
+        let period = periodContaining(cadence, range.start);
+        period.start <= range.end;
+        period = periodAfter(cadence, period)
+    ) {
+        periods.push(period);
+    }
+    return periods;
+}
+
 /** Whether the day is in the period. ISO days compare like text: "2026-12-07" < "2026-12-12". */
 export function contains({ start, end }: Period, day: string): boolean {
     return day >= start && day <= end;

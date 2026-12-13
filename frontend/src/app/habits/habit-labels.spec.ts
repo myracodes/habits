@@ -1,13 +1,18 @@
 import { Cadence, HabitProgress } from "./habit";
 import {
     badgeLabel,
+    calendarDayLabel,
+    calendarSummaryLabel,
     completedLabel,
     frequencyLabel,
+    periodCellLabel,
+    periodRowSummaryLabel,
     progressLabel,
     streakLabel,
     weekDayLabel,
     weekSummaryLabel,
 } from "./habit-labels";
+import { CalendarDay, PeriodCell, PeriodRow } from "./month";
 
 describe("frequencyLabel", () => {
     it.each([
@@ -125,5 +130,94 @@ describe("weekSummaryLabel", () => {
         expect(weekSummaryLabel("WEEKLY", { done: 1, target: 1, completed: true })).toBe(
             "1 of 1 time",
         );
+    });
+});
+
+describe("calendarDayLabel", () => {
+    const day = (
+        state: CalendarDay["state"],
+        completed: number,
+        followed: number,
+    ): CalendarDay => ({
+        date: "2026-12-12",
+        state,
+        completed,
+        followed,
+    });
+
+    it("tells how many daily habits were done, among those followed", () => {
+        expect(calendarDayLabel(day("followed", 2, 3))).toBe("2 of 3 daily habits done");
+        expect(calendarDayLabel(day("followed", 1, 1))).toBe("1 of 1 daily habit done");
+    });
+
+    it("tells a day to come, or before any daily habit was followed", () => {
+        expect(calendarDayLabel(day("future", 0, 2))).toBe("to come");
+        expect(calendarDayLabel(day("untracked", 0, 0))).toBe("no daily habit followed yet");
+    });
+});
+
+describe("calendarSummaryLabel", () => {
+    it("tells on how many days every daily habit was done", () => {
+        expect(calendarSummaryLabel({ done: 5, followed: 12 })).toBe(
+            "All daily habits done on 5 of 12 days",
+        );
+        expect(calendarSummaryLabel({ done: 1, followed: 1 })).toBe(
+            "All daily habits done on 1 of 1 day",
+        );
+    });
+});
+
+describe("periodCellLabel", () => {
+    const cell = (state: PeriodCell["state"]): PeriodCell => ({
+        start: "2026-12-07",
+        end: "2026-12-13",
+        state,
+        done: 1,
+        target: 2,
+        completed: false,
+    });
+
+    it("tells the check-ins of a period followed, or why there are none", () => {
+        expect(periodCellLabel(cell("followed"))).toBe("1 of 2");
+        expect(periodCellLabel(cell("future"))).toBe("to come");
+        expect(periodCellLabel(cell("untracked"))).toBe("not followed yet");
+    });
+});
+
+describe("periodRowSummaryLabel", () => {
+    function row(cadence: Cadence, periodCount: number): PeriodRow {
+        const period: PeriodCell = {
+            start: "2026-12-01",
+            end: "2026-12-31",
+            state: "followed",
+            done: 1,
+            target: 1,
+            completed: true,
+        };
+        return {
+            id: "id",
+            name: "A habit",
+            cadence,
+            periods: Array.from({ length: periodCount }, () => period),
+            summary: undefined,
+        };
+    }
+
+    it("counts the weeks completed for a weekly habit", () => {
+        expect(
+            periodRowSummaryLabel(row("WEEKLY", 5), { done: 1, target: 2, completed: false }),
+        ).toBe("1 of 2 weeks");
+        expect(
+            periodRowSummaryLabel(row("WEEKLY", 5), { done: 1, target: 1, completed: true }),
+        ).toBe("1 of 1 week");
+    });
+
+    it("counts the check-ins of a monthly habit over its month", () => {
+        expect(
+            periodRowSummaryLabel(row("MONTHLY", 1), { done: 2, target: 4, completed: false }),
+        ).toBe("2 of 4 times");
+        expect(
+            periodRowSummaryLabel(row("MONTHLY", 1), { done: 1, target: 1, completed: true }),
+        ).toBe("1 of 1 time");
     });
 });

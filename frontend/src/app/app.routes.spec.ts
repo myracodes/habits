@@ -14,6 +14,7 @@ import { HabitFormPage } from "./habit-form/habit-form-page";
 import { LocalStore } from "./shared/local-store";
 import { MemoryStore } from "./shared/memory-store";
 import { TodayPage } from "./today/today-page";
+import { MonthPage } from "./month/month-page";
 import { WeekPage } from "./week/week-page";
 
 describe("routes", () => {
@@ -71,16 +72,29 @@ describe("routes", () => {
             expect(await open("/week", WeekPage)).toBeInstanceOf(WeekPage);
         });
 
-        it("shows the tab bar with Today and Week, and marks the page shown", async () => {
+        it("opens the month", async () => {
+            expect(await open("/month", MonthPage)).toBeInstanceOf(MonthPage);
+        });
+
+        it("shows the tab bar with Today, Week and Month, and marks the page shown", async () => {
             for (const [url, current] of [
                 ["/", "Today"],
                 ["/week", "Week"],
+                ["/month", "Month"],
             ]) {
                 await harness.navigateByUrl(url);
                 const tabs = [...tabBar()!.querySelectorAll("a")];
 
-                expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(["Today", "Week"]);
-                expect(tabs.map((tab) => tab.getAttribute("href"))).toEqual(["/", "/week"]);
+                expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+                    "Today",
+                    "Week",
+                    "Month",
+                ]);
+                expect(tabs.map((tab) => tab.getAttribute("href"))).toEqual([
+                    "/",
+                    "/week",
+                    "/month",
+                ]);
                 expect(
                     tabs
                         .filter((tab) => tab.getAttribute("aria-current") === "page")
@@ -118,6 +132,7 @@ describe("routes", () => {
         it.each([
             "/",
             "/week",
+            "/month",
             "/badges",
             "/habits/new",
             "/habits/0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a",
