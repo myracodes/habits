@@ -1,5 +1,7 @@
 package io.github.myracodes.habits.habit.application;
 
+import static io.github.myracodes.habits.habit.domain.Badge.Kind.CHECK_INS;
+import static io.github.myracodes.habits.habit.domain.Badge.Kind.STREAK;
 import static java.time.Month.DECEMBER;
 import static java.time.Month.NOVEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -7,6 +9,8 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
+import io.github.myracodes.habits.habit.domain.Achievements;
+import io.github.myracodes.habits.habit.domain.Badge;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.Experience;
@@ -92,7 +96,7 @@ class GetDayOverviewUseCaseTest {
         List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).habits();
 
         assertThat(overview)
-                .extracting(line -> line.habit().getName(), HabitProgress::streak)
+                .extracting(line -> line.habit().getName(), line -> line.achievements().streak())
                 .containsExactly(tuple("Exercise", 0), tuple("Piano", 6));
     }
 
@@ -111,9 +115,27 @@ class GetDayOverviewUseCaseTest {
         DayOverview overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
 
         assertThat(overview.habits())
-                .extracting(line -> line.habit().getName(), HabitProgress::points)
+                .extracting(line -> line.habit().getName(), line -> line.achievements().points())
                 .containsExactly(tuple("Drink water", 10), tuple("Piano", 180));
         assertThat(overview.experience()).isEqualTo(new Experience(190));
+    }
+
+    @Test
+    void givesTheBadgesOfEachHabit() {
+        Habit piano = Habit.create(user, "Piano", Frequency.daily(1));
+        habits.save(piano);
+        // A week in a row, from 25 November: before the periods of the day, the whole history counts.
+        TUESDAY_DECEMBER_1.minusDays(6)
+                .datesUntil(TUESDAY_DECEMBER_1.plusDays(1))
+                .forEach(day -> checkIn(piano, day));
+
+        DayOverview overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+
+        Achievements achievements = overview.habits().getFirst().achievements();
+
+        assertThat(achievements.bestStreak()).isEqualTo(7);
+        assertThat(achievements.totalCheckIns()).isEqualTo(7);
+        assertThat(achievements.badges()).containsExactly(new Badge(STREAK, 7), new Badge(CHECK_INS, 1));
     }
 
     @Test

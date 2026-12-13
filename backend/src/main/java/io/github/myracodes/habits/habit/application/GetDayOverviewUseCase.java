@@ -16,8 +16,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * All the user's habits with their progress on a given day, their streak and their points, sorted by name,
- * and the experience they earned: the data of the "Today" screen.
+ * All the user's habits with their progress on a given day and what they achieved (streak, points, badges),
+ * sorted by name, and the experience they earned: the data of the "Today" screen.
  */
 public class GetDayOverviewUseCase {
 
@@ -34,17 +34,16 @@ public class GetDayOverviewUseCase {
         // One query for every habit, rather than one per habit.
         List<HabitId> habitIds = userHabits.stream().map(Habit::getId).toList();
         List<CheckIn> recentCheckIns = checkIns.findWithin(habitIds, allPeriodsContaining(day));
-        // The whole history, for streaks and points: one count per habit and day, a few thousand after years.
+        // The whole history, for the achievements: one count per habit and day, a few thousand after years.
         List<CheckInCount> history = checkIns.countPerDay(habitIds);
         List<HabitProgress> lines = userHabits.stream()
                 .sorted(Comparator.comparing(Habit::getName, String.CASE_INSENSITIVE_ORDER))
                 .map(habit -> {
                     Progress progress = habit.progressOn(day, recentCheckIns);
-                    return new HabitProgress(
-                            habit, progress, habit.streak(progress, history), habit.points(progress, history));
+                    return new HabitProgress(habit, progress, habit.achievementsUpTo(progress, history));
                 })
                 .toList();
-        int points = lines.stream().mapToInt(HabitProgress::points).sum();
+        int points = lines.stream().mapToInt(line -> line.achievements().points()).sum();
         return new DayOverview(lines, new Experience(points));
     }
 

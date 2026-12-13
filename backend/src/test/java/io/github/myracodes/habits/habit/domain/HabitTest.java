@@ -246,6 +246,71 @@ class HabitTest {
     }
 
     @Test
+    void bestStreakIsTheCurrentStreakWhenItIsTheLongest() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        List<CheckInCount> history = List.of(
+                count(piano, SATURDAY.minusDays(5), 1),
+                count(piano, SATURDAY.minusDays(2), 1),
+                count(piano, SATURDAY.minusDays(1), 1));
+
+        assertThat(piano.bestStreak(notStartedOn(piano, SATURDAY), history)).isEqualTo(2);
+        assertThat(piano.bestStreak(completedOn(piano, SATURDAY), history)).isEqualTo(3);
+    }
+
+    @Test
+    void bestStreakKeepsALongerStreakThatWasBroken() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        // Four days in a row, a day missed, then yesterday.
+        List<CheckInCount> history = List.of(
+                count(piano, SATURDAY.minusDays(6), 1),
+                count(piano, SATURDAY.minusDays(5), 1),
+                count(piano, SATURDAY.minusDays(4), 1),
+                count(piano, SATURDAY.minusDays(3), 1),
+                count(piano, SATURDAY.minusDays(1), 1));
+
+        assertThat(piano.bestStreak(completedOn(piano, SATURDAY), history)).isEqualTo(4);
+    }
+
+    @Test
+    void bestStreakIsZeroWithoutCompletedPeriods() {
+        Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
+        List<CheckInCount> history = List.of(count(water, SATURDAY.minusDays(1), 2));
+
+        assertThat(water.bestStreak(notStartedOn(water, SATURDAY), history)).isZero();
+    }
+
+    @Test
+    void totalCheckInsCountsEveryCheckInUpToTheCurrentPeriod() {
+        Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
+        Habit sport = Habit.create(owner, "Exercise", Frequency.daily(1));
+        List<CheckInCount> history = List.of(
+                count(water, SATURDAY.minusDays(10), 2),
+                count(water, SATURDAY.minusDays(1), 5),
+                // Today's and tomorrow's check-ins in the history: the progress given is the reference.
+                count(water, SATURDAY, 3),
+                count(water, SATURDAY.plusDays(1), 1),
+                count(sport, SATURDAY.minusDays(1), 1));
+        Progress today = water.progressOn(SATURDAY, List.of(checkIn(water, SATURDAY)));
+
+        assertThat(water.totalCheckIns(today, history)).isEqualTo(8);
+    }
+
+    @Test
+    void achievementsGatherTheStreaksCheckInsPointsAndBadges() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        List<CheckInCount> history = SATURDAY.minusDays(7)
+                .datesUntil(SATURDAY)
+                .map(day -> count(piano, day, 1))
+                .toList();
+
+        Achievements achievements = piano.achievementsUpTo(completedOn(piano, SATURDAY), history);
+
+        assertThat(achievements).isEqualTo(new Achievements(8, 8, 8, 240, List.of(
+                new Badge(Badge.Kind.STREAK, 7),
+                new Badge(Badge.Kind.CHECK_INS, 1))));
+    }
+
+    @Test
     void habitsWithTheSameIdAreEqual() {
         HabitId id = HabitId.newId();
 

@@ -3,6 +3,7 @@ package io.github.myracodes.habits.habit.domain;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -111,6 +112,51 @@ public class Habit {
                 .mapToInt(period -> Experience.pointsFor(period.getValue(), frequency.times()))
                 .sum();
         return earlierPoints + Experience.pointsFor(current.done(), current.target());
+    }
+
+    /**
+     * The longest streak of this habit up to the period of {@code current}: the current streak, or an
+     * older one if it was longer. Periods are judged as for {@link #streak}.
+     */
+    public int bestStreak(Progress current, Collection<CheckInCount> checkInsPerDay) {
+        Map<DateRange, Integer> donePerPeriod = donePerPeriod(checkInsPerDay);
+        LocalDate firstDay = donePerPeriod.keySet().stream()
+                .map(DateRange::start)
+                .min(Comparator.naturalOrder())
+                .orElse(current.period().start());
+        int streak = current.isCompleted() ? 1 : 0;
+        int best = streak;
+        // Back in time, one period after the other, down to the first check-in.
+        DateRange period = frequency.cadence().periodBefore(current.period());
+        while (!period.end().isBefore(firstDay)) {
+            streak = donePerPeriod.getOrDefault(period, 0) >= frequency.times() ? streak + 1 : 0;
+            best = Math.max(best, streak);
+            period = frequency.cadence().periodBefore(period);
+        }
+        return best;
+    }
+
+    /** Number of check-ins of this habit up to the period of {@code current}, read as for {@link #points}. */
+    public int totalCheckIns(Progress current, Collection<CheckInCount> checkInsPerDay) {
+        LocalDate currentStart = current.period().start();
+        int earlierCheckIns = checkInsPerDay.stream()
+                .filter(count -> count.habitId().equals(id))
+                .filter(count -> count.date().isBefore(currentStart))
+                .mapToInt(CheckInCount::count)
+                .sum();
+        return earlierCheckIns + current.done();
+    }
+
+    /** Everything this habit achieved up to the period of {@code current}. */
+    public Achievements achievementsUpTo(Progress current, Collection<CheckInCount> checkInsPerDay) {
+        int bestStreak = bestStreak(current, checkInsPerDay);
+        int totalCheckIns = totalCheckIns(current, checkInsPerDay);
+        return new Achievements(
+                streak(current, checkInsPerDay),
+                bestStreak,
+                totalCheckIns,
+                points(current, checkInsPerDay),
+                Badge.earned(frequency.cadence(), bestStreak, totalCheckIns));
     }
 
     /** A map from each period to the number of check-ins of this habit, like a "group by" in SQL. */

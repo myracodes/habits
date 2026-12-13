@@ -87,6 +87,29 @@ class DayOverviewControllerTest {
     }
 
     @Test
+    void givesTheBestStreakTheCheckInsAndTheBadgesOfEachHabit() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+        // A week in a row, the 8th missed, twice on the 9th: on the 10th, the streak is 1 and the best is 7.
+        IntStream.rangeClosed(1, 7).forEach(day -> checkIn(habitId, "2026-12-0" + day));
+        checkIn(habitId, "2026-12-09");
+        checkIn(habitId, "2026-12-09");
+
+        assertThat(mvc.get().uri("/api/days/2026-12-10").with(user))
+                .hasStatusOk()
+                .bodyJson()
+                .satisfies(
+                        body -> assertThat(body).extractingPath("$.habits[0].streak").isEqualTo(1),
+                        body -> assertThat(body).extractingPath("$.habits[0].bestStreak").isEqualTo(7),
+                        body -> assertThat(body).extractingPath("$.habits[0].totalCheckIns").isEqualTo(9),
+                        body -> assertThat(body).extractingPath("$.habits[0].badges").isEqualTo(List.of(
+                                Map.of("kind", "STREAK", "goal", 7),
+                                Map.of("kind", "CHECK_INS", "goal", 1))));
+    }
+
+    @Test
     void givesOnlyTheHabitsOfTheSignedInUser() {
         putHabit(user, UUID.randomUUID(), """
                 {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
