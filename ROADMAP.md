@@ -28,7 +28,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 7d | Year dashboard: one square per day | ✅ |
 | 8a | Installable app (PWA): manifest, icons, app files kept on the phone by a service worker, new versions | ✅ |
 | 8b | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API | ✅ |
-| 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | 🚧 |
+| 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ✅ |
 | 9 | Backups | ⬜ |
 | 10 | Reminders | ⬜ |
 | 11 | CV showcase: final polish | ⬜ |
@@ -89,12 +89,12 @@ The app never waits for the server: the server may be asleep (a minute or two to
 - [ ] Choose my own password: invitation by email, or password change in the app, so that the admin never knows it
 - [ ] A short note in the app saying what the admin can see (habit names, check-ins, email)
 - [x] Decide whether to encrypt habit data on the phone (end-to-end): not for now. Habit names and check-ins are not very sensitive; they are encrypted in transit (HTTPS) and on Supabase's disks, hidden from Supabase's Data API, and each user only sees their own. End-to-end encryption would cost a lot: a forgotten password would lose the data, and the server could no longer compute streaks and statistics
-- [ ] Secrets in environment variables, never in git
+- [x] Secrets in environment variables, never in git: the database password is only in Render's dashboard
 
 ### Data and backups
 
 - [x] Local development: PostgreSQL in Docker
-- [ ] Production: Supabase PostgreSQL (free plan: 500 MB, paused after 7 days without activity, no automatic backups)
+- [x] Production: Supabase PostgreSQL (free plan: 500 MB, paused after 7 days without activity, no automatic backups), through its session pooler, with the API's own role
 - [ ] Scheduled export of the database (e.g. GitHub Actions and `pg_dump`), stored privately and encrypted, never in a public repository
 - [ ] Export my data (JSON or CSV)
 
@@ -106,8 +106,8 @@ The app never waits for the server: the server may be asleep (a minute or two to
 
 ### Deployment (free tiers only)
 
-- [ ] Front end on GitHub Pages or an equivalent free host
-- [ ] Backend on Render's free plan: no card, 512 MB, asleep after 15 minutes without requests, a minute or two to wake up. Chosen over Koyeb (card, uncertain future), Cloud Run (card, charges beyond the free tier) and Oracle Cloud (card, a server to run)
+- [x] Front end on GitHub Pages, published by GitHub Actions after each push of a front-end change
+- [x] Backend on Render's free plan, deployed from `render.yaml` after each push of a backend change: no card, 512 MB, asleep after 15 minutes without requests, a minute or two to wake up. Chosen over Koyeb (card, uncertain future), Cloud Run (card, charges beyond the free tier) and Oracle Cloud (card, a server to run)
 - [x] Docker image, JVM tuned for low memory: about 180 MB used out of 512, and an AOT cache made at build time, which starts the API in 70 seconds instead of 110 on a tenth of a processor
 - [x] PWA: manifest, icons, app files cached by a service worker so the app opens without network; a new version is used when the app comes back to the screen
 

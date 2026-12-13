@@ -4,6 +4,8 @@ A habit tracker for iPhone (installable web app), with gamification and daily, w
 
 Side project built to learn Java.
 
+Live at https://myracodes.github.io/habits/ (accounts by invitation only): open it in Safari on an iPhone, then Share, Add to Home Screen.
+
 ## Stack
 
 - **Backend:** Java 25, Spring Boot 4, Maven
