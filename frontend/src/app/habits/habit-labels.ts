@@ -1,5 +1,12 @@
 import { Badge, Cadence, Frequency, HabitProgress } from "./habit";
-import { CalendarDay, CalendarSummary, PeriodCell, PeriodRow, PeriodRowSummary } from "./month";
+import {
+    CalendarDay,
+    CalendarMonth,
+    CalendarSummary,
+    PeriodCell,
+    PeriodRow,
+    PeriodRowSummary,
+} from "./calendar";
 import { WeekDay, WeekSummary } from "./week";
 
 // A Record over the Cadence type: adding a cadence without its label does not compile.
@@ -88,6 +95,18 @@ export function calendarDayLabel({ state, completed, followed }: CalendarDay): s
 /** How the daily habits went: "All daily habits done on 5 of 12 days". */
 export function calendarSummaryLabel({ done, followed }: CalendarSummary): string {
     return `All daily habits done on ${outOf(done, followed, "day")}`;
+}
+
+/** A month of the year dashboard, for screen readers: "all daily habits done on 5 of 12 days"... */
+export function calendarMonthLabel({ state, done, followed }: CalendarMonth): string {
+    switch (state) {
+        case "future":
+            return "to come";
+        case "untracked":
+            return "no daily habit followed yet";
+        case "followed":
+            return `all daily habits done on ${outOf(done, followed, "day")}`;
+    }
 }
 
 /** A week or a month of a habit, for screen readers: "1 of 2", "not followed yet"... */

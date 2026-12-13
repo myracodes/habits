@@ -31,6 +31,10 @@ export const routes: Routes = [
                         path: "month",
                         loadComponent: () => import("./month/month-page").then((m) => m.MonthPage),
                     },
+                    {
+                        path: "year",
+                        loadComponent: () => import("./year/year-page").then((m) => m.YearPage),
+                    },
                 ],
             },
             {

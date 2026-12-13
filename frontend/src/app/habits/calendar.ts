@@ -1,6 +1,9 @@
 import { Cadence, HabitHistory, History } from "./habit";
 import { contains, daysIn, Period, periodsOverlapping } from "./period";
 
+// The rules of the month and year dashboards: a calendar of the daily habits together, and the
+// weekly and monthly habits apart, period by period.
+
 /**
  * A day of the calendar, for the daily habits together.
  * - future: still to come.
@@ -14,11 +17,24 @@ export interface CalendarDay {
     readonly followed: number;
 }
 
-/** How much of a followed day was done: no daily habit, less than half, half or more, all. */
+/** How much was done: nothing, less than half, half or more, all. */
 export type CompletionLevel = "none" | "some" | "most" | "all";
 
 /** On how many of the followed days every daily habit was completed. */
 export interface CalendarSummary {
+    readonly done: number;
+    readonly followed: number;
+}
+
+/**
+ * A month of the calendar, with its days.
+ * - future: still to come.
+ * - untracked: no daily habit followed yet that month.
+ * - followed: every daily habit was completed on `done` of the `followed` days.
+ */
+export interface CalendarMonth extends Period {
+    readonly state: "future" | "untracked" | "followed";
+    readonly days: readonly CalendarDay[];
     readonly done: number;
     readonly followed: number;
 }
@@ -51,31 +67,40 @@ export interface PeriodRow {
     readonly summary: PeriodRowSummary | undefined;
 }
 
+/** Whether the history has a daily habit: without one, a calendar would only show empty days. */
+export function hasDailyHabits(history: History): boolean {
+    return history.habits.some(isDaily);
+}
+
 /**
  * Each day of the range, as of `today`, for the daily habits together.
  * Weekly and monthly habits are left out: one day does not tell whether their period succeeds.
  */
 export function calendarDays(history: History, range: Period, today: string): CalendarDay[] {
-    const dailyHabits = history.habits.filter(({ frequency }) => frequency.cadence === "DAILY");
+    // The period of a daily habit is a single day: found by its date, a year is quick to compute.
+    const periodsByDate = history.habits
+        .filter(isDaily)
+        .map(({ periods }) => new Map(periods.map((period) => [period.start, period])));
     return daysIn(range).map((date): CalendarDay => {
-        const periods = dailyHabits.flatMap(({ periods }) =>
-            periods.filter((period) => contains(period, date)),
-        );
+        const periods = periodsByDate.flatMap((byDate) => byDate.get(date) ?? []);
         const completed = periods.filter((period) => period.completed).length;
         const state = date > today ? "future" : periods.length === 0 ? "untracked" : "followed";
         return { date, state, completed, followed: periods.length };
     });
 }
 
-/** The level of a followed day. */
-export function completionLevel({ completed, followed }: CalendarDay): CompletionLevel {
-    if (completed === followed) {
+/**
+ * How much was done: of the daily habits followed on a day, or of the target of a period.
+ * Beyond the target, a period is completed all the same.
+ */
+export function completionLevel(done: number, total: number): CompletionLevel {
+    if (done >= total) {
         return "all";
     }
-    if (completed === 0) {
+    if (done === 0) {
         return "none";
     }
-    return completed * 2 >= followed ? "most" : "some";
+    return done * 2 >= total ? "most" : "some";
 }
 
 /** Undefined when no day was followed. */
@@ -84,14 +109,34 @@ export function calendarSummary(days: readonly CalendarDay[]): CalendarSummary |
     if (followed.length === 0) {
         return undefined;
     }
-    const done = followed.filter((day) => completionLevel(day) === "all").length;
+    const done = followed.filter(
+        (day) => completionLevel(day.completed, day.followed) === "all",
+    ).length;
     return { done, followed: followed.length };
+}
+
+/** Each month of the range, as of `today`, with its days, for the daily habits together. */
+export function calendarMonths(history: History, range: Period, today: string): CalendarMonth[] {
+    const days = calendarDays(history, range, today);
+    return periodsOverlapping("MONTHLY", range).map((month): CalendarMonth => {
+        const daysOfMonth = days.filter(({ date }) => contains(month, date));
+        const summary = calendarSummary(daysOfMonth);
+        const state =
+            month.start > today ? "future" : summary === undefined ? "untracked" : "followed";
+        return {
+            ...month,
+            state,
+            days: daysOfMonth,
+            done: summary?.done ?? 0,
+            followed: summary?.followed ?? 0,
+        };
+    });
 }
 
 /** Each weekly or monthly habit of the history over the range, as of `today`. */
 export function periodRows(history: History, range: Period, today: string): PeriodRow[] {
     return history.habits
-        .filter(({ frequency }) => frequency.cadence !== "DAILY")
+        .filter((habit) => !isDaily(habit))
         .map((habit) => periodRow(habit, range, today));
 }
 
@@ -125,4 +170,8 @@ function summaryOf(periods: readonly PeriodCell[]): PeriodRowSummary | undefined
     }
     const done = followed.filter(({ completed }) => completed).length;
     return { done, target: followed.length, completed: done === followed.length };
+}
+
+function isDaily({ frequency }: HabitHistory): boolean {
+    return frequency.cadence === "DAILY";
 }

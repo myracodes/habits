@@ -1,0 +1,94 @@
+@use "../shared/calendar";
+@use "../shared/dashboard";
+
+.calendar {
+    --card-edge: var(--gradient-candy);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-m);
+}
+
+// Three months a row, like the year of a paper calendar.
+.months {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.month {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.month-name,
+.period-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.month-days {
+    gap: 2px;
+
+    @include calendar.month-grid;
+}
+
+// Days, weeks and months: small squares, coloured by how much was done.
+.day,
+.square {
+    aspect-ratio: 1;
+
+    @include calendar.completion-levels;
+
+    // Nothing to colour yet: a dot keeps the shape of the month.
+    &.future,
+    &.untracked {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &::after {
+            width: 2px;
+            height: 2px;
+            content: "";
+            background-color: var(--color-line);
+        }
+    }
+}
+
+.day.today {
+    outline: 2px solid var(--color-text);
+    outline-offset: 1px;
+}
+
+// The twelve months of a monthly habit in a row. The weeks in two rows, about half a year each:
+// a year has days in 53 or 54 weeks.
+.periods {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &.weeks {
+        grid-template-columns: repeat(27, 1fr);
+    }
+}
+
+.period {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    align-items: center;
+}
+
+.square {
+    width: 100%;
+}

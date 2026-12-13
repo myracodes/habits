@@ -1,6 +1,22 @@
 import { Cadence, HabitHistory } from "./habit";
-import { CalendarDay, calendarDays, calendarSummary, completionLevel, periodRows } from "./month";
-import { habitHistory, monthHistory, periodSummary, TEST_DAY, TEST_MONTH } from "./testing";
+import {
+    CalendarDay,
+    calendarDays,
+    calendarMonths,
+    calendarSummary,
+    completionLevel,
+    hasDailyHabits,
+    periodRows,
+} from "./calendar";
+import {
+    habitHistory,
+    monthHistory,
+    periodSummary,
+    TEST_DAY,
+    TEST_MONTH,
+    TEST_YEAR,
+    yearHistory,
+} from "./testing";
 
 const today = TEST_DAY; // Saturday 12 December 2026
 
@@ -60,6 +76,15 @@ describe("calendarDays", () => {
     });
 });
 
+describe("hasDailyHabits", () => {
+    it("tells whether a calendar would have anything to show", () => {
+        const singing = habitHistory(habit("WEEKLY", 2), {}, []);
+
+        expect(hasDailyHabits(monthHistory(singing, dailyFollowed({})))).toBe(true);
+        expect(hasDailyHabits(monthHistory(singing))).toBe(false);
+    });
+});
+
 describe("completionLevel", () => {
     it.each([
         [0, 3, "none"],
@@ -68,8 +93,9 @@ describe("completionLevel", () => {
         [2, 3, "most"],
         [3, 3, "all"],
         [1, 1, "all"],
-    ] as const)("gives %i of %i daily habits done the level %s", (completed, followed, level) => {
-        expect(completionLevel(followedDay(completed, followed))).toBe(level);
+        [3, 2, "all"],
+    ] as const)("gives %i done of %i the level %s", (done, total, level) => {
+        expect(completionLevel(done, total)).toBe(level);
     });
 });
 
@@ -93,6 +119,48 @@ describe("calendarSummary", () => {
         ];
 
         expect(calendarSummary(days)).toBeUndefined();
+    });
+});
+
+describe("calendarMonths", () => {
+    // Followed since 29 November: done on the 29th and the 12th, missed on the 30th and the 11th.
+    const water = dailyFollowed({
+        "2026-11-29": true,
+        "2026-11-30": false,
+        "2026-12-11": false,
+        [TEST_DAY]: true,
+        "2026-12-13": false,
+    });
+
+    it("splits the year into its months, each with its days", () => {
+        const months = calendarMonths(yearHistory(water), TEST_YEAR, today);
+
+        expect(months.map(({ days }) => days.length)).toEqual([
+            31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+        ]);
+        expect(months[1]).toMatchObject({ start: "2026-02-01", end: "2026-02-28" });
+        expect(months.every(({ start, days }) => days[0].date === start)).toBe(true);
+    });
+
+    it("tells on how many of the followed days of each month every daily habit was done", () => {
+        const months = calendarMonths(yearHistory(water), TEST_YEAR, today);
+
+        expect(months.slice(9).map(({ state, done, followed }) => [state, done, followed])).toEqual(
+            [
+                ["untracked", 0, 0],
+                ["followed", 1, 2],
+                // The 13th is to come: not counted yet.
+                ["followed", 1, 2],
+            ],
+        );
+    });
+
+    it("tells the months to come, from the day after the month of today", () => {
+        const onLastDay = calendarMonths(yearHistory(water), TEST_YEAR, "2026-11-30");
+        const onFirstDay = calendarMonths(yearHistory(water), TEST_YEAR, "2026-12-01");
+
+        expect(onLastDay[11].state).toBe("future");
+        expect(onFirstDay[11].state).toBe("untracked");
     });
 });
 

@@ -22,6 +22,9 @@ export const TEST_WEEK: Period = { start: "2026-12-07", end: "2026-12-13" };
 /** The month of TEST_DAY: December 2026. */
 export const TEST_MONTH: Period = { start: "2026-12-01", end: "2026-12-31" };
 
+/** The year of TEST_DAY: 2026. */
+export const TEST_YEAR: Period = { start: "2026-01-01", end: "2026-12-31" };
+
 /** A daily habit on TEST_DAY, with `done` check-ins that day, and nothing earned before. */
 export function dailyHabit(name: string, done: number, target: number): HabitProgress {
     const id = crypto.randomUUID();
@@ -118,6 +121,11 @@ export function weekHistory(...habits: HabitHistory[]): History {
 /** The server's answer for TEST_MONTH. */
 export function monthHistory(...habits: HabitHistory[]): History {
     return { from: TEST_MONTH.start, to: TEST_MONTH.end, habits };
+}
+
+/** The server's answer for TEST_YEAR. */
+export function yearHistory(...habits: HabitHistory[]): History {
+    return { from: TEST_YEAR.start, to: TEST_YEAR.end, habits };
 }
 
 /** What a habit achieved before its current period: nothing, except what is given. */

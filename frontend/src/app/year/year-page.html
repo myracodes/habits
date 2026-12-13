@@ -1,0 +1,92 @@
+<app-dashboard-header
+    heading="Year"
+    unit="year"
+    [range]="year().toString()"
+    [isCurrent]="isThisYear()"
+    [offline]="history.offline()"
+    (previous)="previousYear()"
+    (next)="nextYear()"
+/>
+
+@if (view(); as view) {
+    @if (view.hasHabits) {
+        @if (view.months; as months) {
+            <section class="card calendar" aria-labelledby="daily-habits">
+                <h2 id="daily-habits">Daily habits</h2>
+                @if (view.summary; as summary) {
+                    <p class="summary">{{ summaryLabel(summary) }}</p>
+                }
+                <ol class="months">
+                    @for (month of months; track month.start) {
+                        <li class="month">
+                            <span class="month-name" aria-hidden="true">{{
+                                month.start | date: "MMM"
+                            }}</span>
+                            <!-- For the eyes: each month says its own count to screen readers. -->
+                            <div
+                                class="month-days"
+                                [class]="'starts-on-' + firstColumn(month)"
+                                aria-hidden="true"
+                            >
+                                @for (day of month.days; track day.date) {
+                                    <span
+                                        class="day"
+                                        [class]="levelOfDay(day)"
+                                        [class.today]="day.date === store.day()"
+                                    ></span>
+                                }
+                            </div>
+                            <span class="visually-hidden">{{ monthLabel(month) }}</span>
+                        </li>
+                    }
+                </ol>
+                <app-completion-legend />
+            </section>
+        }
+        @if (view.rows.length > 0) {
+            <ul class="habit-list">
+                @for (row of view.rows; track row.id) {
+                    <li class="card habit" [class.completed]="row.summary?.completed">
+                        <div class="top">
+                            <h2>{{ row.name }}</h2>
+                            @if (row.summary; as summary) {
+                                <p class="summary">{{ rowSummaryLabel(row, summary) }}</p>
+                            }
+                        </div>
+                        <ol class="periods" [class.weeks]="row.cadence === 'WEEKLY'">
+                            @for (period of row.periods; track period.start) {
+                                <li class="period">
+                                    <span
+                                        class="square"
+                                        [class]="levelOfPeriod(period)"
+                                        aria-hidden="true"
+                                    ></span>
+                                    @if (row.cadence === "MONTHLY") {
+                                        <span class="period-name" aria-hidden="true">{{
+                                            period.start | date: "MMMMM"
+                                        }}</span>
+                                    }
+                                    <span class="visually-hidden">{{
+                                        periodLabel(row.cadence, period)
+                                    }}</span>
+                                </li>
+                            }
+                        </ol>
+                    </li>
+                }
+            </ul>
+        }
+    } @else {
+        <div class="message">
+            <p>No habits yet.</p>
+            <a class="button" routerLink="/habits/new">Create your first habit</a>
+        </div>
+    }
+} @else if (history.failed()) {
+    <div class="message" role="alert">
+        <p>The server cannot be reached.</p>
+        <button class="button" type="button" (click)="history.tryAgain()">Try again</button>
+    </div>
+} @else {
+    <p class="message appear-late" role="status">Loading…</p>
+}

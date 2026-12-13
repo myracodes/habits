@@ -7,6 +7,8 @@ import {
     periodBefore,
     periodContaining,
     periodsOverlapping,
+    wholeYear,
+    yearOf,
 } from "./period";
 
 describe("periodContaining", () => {
@@ -205,5 +207,23 @@ describe("daysIn", () => {
 
     it("gives the day of a one-day period", () => {
         expect(daysIn({ start: "2026-12-12", end: "2026-12-12" })).toEqual(["2026-12-12"]);
+    });
+});
+
+describe("yearOf", () => {
+    it("gives the year of a day", () => {
+        expect(yearOf("2026-12-12")).toBe(2026);
+        expect(yearOf("2027-01-01")).toBe(2027);
+    });
+});
+
+describe("wholeYear", () => {
+    it("goes from 1 January to 31 December", () => {
+        expect(wholeYear(2026)).toEqual({ start: "2026-01-01", end: "2026-12-31" });
+    });
+
+    it("has 366 days in a leap year, which the server accepts", () => {
+        expect(daysIn(wholeYear(2028))).toHaveLength(366);
+        expect(daysIn(wholeYear(2026))).toHaveLength(365);
     });
 });

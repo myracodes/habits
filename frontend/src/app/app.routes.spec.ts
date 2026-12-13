@@ -16,6 +16,7 @@ import { MemoryStore } from "./shared/memory-store";
 import { TodayPage } from "./today/today-page";
 import { MonthPage } from "./month/month-page";
 import { WeekPage } from "./week/week-page";
+import { YearPage } from "./year/year-page";
 
 describe("routes", () => {
     let harness: RouterTestingHarness;
@@ -76,11 +77,16 @@ describe("routes", () => {
             expect(await open("/month", MonthPage)).toBeInstanceOf(MonthPage);
         });
 
-        it("shows the tab bar with Today, Week and Month, and marks the page shown", async () => {
+        it("opens the year", async () => {
+            expect(await open("/year", YearPage)).toBeInstanceOf(YearPage);
+        });
+
+        it("shows the tab bar with Today, Week, Month and Year, and marks the page shown", async () => {
             for (const [url, current] of [
                 ["/", "Today"],
                 ["/week", "Week"],
                 ["/month", "Month"],
+                ["/year", "Year"],
             ]) {
                 await harness.navigateByUrl(url);
                 const tabs = [...tabBar()!.querySelectorAll("a")];
@@ -89,11 +95,13 @@ describe("routes", () => {
                     "Today",
                     "Week",
                     "Month",
+                    "Year",
                 ]);
                 expect(tabs.map((tab) => tab.getAttribute("href"))).toEqual([
                     "/",
                     "/week",
                     "/month",
+                    "/year",
                 ]);
                 expect(
                     tabs
@@ -133,6 +141,7 @@ describe("routes", () => {
             "/",
             "/week",
             "/month",
+            "/year",
             "/badges",
             "/habits/new",
             "/habits/0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a",

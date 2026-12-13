@@ -77,6 +77,16 @@ export function daysIn({ start, end }: Period): string[] {
     return days;
 }
 
+/** The year of the day: 2026 for "2026-12-12". */
+export function yearOf(day: string): number {
+    return Number(day.slice(0, 4));
+}
+
+/** The whole calendar year: 1 January to 31 December. */
+export function wholeYear(year: number): Period {
+    return { start: `${year}-01-01`, end: `${year}-12-31` };
+}
+
 function addDays(date: Date, days: number): Date {
     return new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
 }

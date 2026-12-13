@@ -15,11 +15,12 @@ import {
     CalendarSummary,
     calendarSummary,
     completionLevel,
+    hasDailyHabits,
     PeriodCell,
     PeriodRow,
     periodRows,
     PeriodRowSummary,
-} from "../habits/month";
+} from "../habits/calendar";
 import { contains, daysIn, periodAfter, periodBefore, periodContaining } from "../habits/period";
 import { CompletionLegend } from "../shared/completion-legend";
 import { DashboardHeader } from "../shared/dashboard-header";
@@ -52,13 +53,9 @@ export class MonthPage {
             return undefined;
         }
         const days = calendarDays(history, this.month(), this.store.day());
-        const hasDailyHabits = history.habits.some(
-            ({ frequency }) => frequency.cadence === "DAILY",
-        );
         return {
             hasHabits: history.habits.length > 0,
-            // No calendar without a daily habit: it would only show empty days.
-            days: hasDailyHabits ? days : undefined,
+            days: hasDailyHabits(history) ? days : undefined,
             summary: calendarSummary(days),
             rows: periodRows(history, this.month(), this.store.day()),
         };
@@ -83,7 +80,7 @@ export class MonthPage {
 
     /** The class that colours the day: its level when followed, else future or untracked. */
     protected levelOf(day: CalendarDay): string {
-        return day.state === "followed" ? completionLevel(day) : day.state;
+        return day.state === "followed" ? completionLevel(day.completed, day.followed) : day.state;
     }
 
     /** For screen readers: "Tuesday 1 December: 2 of 3 daily habits done". */

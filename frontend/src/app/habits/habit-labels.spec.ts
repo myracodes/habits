@@ -2,6 +2,7 @@ import { Cadence, HabitProgress } from "./habit";
 import {
     badgeLabel,
     calendarDayLabel,
+    calendarMonthLabel,
     calendarSummaryLabel,
     completedLabel,
     frequencyLabel,
@@ -12,7 +13,7 @@ import {
     weekDayLabel,
     weekSummaryLabel,
 } from "./habit-labels";
-import { CalendarDay, PeriodCell, PeriodRow } from "./month";
+import { CalendarDay, CalendarMonth, PeriodCell, PeriodRow } from "./calendar";
 
 describe("frequencyLabel", () => {
     it.each([
@@ -164,6 +165,35 @@ describe("calendarSummaryLabel", () => {
         expect(calendarSummaryLabel({ done: 1, followed: 1 })).toBe(
             "All daily habits done on 1 of 1 day",
         );
+    });
+});
+
+describe("calendarMonthLabel", () => {
+    const month = (
+        state: CalendarMonth["state"],
+        done: number,
+        followed: number,
+    ): CalendarMonth => ({
+        start: "2026-12-01",
+        end: "2026-12-31",
+        state,
+        days: [],
+        done,
+        followed,
+    });
+
+    it("tells on how many of the followed days every daily habit was done", () => {
+        expect(calendarMonthLabel(month("followed", 5, 12))).toBe(
+            "all daily habits done on 5 of 12 days",
+        );
+        expect(calendarMonthLabel(month("followed", 0, 1))).toBe(
+            "all daily habits done on 0 of 1 day",
+        );
+    });
+
+    it("tells a month to come, or before any daily habit was followed", () => {
+        expect(calendarMonthLabel(month("future", 0, 0))).toBe("to come");
+        expect(calendarMonthLabel(month("untracked", 0, 0))).toBe("no daily habit followed yet");
     });
 });
 
