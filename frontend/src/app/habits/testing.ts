@@ -4,7 +4,7 @@ import { CheckIn, HabitProgress } from "./habit";
 /** The day the tests' clock is set to: Saturday 12 December 2026. */
 export const TEST_DAY = "2026-12-12";
 
-/** A daily habit on TEST_DAY, with `done` check-ins that day. */
+/** A daily habit on TEST_DAY, with `done` check-ins that day and no streak before. */
 export function dailyHabit(name: string, done: number, target: number): HabitProgress {
     const id = crypto.randomUUID();
     const checkIns: CheckIn[] = Array.from({ length: done }, () => ({
@@ -24,6 +24,7 @@ export function dailyHabit(name: string, done: number, target: number): HabitPro
             periodEnd: TEST_DAY,
             checkIns,
         },
+        streak: done >= target ? 1 : 0,
     };
 }
 

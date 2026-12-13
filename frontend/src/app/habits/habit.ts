@@ -39,12 +39,14 @@ export interface SaveHabitRequest {
     readonly frequency: Frequency;
 }
 
-/** A habit with its progress: one line of the "Today" screen. */
+/** A habit with its progress and its streak: one line of the "Today" screen. */
 export interface HabitProgress {
     readonly id: string;
     readonly name: string;
     readonly frequency: Frequency;
     readonly progress: Progress;
+    /** Periods in a row where the target was reached, the current one included once completed. */
+    readonly streak: number;
 }
 
 /** Answer of GET /api/days/{date}: every habit with its progress, sorted by name. */

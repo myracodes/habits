@@ -1,5 +1,5 @@
 import { Cadence } from "./habit";
-import { contains, periodContaining } from "./period";
+import { contains, periodBefore, periodContaining } from "./period";
 
 describe("periodContaining", () => {
     // The same cases as the backend's CadenceTest.
@@ -33,6 +33,42 @@ describe("periodContaining", () => {
         ["summer time does not shift the week", "WEEKLY", "2026-03-29", "2026-03-23", "2026-03-29"],
     ] as const)("%s", (_, cadence: Cadence, day, start, end) => {
         expect(periodContaining(cadence, day)).toEqual({ start, end });
+    });
+});
+
+describe("periodBefore", () => {
+    // The same cases as the backend's CadenceTest.
+    it.each([
+        ["the day before a day", "DAILY", "2026-12-12", "2026-12-12", "2026-12-11", "2026-12-11"],
+        [
+            "the week before a week",
+            "WEEKLY",
+            "2026-12-07",
+            "2026-12-13",
+            "2026-11-30",
+            "2026-12-06",
+        ],
+        [
+            "the month before, with its own length",
+            "MONTHLY",
+            "2026-03-01",
+            "2026-03-31",
+            "2026-02-01",
+            "2026-02-28",
+        ],
+        [
+            "the period before can be in another year",
+            "MONTHLY",
+            "2027-01-01",
+            "2027-01-31",
+            "2026-12-01",
+            "2026-12-31",
+        ],
+    ] as const)("%s", (_, cadence: Cadence, start, end, expectedStart, expectedEnd) => {
+        expect(periodBefore(cadence, { start, end })).toEqual({
+            start: expectedStart,
+            end: expectedEnd,
+        });
     });
 });
 

@@ -21,6 +21,12 @@ export function frequencyLabel({ times, cadence }: Frequency): string {
     }
 }
 
+/** The streak: "5 days in a row", "1 week in a row". */
+export function streakLabel({ frequency, streak }: HabitProgress): string {
+    const period = PERIOD[frequency.cadence];
+    return `${streak} ${streak === 1 ? period : `${period}s`} in a row`;
+}
+
 /** Progress over the current period: "2 of 3 today", "1 of 1 this week". */
 export function progressLabel({ frequency, progress }: HabitProgress): string {
     return `${progress.done} of ${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`;

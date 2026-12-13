@@ -28,6 +28,16 @@ describe("HabitCard", () => {
         expect(card.querySelector(".details")?.textContent).toBe("3 times a day · 2 of 3 today");
     });
 
+    it("shows the streak, if there is one", async () => {
+        const card = element(await renderCard({ ...dailyHabit("Piano", 0, 1), streak: 5 }));
+
+        expect(card.querySelector(".streak")?.textContent).toContain("🔥 5");
+        expect(card.querySelector(".streak")?.textContent).toContain("5 days in a row");
+        expect(
+            element(await renderCard(dailyHabit("Piano", 0, 1))).querySelector(".streak"),
+        ).toBeNull();
+    });
+
     it("looks completed once the target is reached", async () => {
         expect(element(await renderCard(dailyHabit("Drink water", 2, 3))).classList).not.toContain(
             "completed",

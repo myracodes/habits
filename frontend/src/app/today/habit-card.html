@@ -3,8 +3,17 @@
     <app-progress-ring [done]="habit().progress.done" [target]="habit().progress.target" />
     <span class="text">
         <span class="name">{{ habit().name }}</span>
-        <span class="details">{{ frequency() }} · {{ progress() }}</span>
+        <span class="details"
+            ><span class="detail">{{ frequency() }}</span> ·
+            <span class="detail">{{ progress() }}</span></span
+        >
     </span>
+    @if (habit().streak > 0) {
+        <span class="streak">
+            <span aria-hidden="true">🔥 {{ habit().streak }}</span>
+            <span class="visually-hidden">{{ streak() }}</span>
+        </span>
+    }
 </ng-template>
 
 @if (editing()) {

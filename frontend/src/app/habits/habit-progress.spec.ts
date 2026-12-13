@@ -1,5 +1,11 @@
 import { CheckIn, HabitProgress } from "./habit";
-import { lastCheckIn, progressOf, withCheckIn, withoutCheckIn } from "./habit-progress";
+import {
+    lastCheckIn,
+    progressOf,
+    streakBefore,
+    withCheckIn,
+    withoutCheckIn,
+} from "./habit-progress";
 
 describe("habit progress on the phone", () => {
     const habitId = "0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a";
@@ -8,7 +14,7 @@ describe("habit progress on the phone", () => {
         return { id: crypto.randomUUID(), habitId, date };
     }
 
-    /** "Sing" twice a week, in the week from Monday 7 to Sunday 13 December 2026. */
+    /** "Sing" twice a week, in the week from Monday 7 to Sunday 13 December 2026, with no streak before. */
     function singing(...checkIns: CheckIn[]): HabitProgress {
         return {
             id: habitId,
@@ -22,7 +28,13 @@ describe("habit progress on the phone", () => {
                 periodEnd: "2026-12-13",
                 checkIns,
             },
+            streak: checkIns.length >= 2 ? 1 : 0,
         };
+    }
+
+    /** The habit after `weeks` weeks in a row completed before the current one. */
+    function after(weeks: number, habit: HabitProgress): HabitProgress {
+        return { ...habit, streak: habit.streak + weeks };
     }
 
     describe("progressOf", () => {
@@ -47,6 +59,15 @@ describe("habit progress on the phone", () => {
                 periodEnd: "2026-12-13",
                 checkIns: [monday, saturday],
             });
+        });
+
+        it("adds the current period to the streak before it, once completed", () => {
+            const monday = checkInOn("2026-12-07");
+            const saturday = checkInOn("2026-12-12");
+
+            expect(progressOf(sing, "2026-12-12", [monday], 3).streak).toBe(3);
+            expect(progressOf(sing, "2026-12-12", [monday, saturday], 3).streak).toBe(4);
+            expect(progressOf(sing, "2026-12-12", [monday, saturday]).streak).toBe(1);
         });
 
         it("ignores the check-ins of other habits", () => {
@@ -130,6 +151,35 @@ describe("habit progress on the phone", () => {
             const habit = singing(checkInOn("2026-12-07"));
 
             expect(withoutCheckIn(habit, crypto.randomUUID())).toBe(habit);
+        });
+    });
+
+    describe("streak", () => {
+        it("grows when a check-in completes the period", () => {
+            const habit = after(4, singing(checkInOn("2026-12-08")));
+
+            expect(withCheckIn(habit, checkInOn("2026-12-12")).streak).toBe(5);
+        });
+
+        it("does not grow again with check-ins beyond the target", () => {
+            const habit = after(4, singing(checkInOn("2026-12-07"), checkInOn("2026-12-08")));
+
+            expect(habit.streak).toBe(5);
+            expect(withCheckIn(habit, checkInOn("2026-12-12")).streak).toBe(5);
+        });
+
+        it("goes back when an undo makes the period incomplete again", () => {
+            const saturday = checkInOn("2026-12-12");
+            const habit = after(4, singing(checkInOn("2026-12-07"), saturday));
+
+            expect(withoutCheckIn(habit, saturday.id).streak).toBe(4);
+        });
+
+        it("before the current period leaves the current one out", () => {
+            expect(streakBefore(after(4, singing()))).toBe(4);
+            expect(
+                streakBefore(after(4, singing(checkInOn("2026-12-07"), checkInOn("2026-12-08")))),
+            ).toBe(4);
         });
     });
 

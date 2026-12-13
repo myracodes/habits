@@ -170,6 +170,24 @@ describe("HabitStore", () => {
         });
     });
 
+    describe("streak", () => {
+        it("goes on the next day with a check-in of the day before not sent yet", async () => {
+            const water = dailyHabit("Drink water", 2, 3);
+            await localStore.set("overview", overviewOf(water));
+            const store = await startStore();
+            store.checkIn(water.id);
+            await settle();
+            backend.expectOne({ method: "PUT" }); // no answer: the check-in is still waiting
+
+            vi.setSystemTime(new Date(2026, 11, 13, 8, 0));
+            const refreshed = store.refresh();
+            backend.expectOne("/api/days/2026-12-13").error(new ProgressEvent("error"));
+            await refreshed;
+
+            expect(store.habit(water.id)).toMatchObject({ progress: { done: 0 }, streak: 1 });
+        });
+    });
+
     describe("changes", () => {
         it("shows a check-in at once, with the phone's day", async () => {
             const store = await startStore();

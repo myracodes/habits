@@ -65,8 +65,12 @@ export class HabitStore {
         if (server === undefined) {
             return undefined;
         }
-        // Moved first: a check-in of today must not be applied to yesterday's habits.
-        return this.outbox.pending().reduce(applyChange, moveToDay(server, this.day()));
+        const pending = this.outbox.pending();
+        // Applied on the server's day first: a check-in of that day, not sent yet, completes its period
+        // and keeps the streak going on the next day. Then again on the day shown: a check-in of today
+        // would be lost on yesterday's habits. Applying a change twice gives the same result as once.
+        const onServerDay = pending.reduce(applyChange, server);
+        return pending.reduce(applyChange, moveToDay(onServerDay, this.day()));
     });
 
     readonly pendingCount = computed(() => this.outbox.pending().length);

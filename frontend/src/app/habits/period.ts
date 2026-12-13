@@ -33,6 +33,12 @@ export function periodContaining(cadence: Cadence, day: string): Period {
     }
 }
 
+/** The period of the cadence that ends just before this one starts, like Cadence.periodBefore. */
+export function periodBefore(cadence: Cadence, { start }: Period): Period {
+    const dayBefore = addDays(new Date(`${start}T00:00:00Z`), -1);
+    return periodContaining(cadence, isoDay(dayBefore));
+}
+
 /** Whether the day is in the period. ISO days compare like text: "2026-12-07" < "2026-12-12". */
 export function contains({ start, end }: Period, day: string): boolean {
     return day >= start && day <= end;
