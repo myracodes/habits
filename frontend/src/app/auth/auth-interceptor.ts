@@ -1,6 +1,7 @@
 import { HttpInterceptorFn } from "@angular/common/http";
 import { inject } from "@angular/core";
 import { from, switchMap } from "rxjs";
+import { API_URL } from "../shared/api-url";
 import { Auth } from "./auth";
 
 /**
@@ -11,8 +12,8 @@ import { Auth } from "./auth";
  * 401, and the outbox tries again later, once the token is renewed.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-    // The token is only for the API: never sent to another site.
-    if (!request.url.startsWith("/api/")) {
+    // The token is only for the API: never sent to another site, the app's own site included.
+    if (!request.url.startsWith(`${inject(API_URL)}/api/`)) {
         return next(request);
     }
     return from(inject(Auth).accessToken()).pipe(
