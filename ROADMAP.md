@@ -79,6 +79,9 @@ The app never waits for the server: the server may be asleep (about a minute to 
 - [x] Each user only sees their own data
 - [ ] Habit tables are not exposed by Supabase's auto-generated API: the app goes through the Java backend
 - [ ] Delete my account and all my data
+- [ ] Choose my own password: invitation by email, or password change in the app, so that the admin never knows it
+- [ ] A short note in the app saying what the admin can see (habit names, check-ins, email)
+- [ ] Decide whether to encrypt habit data on the phone (end-to-end), the owner's own data included: what it protects (hosting company, leaked database, backups or credentials), what it costs (forgotten password means lost data, what the server can still compute). To decide before deployment (step 8), when the data leave the Mac
 - [ ] Secrets in environment variables, never in git
 
 ### Data and backups
