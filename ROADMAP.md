@@ -2,7 +2,7 @@
 
 Habit tracker for iPhone: an installable web app with gamification and dashboards.
 
-Legend: ✅ done · 🚧 in progress · ⬜ to do
+Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 
 ## Steps
 
@@ -29,7 +29,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 8a | Installable app (PWA): manifest, icons, app files kept on the phone by a service worker, new versions | ✅ |
 | 8b | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API | ✅ |
 | 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ✅ |
-| 9 | Backups | ⬜ |
+| 9 | Backups | ❔ |
 | 10 | Reminders | ⬜ |
 | 11 | CV showcase: final polish | ⬜ |
 
@@ -95,7 +95,7 @@ The app never waits for the server: the server may be asleep (a minute or two to
 
 - [x] Local development: PostgreSQL in Docker
 - [x] Production: Supabase PostgreSQL (free plan: 500 MB, paused after 7 days without activity, no automatic backups), through its session pooler, with the API's own role
-- [ ] Scheduled export of the database (e.g. GitHub Actions and `pg_dump`), stored privately and encrypted, never in a public repository
+- [ ] Scheduled export of the database (e.g. GitHub Actions and `pg_dump`), stored privately and encrypted, never in a public repository. To decide: a nightly export to a private repository, a manual export now and then, or none for now
 - [ ] Export my data (JSON or CSV)
 
 ### Reminders
