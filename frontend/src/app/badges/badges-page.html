@@ -20,9 +20,10 @@
                             [class.earned]="tile.earned"
                             [class.streak]="tile.kind === 'STREAK'"
                         >
+                            <span class="mark" aria-hidden="true">{{ tile.mark }}</span>
                             <span class="icon" aria-hidden="true">{{ tile.icon }}</span>
                             <span class="label">{{ tile.label }}</span>
-                            <span class="status">{{ tile.status }}</span>
+                            <span class="visually-hidden">{{ tile.status }}</span>
                         </li>
                     }
                 </ul>

@@ -10,7 +10,9 @@ interface BadgeTile {
     readonly kind: Badge["kind"];
     readonly icon: string;
     readonly label: string;
-    /** "Earned", or how far the habit is: "12 of 30". */
+    /** Small, in a corner: a check once earned, or how far the habit is, e.g. "12/30". */
+    readonly mark: string;
+    /** What the mark means, for screen readers: "Earned", or "12 of 30". */
     readonly status: string;
     readonly earned: boolean;
 }
@@ -51,19 +53,32 @@ export class BadgesPage implements OnInit {
 function tilesOf(habit: HabitProgress): BadgeTile[] {
     const { cadence } = habit.frequency;
     const next = nextBadges(habit);
-    const tile = (badge: Badge, status: string, earned: boolean): BadgeTile => ({
+    const named = (badge: Badge) => ({
         kind: badge.kind,
         icon: ICONS[badge.kind],
         label: badgeLabel(badge, cadence),
-        status,
-        earned,
     });
     return KINDS.flatMap((kind) => [
         ...habit.badges
             .filter((badge) => badge.kind === kind)
-            .map((badge) => tile(badge, "Earned", true)),
+            .map((badge): BadgeTile => ({
+                ...named(badge),
+                mark: "✓",
+                status: "Earned",
+                earned: true,
+            })),
         ...next
             .filter(({ badge }) => badge.kind === kind)
-            .map(({ badge, reached }) => tile(badge, `${reached} of ${badge.goal}`, false)),
+            .map(({ badge, reached }): BadgeTile => {
+                const [done, goal] = [reached, badge.goal].map((count) =>
+                    count.toLocaleString("en-US"),
+                );
+                return {
+                    ...named(badge),
+                    mark: `${done}/${goal}`,
+                    status: `${done} of ${goal}`,
+                    earned: false,
+                };
+            }),
     ]);
 }

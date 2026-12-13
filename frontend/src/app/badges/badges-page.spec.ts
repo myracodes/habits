@@ -61,25 +61,56 @@ describe("BadgesPage", () => {
         };
     }
 
-    /** Each tile as one line: its icon, label and status. */
-    function tiles(fixture: ComponentFixture<BadgesPage>): string[] {
+    /** These parts of each tile, as one line. */
+    function tiles(fixture: ComponentFixture<BadgesPage>, parts: string[]): string[] {
         return [...fixture.nativeElement.querySelectorAll(".tile")].map((tile: HTMLElement) =>
-            [...tile.querySelectorAll("span")].map((part) => part.textContent!.trim()).join(" "),
+            parts.map((part) => tile.querySelector(part)!.textContent!.trim()).join(" "),
         );
+    }
+
+    /** Each tile as seen: its icon, its name and the mark in its corner. */
+    function shownTiles(fixture: ComponentFixture<BadgesPage>): string[] {
+        return tiles(fixture, [".icon", ".label", ".mark"]);
     }
 
     it("shows the badges earned by each habit, then the next one of each kind", async () => {
         const fixture = await renderPageWith(piano());
 
         expect(fixture.nativeElement.querySelector("h2").textContent).toBe("Piano");
-        expect(tiles(fixture)).toEqual([
-            "🔥 7 days in a row Earned",
-            "🔥 30 days in a row 12 of 30",
-            "⭐ First check-in Earned",
-            "⭐ 10 times Earned",
-            "⭐ 50 times Earned",
-            "⭐ 100 times 62 of 100",
+        expect(shownTiles(fixture)).toEqual([
+            "🔥 7 days in a row ✓",
+            "🔥 30 days in a row 12/30",
+            "⭐ First check-in ✓",
+            "⭐ 10 times ✓",
+            "⭐ 50 times ✓",
+            "⭐ 100 times 62/100",
         ]);
+    });
+
+    it("tells screen readers what the marks mean", async () => {
+        const fixture = await renderPageWith(piano());
+
+        expect(tiles(fixture, [".label", ".visually-hidden"])).toEqual([
+            "7 days in a row Earned",
+            "30 days in a row 12 of 30",
+            "First check-in Earned",
+            "10 times Earned",
+            "50 times Earned",
+            "100 times 62 of 100",
+        ]);
+        for (const hidden of fixture.nativeElement.querySelectorAll(".mark, .icon")) {
+            expect(hidden.getAttribute("aria-hidden")).toBe("true");
+        }
+    });
+
+    it("writes large numbers with a separator", async () => {
+        const fixture = await renderPageWith({
+            ...piano(),
+            totalCheckIns: 623,
+            badges: earnedBadges("DAILY", 20, 623),
+        });
+
+        expect(shownTiles(fixture).at(-1)).toBe("⭐ 1,000 times 623/1,000");
     });
 
     it("tells how many badges were earned", async () => {
@@ -112,7 +143,7 @@ describe("BadgesPage", () => {
         const fixture = TestBed.createComponent(BadgesPage);
         await fixture.whenStable();
 
-        expect(tiles(fixture)).toHaveLength(6);
+        expect(shownTiles(fixture)).toHaveLength(6);
     });
 
     it("says so when the server cannot be reached, and tries again", async () => {
@@ -128,7 +159,7 @@ describe("BadgesPage", () => {
         await settle();
         await fixture.whenStable();
 
-        expect(tiles(fixture)).toHaveLength(6);
+        expect(shownTiles(fixture)).toHaveLength(6);
     });
 
     it("links back to today", async () => {

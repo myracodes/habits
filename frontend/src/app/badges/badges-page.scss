@@ -11,19 +11,21 @@
 .habit {
     display: flex;
     flex-direction: column;
-    gap: var(--space-m);
+    gap: var(--space-s);
     padding: var(--space-m);
 }
 
+// Like a habit's name on the today page.
 h2 {
-    font-size: 1.125rem;
+    font-size: 1rem;
+    font-weight: 600;
     overflow-wrap: anywhere;
 }
 
-// As many tiles per line as fit: three on a phone.
+// As many tiles per line as fit: four on most phones.
 .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
     gap: var(--space-s);
     margin: 0;
     padding: 0;
@@ -32,17 +34,20 @@ h2 {
 
 // Not earned yet: grey, like a streak still waiting for today.
 .tile {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
     align-items: center;
-    padding: var(--space-s);
+    // Room above the icon for the mark.
+    padding: var(--space-m) var(--space-xs) var(--space-s);
     color: var(--color-text-muted);
     text-align: center;
     border: 1px solid var(--color-line);
 
     .icon {
-        font-size: 1.75rem;
+        font-size: 1.375rem;
+        line-height: 1;
         filter: grayscale(1);
     }
 }
@@ -62,14 +67,21 @@ h2 {
 }
 
 .label {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
+    line-height: 1.25;
     // Lines of even length: "7 days / in a row", not "First check- / in".
     text-wrap: balance;
 }
 
-.status {
-    font-size: 0.8125rem;
+// A detail, not the badge: very small, in the top right corner.
+.mark {
+    position: absolute;
+    top: var(--space-xs);
+    right: var(--space-xs);
+    font-size: 0.6875rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
 }
 
 .message {
