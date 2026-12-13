@@ -1,0 +1,5 @@
+# What docker build never needs: Maven's output (the image builds its own) and editor files.
+target/
+.idea/
+.vscode/
+*.iml
