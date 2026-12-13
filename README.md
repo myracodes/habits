@@ -65,6 +65,37 @@ docker run --rm -p 127.0.0.1:8080:8080 --memory=512m --cpus=0.1 \
 
 The tables live in their own schema, `habits`, not in `public`: Supabase publishes the `public` schema to every browser through its Data API, and the app must go through this API.
 
+## Deployment
+
+| Part | Where | Deployed |
+|---|---|---|
+| App | GitHub Pages: https://myracodes.github.io/habits/ | by `.github/workflows/deploy-app.yml`, after each push of a front-end change on `main` |
+| API | Render's free plan: https://myracodes-habits.onrender.com | by Render, from `render.yaml`, after each push of a backend change on `main` |
+| Database and sign-in | Supabase's free plan | the API's migrations run when it starts |
+
+All of them are free, without a card. The API falls asleep after 15 minutes without calls, and takes a minute or two to wake up: the app does not wait for it.
+
+Set up once:
+
+1. **Supabase, the database.** In the SQL editor, create the API's own role, which owns the `habits` schema and nothing else (choose a long password, kept for Render only):
+
+    ```sql
+    create role habits_api with login password 'a long password';
+    grant habits_api to postgres;  -- lets the admin give the schema to the role
+    create schema habits authorization habits_api;
+    ```
+
+    The API connects through the session pooler (Connect, Session pooler), as the direct connection is IPv6 only on the free plan.
+
+2. **Render, the API.** New, Blueprint, this repository: Render reads `render.yaml` and asks for the secrets:
+    - `DATABASE_URL`: `jdbc:postgresql://<the session pooler's host>:5432/postgres?sslmode=require`;
+    - `DATABASE_USERNAME`: `habits_api.<the project's id>`;
+    - `DATABASE_PASSWORD`: the role's password.
+
+3. **GitHub Pages, the app.** Settings, Pages, Source: GitHub Actions. Then run the "Deploy the app" workflow, or push a change of the front end.
+
+4. **Supabase, sign-in.** Authentication, URL Configuration: the Site URL is the app's address, so that the emails Supabase sends lead to it.
+
 ## Run the frontend
 
 Prerequisites: Node 24. The backend must be running: the app gets its data from it.
@@ -76,7 +107,7 @@ npm start         # starts the app on http://localhost:4200
 npm test          # runs the tests
 ```
 
-In development, the app calls `/api/...` on its own address, and `ng serve` forwards these calls to the backend on port 8080 (`proxy.conf.json`).
+In development, the app calls `/api/...` on its own address, and `ng serve` forwards these calls to the backend on port 8080 (`proxy.conf.json`). The production build calls the API on Render (`src/app/shared/api-url.ts`).
 
 ### Sign-in
 

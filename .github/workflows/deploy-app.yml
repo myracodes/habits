@@ -1,0 +1,55 @@
+# Publishes the app on GitHub Pages, at https://myracodes.github.io/habits/, after each push of a
+# change of the front end on main. Also from the Actions tab (workflow_dispatch).
+name: Deploy the app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - frontend/**
+      - .github/workflows/deploy-app.yml
+  workflow_dispatch:
+
+# One deployment at a time; a newer one waits for the one in progress instead of breaking it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      # The app is served from /habits/, not from the root of the site.
+      - run: npx ng build --base-href /habits/
+      # GitHub Pages answers an unknown address, e.g. /habits/week, with 404.html: the app itself,
+      # which opens the right page.
+      - run: cp dist/habits/browser/index.html dist/habits/browser/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist/habits/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

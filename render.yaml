@@ -1,0 +1,24 @@
+# Render Blueprint: the API, on Render's free plan, built from backend/Dockerfile.
+# Render reads this file from the repository, and deploys again after each push of a change of the
+# backend on main.
+services:
+  - type: web
+    name: myracodes-habits
+    runtime: docker
+    plan: free
+    # Close to the user and to the database.
+    region: frankfurt
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      # The database: Supabase's session pooler. Secrets, typed in Render's dashboard when the
+      # Blueprint is created, never written here.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false

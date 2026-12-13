@@ -28,7 +28,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 7d | Year dashboard: one square per day | ✅ |
 | 8a | Installable app (PWA): manifest, icons, app files kept on the phone by a service worker, new versions | ✅ |
 | 8b | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API | ✅ |
-| 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ⬜ |
+| 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | 🚧 |
 | 9 | Backups | ⬜ |
 | 10 | Reminders | ⬜ |
 | 11 | CV showcase: final polish | ⬜ |

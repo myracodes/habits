@@ -87,6 +87,9 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - The JVM flags are in `JDK_JAVA_OPTIONS`, so that the AOT cache's training run and the real runs share them.
 - Every setting comes from an environment variable with a default for development: `PORT`, `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `SUPABASE_URL`, `ALLOWED_ORIGINS`.
 - Check a change of the image by building it and running it with `--memory=512m --cpus=0.1`: it must start, answer, and stay well under 512 MB.
+- Render builds and deploys the API from `render.yaml` (a Blueprint) after each push of a backend change on `main`. Secrets are typed in Render's dashboard only.
+- `.github/workflows/deploy-app.yml` publishes the app on GitHub Pages, at https://myracodes.github.io/habits/, after each push of a front-end change on `main`: tests, then a build with `--base-href /habits/`. `404.html`, a copy of `index.html`, opens the app at any address, e.g. `/habits/week`.
+- The database is Supabase's PostgreSQL, reached through its session pooler (the direct connection is IPv6 only on the free plan), with the API's own role, `habits_api`, which owns the `habits` schema and nothing else.
 
 ## Java code
 
@@ -135,7 +138,7 @@ frontend/src/app
 - Modern Angular: standalone components, signals (`signal`, `computed`, `input()`), `inject()`, built-in control flow (`@if`, `@for`). Zoneless and OnPush are the defaults: state that the template shows lives in signals.
 - File names follow Angular's 2025 style guide: `today-page.ts` holds `TodayPage`, without a `.component` suffix.
 - The API's JSON shapes are TypeScript interfaces that mirror the backend's DTOs, with `readonly` fields.
-- Calls use relative URLs (`/api/...`). In development, `ng serve` forwards them to the backend on port 8080 (`proxy.conf.json`), so no CORS is needed.
+- Calls go to `${API_URL}/api/...` (`shared/api-url.ts`). `API_URL` is empty in development and in the tests: the calls stay on the app's address, and `ng serve` forwards them to the backend on port 8080 (`proxy.conf.json`). In the production build, it is the API's address on Render, which allows the app's site (CORS).
 - Route parameters reach pages as inputs (`withComponentInputBinding`), e.g. `habitId = input<string>()`.
 - Today, the page opened every day, is in the first download. The other pages, sign-in included, are lazy-loaded (`loadComponent`) and preloaded just after the app starts (`PreloadAllModules`): the app opens faster. Keep the first download under its 500 kB budget.
 - The app is a PWA. `public/manifest.webmanifest` and the icons in `public/icons/` (the PNGs are made from `icon.svg` by `scripts/make-icons.sh`) let it be installed on the home screen. Angular's service worker (`ngsw-config.json`, production build only) keeps the app's files on the phone, so that it opens without network. It does not keep the API's answers: the stores do.
@@ -149,7 +152,7 @@ frontend/src/app
 - Data kept on the phone go through the `LocalStore` port (`shared/local-store.ts`): `IndexedDbStore` in the app (wired in `app.config.ts`), `MemoryStore` in the tests. Both pass the same contract tests (`local-store.contract.ts`, excluded from the app build). Saved values are plain data, never functions or class instances.
 - Sign-in goes through the `Auth` port (`auth/auth.ts`): `SupabaseAuth` in the app, `FakeAuth` in the tests. `SupabaseAuth` uses `@supabase/auth-js`, Supabase's sign-in client, not the whole `supabase-js`: the app only signs in, its data go through the Java API.
 - Signed in means "a session is kept on the phone", even with an expired token: offline, the app opens on the data saved on the phone, and the token is renewed once online.
-- `authInterceptor` adds the token to the calls to `/api/` only, never to another site. Guards (`auth/auth-guards.ts`) send signed-out users to `/sign-in`.
+- `authInterceptor` adds the token to the calls to `${API_URL}/api/` only, never to another site, the app's own site included. Guards (`auth/auth-guards.ts`) send signed-out users to `/sign-in`.
 - Signing out, wherever it comes from (the button, another tab, Supabase refusing the session for good), forgets everything of the user: `HabitStore`, `HistoryStore` and `Outbox` empty their memory, `LocalStore.clear()` empties the phone, and `App` opens the sign-in page. Changes not sent yet are lost: the user confirms first.
 - No sign-up in the app: accounts are created in the Supabase dashboard. The project URL and its publishable key are public values, in `auth/supabase-project.ts`.
 - Ids of new habits and check-ins are made on the phone with `crypto.randomUUID()`, once per object: a retry reuses the same id.
