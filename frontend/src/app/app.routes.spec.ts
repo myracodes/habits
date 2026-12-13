@@ -7,6 +7,7 @@ import { routes } from "./app.routes";
 import { Auth } from "./auth/auth";
 import { FakeAuth } from "./auth/fake-auth";
 import { SignInPage } from "./auth/sign-in-page";
+import { BadgesPage } from "./badges/badges-page";
 import { HabitFormPage } from "./habit-form/habit-form-page";
 import { LocalStore } from "./shared/local-store";
 import { MemoryStore } from "./shared/memory-store";
@@ -49,6 +50,10 @@ describe("routes", () => {
             expect(page.habitId()).toBe(habitId);
         });
 
+        it("opens the badges", async () => {
+            expect(await harness.navigateByUrl("/badges", BadgesPage)).toBeInstanceOf(BadgesPage);
+        });
+
         it("sends unknown addresses to the Today page", async () => {
             expect(await harness.navigateByUrl("/unknown", TodayPage)).toBeInstanceOf(TodayPage);
         });
@@ -63,12 +68,15 @@ describe("routes", () => {
             await auth.signOut();
         });
 
-        it.each(["/", "/habits/new", "/habits/0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a", "/unknown"])(
-            "opens the sign-in page instead of %s",
-            async (url) => {
-                expect(await harness.navigateByUrl(url, SignInPage)).toBeInstanceOf(SignInPage);
-                expect(TestBed.inject(Router).url).toBe("/sign-in");
-            },
-        );
+        it.each([
+            "/",
+            "/badges",
+            "/habits/new",
+            "/habits/0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a",
+            "/unknown",
+        ])("opens the sign-in page instead of %s", async (url) => {
+            expect(await harness.navigateByUrl(url, SignInPage)).toBeInstanceOf(SignInPage);
+            expect(TestBed.inject(Router).url).toBe("/sign-in");
+        });
     });
 });

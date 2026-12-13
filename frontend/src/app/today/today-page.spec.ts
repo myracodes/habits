@@ -101,7 +101,7 @@ describe("TodayPage", () => {
             expect(items[1].textContent).toContain("Stretch");
         });
 
-        it("shows the user's level and points above the habits", async () => {
+        it("shows the user's level, points and badges above the habits", async () => {
             const fixture = await renderPageWith(
                 dailyHabit("Drink water", 3, 3),
                 dailyHabit("Piano", 1, 1),
@@ -110,6 +110,8 @@ describe("TodayPage", () => {
             const level = fixture.nativeElement.querySelector("app-level-card");
             expect(level.textContent).toContain("Level 1");
             expect(level.textContent).toContain("80 XP");
+            // The first check-in of each habit.
+            expect(level.textContent).toContain("2 badges");
         });
 
         it("offers to create the first habit when there is none", async () => {

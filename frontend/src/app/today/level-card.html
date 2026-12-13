@@ -7,4 +7,9 @@
     [max]="neededInLevel()"
     [attr.aria-label]="'Progress to level ' + nextLevel()"
 ></progress>
-<p class="next">{{ toNextLevel() | number }} XP to level {{ nextLevel() }}</p>
+<div class="footer">
+    <p class="next">{{ toNextLevel() | number }} XP to level {{ nextLevel() }}</p>
+    <a class="text-button" routerLink="/badges"
+        >{{ badgesLabel() }} <span aria-hidden="true">›</span></a
+    >
+</div>

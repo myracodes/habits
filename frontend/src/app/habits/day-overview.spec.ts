@@ -1,6 +1,7 @@
 import { dayOverview, moveToDay, withHabit, withoutHabit } from "./day-overview";
 import { CheckIn, DayOverview, Habit } from "./habit";
 import { progressOf } from "./habit-progress";
+import { earned } from "./testing";
 
 describe("day overview on the phone", () => {
     const water: Habit = {
@@ -30,8 +31,8 @@ describe("day overview on the phone", () => {
     describe("dayOverview", () => {
         it("adds up the points of the habits into the experience", () => {
             const overview = dayOverview("2026-12-12", [
-                progressOf(water, "2026-12-12", [], { streak: 0, points: 60 }),
-                progressOf(sing, "2026-12-12", [], { streak: 0, points: 50 }),
+                progressOf(water, "2026-12-12", [], earned({ streak: 0, points: 60 })),
+                progressOf(sing, "2026-12-12", [], earned({ streak: 0, points: 50 })),
             ]);
 
             expect(overview.experience).toEqual({
@@ -69,7 +70,7 @@ describe("day overview on the phone", () => {
             /** Water three times a day, with `done` check-ins on Saturday, after `days` days in a row. */
             function waterOnSaturday(done: number, days: number): DayOverview {
                 const checkIns = Array.from({ length: done }, () => checkIn(water, "2026-12-12"));
-                const before = { streak: days, points: 100 };
+                const before = earned({ streak: days, points: 100 });
                 return dayOverview("2026-12-12", [
                     progressOf(water, "2026-12-12", checkIns, before),
                 ]);
@@ -93,18 +94,29 @@ describe("day overview on the phone", () => {
                 expect(moveToDay(overview, "2026-12-14").habits[0].streak).toBe(0);
             });
 
-            it("keeps every point earned, whatever the new day", () => {
+            it("keeps every point, check-in, best streak and badge, whatever the new day", () => {
                 const overview = waterOnSaturday(2, 4);
+                const { points, totalCheckIns, bestStreak, badges } = overview.habits[0];
 
-                expect(overview.habits[0].points).toBe(120);
-                expect(moveToDay(overview, "2026-12-13").habits[0].points).toBe(120);
-                expect(moveToDay(overview, "2026-12-20").habits[0].points).toBe(120);
+                for (const day of ["2026-12-13", "2026-12-20"]) {
+                    expect(moveToDay(overview, day).habits[0]).toMatchObject({
+                        points,
+                        totalCheckIns,
+                        bestStreak,
+                        badges,
+                    });
+                }
             });
 
             it("stays the same on another day of the same period", () => {
                 const sundayCheckIns = [checkIn(sing, "2026-12-07"), checkIn(sing, "2026-12-12")];
                 const overview: DayOverview = dayOverview("2026-12-12", [
-                    progressOf(sing, "2026-12-12", sundayCheckIns, { streak: 2, points: 0 }),
+                    progressOf(
+                        sing,
+                        "2026-12-12",
+                        sundayCheckIns,
+                        earned({ streak: 2, points: 0 }),
+                    ),
                 ]);
 
                 const sunday = moveToDay(overview, "2026-12-13");
@@ -160,7 +172,7 @@ describe("day overview on the phone", () => {
         it("keeps what was earned before the current period, until the server judges it again", () => {
             const checkIns = [1, 2, 3].map(() => checkIn(water, "2026-12-12"));
             const overview: DayOverview = dayOverview("2026-12-12", [
-                progressOf(water, "2026-12-12", checkIns, { streak: 4, points: 100 }),
+                progressOf(water, "2026-12-12", checkIns, earned({ streak: 4, points: 100 })),
             ]);
 
             const { habits } = withHabit(overview, {

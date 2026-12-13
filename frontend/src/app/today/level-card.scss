@@ -21,6 +21,18 @@
     font-weight: 600;
 }
 
+.footer {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    justify-content: space-between;
+
+    // Aligns the text of the link with the edge of the card, despite its tap padding.
+    .text-button {
+        margin-inline-end: calc(-1 * var(--space-s));
+    }
+}
+
 .next {
     font-size: 0.875rem;
     color: var(--color-text-muted);

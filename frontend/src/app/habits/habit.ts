@@ -39,7 +39,13 @@ export interface SaveHabitRequest {
     readonly frequency: Frequency;
 }
 
-/** A habit with its progress and its streak: one line of the "Today" screen. */
+/** A milestone of a habit: a streak of `goal` periods, or `goal` check-ins. */
+export interface Badge {
+    readonly kind: "STREAK" | "CHECK_INS";
+    readonly goal: number;
+}
+
+/** A habit with its progress and what it achieved so far: one line of the "Today" screen. */
 export interface HabitProgress {
     readonly id: string;
     readonly name: string;
@@ -47,8 +53,12 @@ export interface HabitProgress {
     readonly progress: Progress;
     /** Periods in a row where the target was reached, the current one included once completed. */
     readonly streak: number;
+    readonly bestStreak: number;
+    readonly totalCheckIns: number;
     /** Experience points earned with this habit, the current period included. */
     readonly points: number;
+    /** Streaks first, smallest goals first. */
+    readonly badges: readonly Badge[];
 }
 
 /** The user's experience points, and the level they give. */

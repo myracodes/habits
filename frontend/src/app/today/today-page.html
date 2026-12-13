@@ -27,7 +27,7 @@
 
 @if (store.overview(); as overview) {
     @if (overview.habits.length > 0) {
-        <app-level-card [experience]="overview.experience" />
+        <app-level-card [experience]="overview.experience" [badges]="badgeCount()" />
         <ul class="habit-list">
             @for (habit of overview.habits; track habit.id) {
                 <li>

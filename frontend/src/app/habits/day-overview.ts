@@ -29,8 +29,8 @@ export function moveToDay(overview: DayOverview, day: string): DayOverview {
 }
 
 /**
- * What the habit earned before the period that contains the day. In another period, the points of
- * the habit's period are all in the past, and its streak goes on in the next period if that period was
+ * What the habit achieved before the period that contains the day. In another period, everything the
+ * habit's period brought is in the past, and its streak goes on in the next period if that period was
  * completed. Further away, the phone does not know the periods in between: the streak starts again
  * from zero until the server answers.
  */
@@ -42,7 +42,12 @@ function earnedBeforePeriodOf(habit: HabitProgress, day: string): EarnedBefore {
         return earnedBefore(habit);
     }
     const isNextPeriod = periodBefore(cadence, period).start === periodStart;
-    return { streak: isNextPeriod && completed ? habit.streak : 0, points: habit.points };
+    return {
+        streak: isNextPeriod && completed ? habit.streak : 0,
+        bestStreak: habit.bestStreak,
+        totalCheckIns: habit.totalCheckIns,
+        points: habit.points,
+    };
 }
 
 /** The overview with this habit added, or updated if it is already there. */

@@ -1,0 +1,83 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+.summary {
+    color: var(--color-text-muted);
+}
+
+.habit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    padding: var(--space-m);
+}
+
+h2 {
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+}
+
+// As many tiles per line as fit: three on a phone.
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// Not earned yet: grey, like a streak still waiting for today.
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    align-items: center;
+    padding: var(--space-s);
+    color: var(--color-text-muted);
+    text-align: center;
+    border: 1px solid var(--color-line);
+
+    .icon {
+        font-size: 1.75rem;
+        filter: grayscale(1);
+    }
+}
+
+.tile.earned {
+    color: var(--color-on-pastel);
+    background-color: var(--color-lemon-chiffon);
+    border-color: transparent;
+
+    &.streak {
+        background-color: var(--color-powder-petal);
+    }
+
+    .icon {
+        filter: none;
+    }
+}
+
+.label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    // Lines of even length: "7 days / in a row", not "First check- / in".
+    text-wrap: balance;
+}
+
+.status {
+    font-size: 0.8125rem;
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    align-items: center;
+    padding: var(--space-xl) 0;
+    color: var(--color-text-muted);
+    text-align: center;
+}

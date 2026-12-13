@@ -1,3 +1,4 @@
+import { earnedBadges } from "./badges";
 import { pointsFor } from "./experience";
 import { CheckIn, HabitProgress } from "./habit";
 import {
@@ -8,6 +9,7 @@ import {
     withCheckIn,
     withoutCheckIn,
 } from "./habit-progress";
+import { earned } from "./testing";
 
 describe("habit progress on the phone", () => {
     const habitId = "0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a";
@@ -31,13 +33,27 @@ describe("habit progress on the phone", () => {
                 checkIns,
             },
             streak: checkIns.length >= 2 ? 1 : 0,
+            bestStreak: checkIns.length >= 2 ? 1 : 0,
+            totalCheckIns: checkIns.length,
             points: pointsFor(checkIns.length, 2),
+            badges: earnedBadges("WEEKLY", checkIns.length >= 2 ? 1 : 0, checkIns.length),
         };
     }
 
-    /** The habit after earning a streak or points before its current period. */
-    function after({ streak = 0, points = 0 }: Partial<EarnedBefore>, habit: HabitProgress) {
-        return { ...habit, streak: habit.streak + streak, points: habit.points + points };
+    /** The habit as the server would send it, after achieving this much before its current period. */
+    function after(achieved: Partial<EarnedBefore>, habit: HabitProgress): HabitProgress {
+        const before = earned(achieved);
+        const streak = before.streak + habit.streak;
+        const bestStreak = Math.max(before.bestStreak, streak);
+        const totalCheckIns = before.totalCheckIns + habit.totalCheckIns;
+        return {
+            ...habit,
+            streak,
+            bestStreak,
+            totalCheckIns,
+            points: before.points + habit.points,
+            badges: earnedBadges("WEEKLY", bestStreak, totalCheckIns),
+        };
     }
 
     describe("progressOf", () => {
@@ -68,7 +84,7 @@ describe("habit progress on the phone", () => {
             const monday = checkInOn("2026-12-07");
             const saturday = checkInOn("2026-12-12");
 
-            const before = { streak: 3, points: 100 };
+            const before = earned({ streak: 3, points: 100 });
 
             expect(progressOf(sing, "2026-12-12", [monday], before).streak).toBe(3);
             expect(progressOf(sing, "2026-12-12", [monday, saturday], before).streak).toBe(4);
@@ -78,7 +94,7 @@ describe("habit progress on the phone", () => {
         it("adds the points of the current period to the points before it", () => {
             const monday = checkInOn("2026-12-07");
             const saturday = checkInOn("2026-12-12");
-            const before = { streak: 3, points: 100 };
+            const before = earned({ streak: 3, points: 100 });
 
             expect(progressOf(sing, "2026-12-12", [monday], before).points).toBe(110);
             expect(progressOf(sing, "2026-12-12", [monday, saturday], before).points).toBe(140);
@@ -220,9 +236,53 @@ describe("habit progress on the phone", () => {
         });
     });
 
+    describe("check-ins and badges", () => {
+        it("count each check-in, and earn a badge at once", () => {
+            const habit = withCheckIn(
+                after({ totalCheckIns: 9 }, singing()),
+                checkInOn("2026-12-12"),
+            );
+
+            expect(habit.totalCheckIns).toBe(10);
+            expect(habit.badges).toContainEqual({ kind: "CHECK_INS", goal: 10 });
+        });
+
+        it("take the badge back on undo", () => {
+            const saturday = checkInOn("2026-12-12");
+            const habit = after({ totalCheckIns: 9 }, singing(saturday));
+
+            const undone = withoutCheckIn(habit, saturday.id);
+
+            expect(undone.totalCheckIns).toBe(9);
+            expect(undone.badges).not.toContainEqual({ kind: "CHECK_INS", goal: 10 });
+        });
+
+        it("grow the best streak with the streak", () => {
+            const habit = after({ streak: 3, bestStreak: 3 }, singing(checkInOn("2026-12-07")));
+
+            const completed = withCheckIn(habit, checkInOn("2026-12-12"));
+
+            expect(completed.bestStreak).toBe(4);
+            expect(completed.badges).toContainEqual({ kind: "STREAK", goal: 4 });
+        });
+
+        it("keep the best streak on undo, until the server answers", () => {
+            const saturday = checkInOn("2026-12-12");
+            const habit = after(
+                { streak: 3, bestStreak: 3 },
+                singing(checkInOn("2026-12-07"), saturday),
+            );
+
+            const undone = withoutCheckIn(habit, saturday.id);
+
+            expect(undone.streak).toBe(3);
+            expect(undone.bestStreak).toBe(4);
+        });
+    });
+
     describe("earnedBefore", () => {
         it("leaves the current period out", () => {
-            const before = { streak: 4, points: 200 };
+            const before = earned({ streak: 4, bestStreak: 6, totalCheckIns: 30, points: 200 });
 
             expect(earnedBefore(after(before, singing()))).toEqual(before);
             expect(

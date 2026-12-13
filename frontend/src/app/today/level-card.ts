@@ -1,17 +1,19 @@
 import { DecimalPipe } from "@angular/common";
 import { Component, computed, input } from "@angular/core";
+import { RouterLink } from "@angular/router";
 import { Experience } from "../habits/habit";
 
-/** The user's level, their experience points, and how far the next level is. */
+/** The user's level, their experience points, how far the next level is, and a link to their badges. */
 @Component({
     selector: "app-level-card",
-    imports: [DecimalPipe],
+    imports: [DecimalPipe, RouterLink],
     templateUrl: "./level-card.html",
     styleUrl: "./level-card.scss",
     host: { class: "card" },
 })
 export class LevelCard {
     readonly experience = input.required<Experience>();
+    readonly badges = input.required<number>();
 
     protected readonly nextLevel = computed(() => this.experience().level + 1);
     protected readonly earnedInLevel = computed(
@@ -22,5 +24,8 @@ export class LevelCard {
     );
     protected readonly toNextLevel = computed(
         () => this.experience().nextLevelStart - this.experience().points,
+    );
+    protected readonly badgesLabel = computed(() =>
+        this.badges() === 1 ? "1 badge" : `${this.badges()} badges`,
     );
 }

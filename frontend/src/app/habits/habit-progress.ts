@@ -1,17 +1,22 @@
+import { earnedBadges } from "./badges";
 import { pointsFor } from "./experience";
 import { CheckIn, Habit, HabitProgress } from "./habit";
 import { contains, periodContaining } from "./period";
 
-// The same counting rules as the backend's Progress, Habit.streak and Habit.points, applied on the phone
-// to show a change before the server confirms it. The server stays the reference: its answers replace these.
+// The same counting rules as the backend's Progress and Habit (streak, best streak, check-ins, points),
+// applied on the phone to show a change before the server confirms it. The server stays the reference:
+// its answers replace these.
 
-/** What a habit earned before its current period: the streak that leads to it, and points. */
+/** What a habit achieved before its current period. */
 export interface EarnedBefore {
+    /** The streak that leads to the current period. */
     readonly streak: number;
+    readonly bestStreak: number;
+    readonly totalCheckIns: number;
     readonly points: number;
 }
 
-const NOTHING: EarnedBefore = { streak: 0, points: 0 };
+const NOTHING: EarnedBefore = { streak: 0, bestStreak: 0, totalCheckIns: 0, points: 0 };
 
 /**
  * The habit's progress over the period that contains the day, from the check-ins known on the phone.
@@ -30,8 +35,8 @@ export function progressOf(
     return withCheckIns(
         {
             ...habit,
-            streak: before.streak,
-            points: before.points,
+            ...before,
+            badges: [],
             progress: {
                 done: 0,
                 target: habit.frequency.times,
@@ -73,10 +78,15 @@ export function lastCheckIn(habit: HabitProgress): CheckIn | undefined {
     return habit.progress.checkIns.at(-1);
 }
 
-/** What the habit earned before its current period: its streak and points, without that period. */
-export function earnedBefore({ streak, points, progress }: HabitProgress): EarnedBefore {
+/** What the habit achieved before its current period. */
+export function earnedBefore(habit: HabitProgress): EarnedBefore {
+    const { streak, bestStreak, totalCheckIns, points, progress } = habit;
     return {
         streak: progress.completed ? streak - 1 : streak,
+        // Maybe reached in the current period: the phone cannot tell, so an undo does not lower it
+        // until the server answers.
+        bestStreak,
+        totalCheckIns: totalCheckIns - progress.done,
         points: points - pointsFor(progress.done, progress.target),
     };
 }
@@ -86,11 +96,17 @@ function withCheckIns(habit: HabitProgress, checkIns: readonly CheckIn[]): Habit
     const done = checkIns.length;
     const completed = done >= target;
     const before = earnedBefore(habit);
+    // The current period adds to the streak once completed; until then, it does not break it.
+    const streak = before.streak + (completed ? 1 : 0);
+    const bestStreak = Math.max(before.bestStreak, streak);
+    const totalCheckIns = before.totalCheckIns + done;
     return {
         ...habit,
-        // The current period adds to the streak once completed; until then, it does not break it.
-        streak: before.streak + (completed ? 1 : 0),
+        streak,
+        bestStreak,
+        totalCheckIns,
         points: before.points + pointsFor(done, target),
+        badges: earnedBadges(habit.frequency.cadence, bestStreak, totalCheckIns),
         progress: { ...habit.progress, checkIns, done, completed },
     };
 }

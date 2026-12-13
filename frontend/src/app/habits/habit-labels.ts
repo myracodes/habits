@@ -1,4 +1,4 @@
-import { Cadence, Frequency, HabitProgress } from "./habit";
+import { Badge, Cadence, Frequency, HabitProgress } from "./habit";
 
 // A Record over the Cadence type: adding a cadence without its label does not compile.
 const PERIOD: Record<Cadence, string> = { DAILY: "day", WEEKLY: "week", MONTHLY: "month" };
@@ -23,8 +23,22 @@ export function frequencyLabel({ times, cadence }: Frequency): string {
 
 /** The streak: "5 days in a row", "1 week in a row". */
 export function streakLabel({ frequency, streak }: HabitProgress): string {
-    const period = PERIOD[frequency.cadence];
-    return `${streak} ${streak === 1 ? period : `${period}s`} in a row`;
+    return inARow(streak, frequency.cadence);
+}
+
+/** A badge: "7 days in a row", "First check-in", "100 times". */
+export function badgeLabel({ kind, goal }: Badge, cadence: Cadence): string {
+    switch (kind) {
+        case "STREAK":
+            return inARow(goal, cadence);
+        case "CHECK_INS":
+            return goal === 1 ? "First check-in" : `${goal.toLocaleString("en-US")} times`;
+    }
+}
+
+function inARow(count: number, cadence: Cadence): string {
+    const period = PERIOD[cadence];
+    return `${count} ${count === 1 ? period : `${period}s`} in a row`;
 }
 
 /** Progress over the current period: "2 of 3 today", "1 of 1 this week". */

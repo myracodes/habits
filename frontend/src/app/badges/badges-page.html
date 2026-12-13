@@ -1,0 +1,44 @@
+<header class="page-header">
+    <a class="text-button" routerLink="/">Back</a>
+    <div class="title-row">
+        <h1>Badges</h1>
+    </div>
+</header>
+
+@if (habits(); as habits) {
+    @if (habits.length > 0) {
+        <p class="summary">
+            {{ earnedCount() === 1 ? "1 badge earned" : earnedCount() + " badges earned" }}
+        </p>
+        @for (habit of habits; track habit.id) {
+            <section class="card habit" [attr.aria-labelledby]="'badges-of-' + habit.id">
+                <h2 [id]="'badges-of-' + habit.id">{{ habit.name }}</h2>
+                <ul class="tiles">
+                    @for (tile of habit.tiles; track tile.label) {
+                        <li
+                            class="tile"
+                            [class.earned]="tile.earned"
+                            [class.streak]="tile.kind === 'STREAK'"
+                        >
+                            <span class="icon" aria-hidden="true">{{ tile.icon }}</span>
+                            <span class="label">{{ tile.label }}</span>
+                            <span class="status">{{ tile.status }}</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    } @else {
+        <div class="message">
+            <p>No habits yet.</p>
+            <a class="button" routerLink="/habits/new">Create your first habit</a>
+        </div>
+    }
+} @else if (store.refreshState() === "failed") {
+    <div class="message" role="alert">
+        <p>The server cannot be reached.</p>
+        <button class="button" type="button" (click)="store.refresh()">Try again</button>
+    </div>
+} @else {
+    <p class="message appear-late" role="status">Loading…</p>
+}

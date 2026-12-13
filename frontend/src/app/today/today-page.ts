@@ -2,6 +2,7 @@ import { DatePipe, DOCUMENT } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Auth } from "../auth/auth";
+import { badgeCount } from "../habits/badges";
 import { HabitStore } from "../habits/habit-store";
 import { HabitCard } from "./habit-card";
 import { LevelCard } from "./level-card";
@@ -24,6 +25,7 @@ export class TodayPage {
     protected readonly store = inject(HabitStore);
 
     protected readonly editing = signal(false);
+    protected readonly badgeCount = computed(() => badgeCount(this.store.overview()?.habits ?? []));
 
     /** A word about the data shown, when they may not be what the server has. */
     protected readonly syncMessage = computed(() => {

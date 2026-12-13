@@ -147,6 +147,20 @@ h1 {
     border-image: var(--gradient-rainbow) 1;
 }
 
+// The header of a page opened from another one: a way back ("Cancel", "Back") above the title.
+.page-header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xs);
+
+    // Aligns the text of the link with the title, despite its tap padding.
+    .text-button {
+        align-self: flex-start;
+        margin-inline-start: calc(-1 * var(--space-s));
+    }
+}
+
 // A white block with a coloured edge on top. The edge follows --card-edge.
 .card {
     position: relative;

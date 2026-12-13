@@ -1,11 +1,17 @@
 import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
 import { experienceOf } from "../habits/experience";
 import { LevelCard } from "./level-card";
 
 describe("LevelCard", () => {
-    async function renderCard(points: number): Promise<HTMLElement> {
+    beforeEach(() => {
+        TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    });
+
+    async function renderCard(points: number, badges = 0): Promise<HTMLElement> {
         const fixture = TestBed.createComponent(LevelCard);
         fixture.componentRef.setInput("experience", experienceOf(points));
+        fixture.componentRef.setInput("badges", badges);
         await fixture.whenStable();
         return fixture.nativeElement;
     }
@@ -26,5 +32,13 @@ describe("LevelCard", () => {
         expect(bar.value).toBe(230);
         expect(bar.max).toBe(500);
         expect(bar.getAttribute("aria-label")).toBe("Progress to level 6");
+    });
+
+    it("links to the badges, with their number", async () => {
+        const link = (await renderCard(1230, 12)).querySelector("a")!;
+
+        expect(link.textContent).toContain("12 badges");
+        expect(link.getAttribute("href")).toBe("/badges");
+        expect((await renderCard(0, 1)).querySelector("a")?.textContent).toContain("1 badge");
     });
 });

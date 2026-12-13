@@ -4,19 +4,6 @@
     gap: var(--space-l);
 }
 
-.header {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-xs);
-
-    // Aligns the text of "Cancel" with the title, despite its tap padding.
-    .text-button {
-        align-self: flex-start;
-        margin-inline-start: calc(-1 * var(--space-s));
-    }
-}
-
 .frequency {
     display: flex;
     gap: var(--space-s);
