@@ -1,5 +1,5 @@
 import { Cadence } from "./habit";
-import { contains, periodBefore, periodContaining } from "./period";
+import { contains, daysIn, overlaps, periodAfter, periodBefore, periodContaining } from "./period";
 
 describe("periodContaining", () => {
     // The same cases as the backend's CadenceTest.
@@ -83,5 +83,85 @@ describe("contains", () => {
     it("excludes the days around it", () => {
         expect(contains(week, "2026-12-06")).toBe(false);
         expect(contains(week, "2026-12-14")).toBe(false);
+    });
+});
+
+describe("periodAfter", () => {
+    // The same cases as the backend's CadenceTest.
+    it.each([
+        ["the day after a day", "DAILY", "2026-12-12", "2026-12-12", "2026-12-13", "2026-12-13"],
+        ["the week after a week", "WEEKLY", "2026-12-07", "2026-12-13", "2026-12-14", "2026-12-20"],
+        [
+            "the month after, with its own length",
+            "MONTHLY",
+            "2026-01-01",
+            "2026-01-31",
+            "2026-02-01",
+            "2026-02-28",
+        ],
+        [
+            "the period after can be in another year",
+            "MONTHLY",
+            "2026-12-01",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-01-31",
+        ],
+    ] as const)("%s", (_, cadence: Cadence, start, end, expectedStart, expectedEnd) => {
+        expect(periodAfter(cadence, { start, end })).toEqual({
+            start: expectedStart,
+            end: expectedEnd,
+        });
+    });
+});
+
+describe("overlaps", () => {
+    const week = { start: "2026-12-07", end: "2026-12-13" };
+
+    it("is true when the periods share a day", () => {
+        expect(overlaps(week, { start: "2026-12-13", end: "2026-12-19" })).toBe(true);
+        expect(overlaps(week, { start: "2026-12-01", end: "2026-12-31" })).toBe(true);
+        expect(overlaps(week, { start: "2026-12-12", end: "2026-12-12" })).toBe(true);
+    });
+
+    it("is false when one ends before the other starts", () => {
+        expect(overlaps(week, { start: "2026-12-14", end: "2026-12-20" })).toBe(false);
+        expect(overlaps(week, { start: "2026-11-30", end: "2026-12-06" })).toBe(false);
+    });
+});
+
+describe("daysIn", () => {
+    it("gives every day of the period, in order", () => {
+        expect(daysIn({ start: "2026-12-07", end: "2026-12-13" })).toEqual([
+            "2026-12-07",
+            "2026-12-08",
+            "2026-12-09",
+            "2026-12-10",
+            "2026-12-11",
+            "2026-12-12",
+            "2026-12-13",
+        ]);
+    });
+
+    it("goes on into the next month and year", () => {
+        expect(daysIn({ start: "2026-12-30", end: "2027-01-02" })).toEqual([
+            "2026-12-30",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-01-02",
+        ]);
+    });
+
+    it("keeps every day when the clocks change", () => {
+        // Summer time starts on 29 March 2026 in Europe: that day has 23 hours.
+        expect(daysIn({ start: "2026-03-28", end: "2026-03-30" })).toEqual([
+            "2026-03-28",
+            "2026-03-29",
+            "2026-03-30",
+        ]);
+    });
+
+    it("gives the day of a one-day period", () => {
+        expect(daysIn({ start: "2026-12-12", end: "2026-12-12" })).toEqual(["2026-12-12"]);
     });
 });

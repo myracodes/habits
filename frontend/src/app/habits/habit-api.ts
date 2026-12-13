@@ -1,7 +1,8 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
-import { CheckIn, DayOverview, Habit, SaveHabitRequest } from "./habit";
+import { CheckIn, DayOverview, Habit, History, SaveHabitRequest } from "./habit";
+import { Period } from "./period";
 
 /**
  * Calls to the backend's habit API.
@@ -15,6 +16,13 @@ export class HabitApi {
     /** Every habit with its progress on a day, and the check-ins of its current period. */
     dayOverview(day: string): Promise<DayOverview> {
         return firstValueFrom(this.http.get<DayOverview>(`/api/days/${day}`));
+    }
+
+    /** What each habit did from the first day of the period to the last one, at most a year. */
+    history({ start, end }: Period): Promise<History> {
+        return firstValueFrom(
+            this.http.get<History>("/api/history", { params: { from: start, to: end } }),
+        );
     }
 
     saveHabit(id: string, request: SaveHabitRequest): Promise<Habit> {

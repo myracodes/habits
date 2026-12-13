@@ -5,6 +5,8 @@ import {
     frequencyLabel,
     progressLabel,
     streakLabel,
+    weekDayLabel,
+    weekSummaryLabel,
 } from "./habit-labels";
 
 describe("frequencyLabel", () => {
@@ -79,5 +81,49 @@ describe("badgeLabel", () => {
         expect(badgeLabel({ kind: "CHECK_INS", goal: 1 }, "DAILY")).toBe("First check-in");
         expect(badgeLabel({ kind: "CHECK_INS", goal: 100 }, "MONTHLY")).toBe("100 times");
         expect(badgeLabel({ kind: "CHECK_INS", goal: 1000 }, "DAILY")).toBe("1,000 times");
+    });
+});
+
+describe("weekDayLabel", () => {
+    const day = { date: "2026-12-12", target: 3 };
+
+    it("says whether the day is to come or was not followed yet", () => {
+        expect(weekDayLabel("DAILY", { ...day, state: "future", done: 0 })).toBe("to come");
+        expect(weekDayLabel("DAILY", { ...day, state: "untracked", done: 0 })).toBe(
+            "not followed yet",
+        );
+    });
+
+    it("gives the progress of a daily habit's day", () => {
+        expect(weekDayLabel("DAILY", { ...day, state: "followed", done: 2 })).toBe("2 of 3");
+    });
+
+    it("gives the check-ins of a weekly or monthly habit's day", () => {
+        const followed = { ...day, state: "followed", target: 1 } as const;
+
+        expect(weekDayLabel("WEEKLY", { ...followed, done: 0 })).toBe("no check-in");
+        expect(weekDayLabel("WEEKLY", { ...followed, done: 1 })).toBe("checked in once");
+        expect(weekDayLabel("MONTHLY", { ...followed, done: 2 })).toBe("checked in twice");
+        expect(weekDayLabel("WEEKLY", { ...followed, done: 3 })).toBe("checked in 3 times");
+    });
+});
+
+describe("weekSummaryLabel", () => {
+    it("counts days for a daily habit, check-ins for a weekly one", () => {
+        expect(weekSummaryLabel("DAILY", { done: 4, target: 6, completed: false })).toBe(
+            "4 of 6 days",
+        );
+        expect(weekSummaryLabel("WEEKLY", { done: 1, target: 2, completed: false })).toBe(
+            "1 of 2 times",
+        );
+    });
+
+    it("writes a single day or time without plural", () => {
+        expect(weekSummaryLabel("DAILY", { done: 0, target: 1, completed: false })).toBe(
+            "0 of 1 day",
+        );
+        expect(weekSummaryLabel("WEEKLY", { done: 1, target: 1, completed: true })).toBe(
+            "1 of 1 time",
+        );
     });
 });

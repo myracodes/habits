@@ -1,0 +1,148 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+// The week shown, between the arrows that change it.
+.week-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.arrow {
+    min-width: var(--control-height);
+    font-size: 1.5rem;
+    text-decoration: none;
+
+    &:disabled {
+        cursor: default;
+        opacity: 0.3;
+    }
+}
+
+.range {
+    font-weight: 600;
+}
+
+// One line is always kept for it: the habits do not move when it appears.
+.sync {
+    min-height: 1lh;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.habit-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.habit {
+    --card-edge: var(--gradient-candy);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-m);
+
+    &.completed {
+        --card-edge: var(--gradient-mint);
+    }
+}
+
+.top {
+    display: flex;
+    gap: var(--space-s);
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.summary {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+
+    .completed & {
+        color: var(--color-success);
+    }
+}
+
+// Seven equal columns, Monday to Sunday.
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.day {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    align-items: center;
+
+    app-progress-ring {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+}
+
+.letter {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+
+    .today & {
+        color: var(--color-text);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+}
+
+// A day without a ring: to come, not followed yet, or without check-in for a weekly habit.
+.dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+
+    &::after {
+        width: 0.375rem;
+        height: 0.375rem;
+        content: "";
+        background-color: var(--color-line);
+    }
+
+    .untracked & {
+        opacity: 0.5;
+    }
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    align-items: center;
+    padding: var(--space-xl) 0;
+    color: var(--color-text-muted);
+    text-align: center;
+}

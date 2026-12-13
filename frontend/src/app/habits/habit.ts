@@ -76,3 +76,36 @@ export interface DayOverview {
     readonly habits: readonly HabitProgress[];
     readonly experience: Experience;
 }
+
+/** How many times a habit was checked in on one day. */
+export interface DayCount {
+    readonly date: string;
+    readonly done: number;
+}
+
+/** One period of a habit (a day, a week or a month): its check-ins out of the target. */
+export interface PeriodSummary {
+    readonly start: string;
+    readonly end: string;
+    readonly done: number;
+    readonly target: number;
+    readonly completed: boolean;
+}
+
+/** One habit of the history: what it did during the range. */
+export interface HabitHistory {
+    readonly id: string;
+    readonly name: string;
+    readonly frequency: Frequency;
+    /** The days of the range with check-ins, oldest first. */
+    readonly days: readonly DayCount[];
+    /** Every period overlapping the range, oldest first, from the one of the habit's first check-in. */
+    readonly periods: readonly PeriodSummary[];
+}
+
+/** Answer of GET /api/history?from=...&to=...: what each habit did over a range of days, sorted by name. */
+export interface History {
+    readonly from: string;
+    readonly to: string;
+    readonly habits: readonly HabitHistory[];
+}

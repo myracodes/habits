@@ -39,9 +39,29 @@ export function periodBefore(cadence: Cadence, { start }: Period): Period {
     return periodContaining(cadence, isoDay(dayBefore));
 }
 
+/** The period of the cadence that starts just after this one ends, like Cadence.periodAfter. */
+export function periodAfter(cadence: Cadence, { end }: Period): Period {
+    const dayAfter = addDays(new Date(`${end}T00:00:00Z`), 1);
+    return periodContaining(cadence, isoDay(dayAfter));
+}
+
 /** Whether the day is in the period. ISO days compare like text: "2026-12-07" < "2026-12-12". */
 export function contains({ start, end }: Period, day: string): boolean {
     return day >= start && day <= end;
+}
+
+/** Whether the two periods have at least one day in common. */
+export function overlaps(period: Period, other: Period): boolean {
+    return period.start <= other.end && other.start <= period.end;
+}
+
+/** Every day of the period, in order: 7 for a week. */
+export function daysIn({ start, end }: Period): string[] {
+    const days: string[] = [];
+    for (let day = start; day <= end; day = isoDay(addDays(new Date(`${day}T00:00:00Z`), 1))) {
+        days.push(day);
+    }
+    return days;
 }
 
 function addDays(date: Date, days: number): Date {

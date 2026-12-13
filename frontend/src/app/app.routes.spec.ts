@@ -1,6 +1,8 @@
 import { provideHttpClient } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
+import { Type } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { provideRouter, Router, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { routes } from "./app.routes";
@@ -12,6 +14,7 @@ import { HabitFormPage } from "./habit-form/habit-form-page";
 import { LocalStore } from "./shared/local-store";
 import { MemoryStore } from "./shared/memory-store";
 import { TodayPage } from "./today/today-page";
+import { WeekPage } from "./week/week-page";
 
 describe("routes", () => {
     let harness: RouterTestingHarness;
@@ -31,13 +34,27 @@ describe("routes", () => {
         harness = await RouterTestingHarness.create();
     });
 
+    /** Opens the address, and gives the page shown, with or without the tab bar around it. */
+    async function open<T>(url: string, page: Type<T>): Promise<T> {
+        await harness.navigateByUrl(url);
+        const shown = harness.fixture.debugElement.query(By.directive(page));
+        if (shown === null) {
+            throw new Error(`${page.name} is not shown at ${url}`);
+        }
+        return shown.componentInstance;
+    }
+
+    function tabBar(): HTMLElement | null {
+        return harness.fixture.nativeElement.querySelector("nav.tab-bar");
+    }
+
     describe("signed in", () => {
         it("opens the Today page at the root", async () => {
-            expect(await harness.navigateByUrl("/", TodayPage)).toBeInstanceOf(TodayPage);
+            expect(await open("/", TodayPage)).toBeInstanceOf(TodayPage);
         });
 
         it("opens an empty form to create a habit", async () => {
-            const page = await harness.navigateByUrl("/habits/new", HabitFormPage);
+            const page = await open("/habits/new", HabitFormPage);
 
             expect(page.habitId()).toBeUndefined();
         });
@@ -45,21 +62,51 @@ describe("routes", () => {
         it("opens the form of the habit whose id is in the address", async () => {
             const habitId = "0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a";
 
-            const page = await harness.navigateByUrl(`/habits/${habitId}`, HabitFormPage);
+            const page = await open(`/habits/${habitId}`, HabitFormPage);
 
             expect(page.habitId()).toBe(habitId);
         });
 
+        it("opens the week", async () => {
+            expect(await open("/week", WeekPage)).toBeInstanceOf(WeekPage);
+        });
+
+        it("shows the tab bar with Today and Week, and marks the page shown", async () => {
+            for (const [url, current] of [
+                ["/", "Today"],
+                ["/week", "Week"],
+            ]) {
+                await harness.navigateByUrl(url);
+                const tabs = [...tabBar()!.querySelectorAll("a")];
+
+                expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(["Today", "Week"]);
+                expect(tabs.map((tab) => tab.getAttribute("href"))).toEqual(["/", "/week"]);
+                expect(
+                    tabs
+                        .filter((tab) => tab.getAttribute("aria-current") === "page")
+                        .map((tab) => tab.textContent?.trim()),
+                ).toEqual([current]);
+            }
+        });
+
+        it("covers the tab bar with the pages opened from the tabs", async () => {
+            for (const url of ["/badges", "/habits/new"]) {
+                await harness.navigateByUrl(url);
+
+                expect(tabBar()).toBeNull();
+            }
+        });
+
         it("opens the badges", async () => {
-            expect(await harness.navigateByUrl("/badges", BadgesPage)).toBeInstanceOf(BadgesPage);
+            expect(await open("/badges", BadgesPage)).toBeInstanceOf(BadgesPage);
         });
 
         it("sends unknown addresses to the Today page", async () => {
-            expect(await harness.navigateByUrl("/unknown", TodayPage)).toBeInstanceOf(TodayPage);
+            expect(await open("/unknown", TodayPage)).toBeInstanceOf(TodayPage);
         });
 
         it("opens the Today page instead of the sign-in page", async () => {
-            expect(await harness.navigateByUrl("/sign-in", TodayPage)).toBeInstanceOf(TodayPage);
+            expect(await open("/sign-in", TodayPage)).toBeInstanceOf(TodayPage);
         });
     });
 
@@ -70,6 +117,7 @@ describe("routes", () => {
 
         it.each([
             "/",
+            "/week",
             "/badges",
             "/habits/new",
             "/habits/0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a",

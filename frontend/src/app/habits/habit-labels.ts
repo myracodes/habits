@@ -1,4 +1,5 @@
 import { Badge, Cadence, Frequency, HabitProgress } from "./habit";
+import { WeekDay, WeekSummary } from "./week";
 
 // A Record over the Cadence type: adding a cadence without its label does not compile.
 const PERIOD: Record<Cadence, string> = { DAILY: "day", WEEKLY: "week", MONTHLY: "month" };
@@ -49,4 +50,36 @@ export function completedLabel({ name, frequency }: HabitProgress): string {
 /** Progress over the current period: "2 of 3 today", "1 of 1 this week". */
 export function progressLabel({ frequency, progress }: HabitProgress): string {
     return `${progress.done} of ${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`;
+}
+
+/** What a day of the week dashboard shows, for screen readers: "2 of 3", "checked in twice"... */
+export function weekDayLabel(cadence: Cadence, { state, done, target }: WeekDay): string {
+    switch (state) {
+        case "future":
+            return "to come";
+        case "untracked":
+            return "not followed yet";
+        case "followed":
+            if (cadence === "DAILY") {
+                return `${done} of ${target}`;
+            }
+            return done === 0 ? "no check-in" : `checked in ${timesLabel(done)}`;
+    }
+}
+
+/** How the week went: "4 of 6 days" for a daily habit, "1 of 2 times" for a weekly one. */
+export function weekSummaryLabel(cadence: Cadence, { done, target }: WeekSummary): string {
+    const unit = cadence === "DAILY" ? "day" : "time";
+    return `${done} of ${target} ${target === 1 ? unit : `${unit}s`}`;
+}
+
+function timesLabel(count: number): string {
+    switch (count) {
+        case 1:
+            return "once";
+        case 2:
+            return "twice";
+        default:
+            return `${count} times`;
+    }
 }
