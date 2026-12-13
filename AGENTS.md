@@ -70,14 +70,23 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - Each user only sees their own data. Every habit has an owner. Use cases check it with `isOwnedBy`; lists are filtered by owner in SQL; the upsert never changes the owner of an existing habit.
 - Another user's habit answers as if it did not exist: 404, or 204 for `DELETE`. Never 403: the answer must not tell that the id is taken.
 - Public values may be committed: the Supabase project URL and its publishable key, which every browser receives. Secret values never: secret or service role keys, JWT secrets, database passwords.
+- Browsers may only call the API from the app's site (CORS, in `SecurityConfiguration`): the sites of `ALLOWED_ORIGINS` (GitHub Pages by default), only `GET`, `PUT` and `DELETE`, only the `Authorization` and `Content-Type` headers. `CorsTest` checks it.
 
 ## Database
 
 - PostgreSQL, accessed with plain SQL through Spring's `JdbcClient`, not JPA: the domain stays free of persistence annotations, and queries stay explicit (upserts, date ranges, statistics).
 - The schema only changes through Flyway migrations in `backend/src/main/resources/db/migration`, named `V<number>__<description>.sql`. Never edit a migration once committed: add a new one.
 - Writes are idempotent in the database too, with `ON CONFLICT`: two identical requests at the same time are stored once.
+- Tables live in the `habits` schema, never in `public`: Supabase's Data API publishes `public` to every browser, and the app must go through the Java API. Flyway creates the schema if it is missing (`spring.flyway.schemas`) and each connection uses it (`spring.datasource.hikari.schema`), so SQL names stay unqualified. `DatabaseSchemaTest` checks it.
 - Local database: `compose.yaml` in `backend/`, started and stopped by Spring Boot's Docker Compose support with `./mvnw spring-boot:run` (development only, not in tests or in the production jar). Keep the same PostgreSQL major version in `compose.yaml`, `TestcontainersConfiguration` and production.
 - Connection settings come from environment variables in production (`DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`). Never commit real credentials.
+
+## Deployment
+
+- The API ships as a Docker image, `backend/Dockerfile`, made for Render's free plan: 512 MB of memory, a tenth of a processor.
+- The JVM flags are in `JDK_JAVA_OPTIONS`, so that the AOT cache's training run and the real runs share them.
+- Every setting comes from an environment variable with a default for development: `PORT`, `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `SUPABASE_URL`, `ALLOWED_ORIGINS`.
+- Check a change of the image by building it and running it with `--memory=512m --cpus=0.1`: it must start, answer, and stay well under 512 MB.
 
 ## Java code
 

@@ -27,7 +27,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 7c | Month dashboard: calendar coloured by the completion of daily habits | ✅ |
 | 7d | Year dashboard: one square per day | ✅ |
 | 8a | Installable app (PWA): manifest, icons, app files kept on the phone by a service worker, new versions | ✅ |
-| 8b | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API | ⬜ |
+| 8b | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API | ✅ |
 | 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ⬜ |
 | 9 | Backups | ⬜ |
 | 10 | Reminders | ⬜ |
@@ -52,7 +52,7 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 
 ### Fluid UI and offline sync
 
-The app never waits for the server: the server may be asleep (about a minute to wake up on some free hosts) or the network may be missing.
+The app never waits for the server: the server may be asleep (a minute or two to wake up on Render's free plan) or the network may be missing.
 
 - [x] Optimistic UI: a check-in shows at once, before the server answers
 - [x] The last known data is stored on the phone (IndexedDB) and shown as soon as the app opens
@@ -83,7 +83,8 @@ The app never waits for the server: the server may be asleep (about a minute to 
 - [x] Sign out, which forgets everything kept on the phone
 - [x] The backend checks Supabase tokens (OAuth2 resource server)
 - [x] Each user only sees their own data
-- [ ] Habit tables are not exposed by Supabase's auto-generated API: the app goes through the Java backend
+- [x] Habit tables are not exposed by Supabase's auto-generated API: they live in their own schema, `habits`, not in `public`; the app goes through the Java backend
+- [x] CORS: browsers may only call the API from the app's site
 - [ ] Delete my account and all my data
 - [ ] Choose my own password: invitation by email, or password change in the app, so that the admin never knows it
 - [ ] A short note in the app saying what the admin can see (habit names, check-ins, email)
@@ -106,8 +107,8 @@ The app never waits for the server: the server may be asleep (about a minute to 
 ### Deployment (free tiers only)
 
 - [ ] Front end on GitHub Pages or an equivalent free host
-- [ ] Backend on Render's free plan: no card, 512 MB, asleep after 15 minutes without requests, up to a minute to wake up. Chosen over Koyeb (card, uncertain future), Cloud Run (card, charges beyond the free tier) and Oracle Cloud (card, a server to run)
-- [ ] Docker image, JVM tuned for low memory
+- [ ] Backend on Render's free plan: no card, 512 MB, asleep after 15 minutes without requests, a minute or two to wake up. Chosen over Koyeb (card, uncertain future), Cloud Run (card, charges beyond the free tier) and Oracle Cloud (card, a server to run)
+- [x] Docker image, JVM tuned for low memory: about 180 MB used out of 512, and an AOT cache made at build time, which starts the API in 70 seconds instead of 110 on a tenth of a processor
 - [x] PWA: manifest, icons, app files cached by a service worker so the app opens without network; a new version is used when the app comes back to the screen
 
 ### CV showcase
