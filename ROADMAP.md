@@ -22,7 +22,10 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 6b | Experience points (XP) and levels, on the server and on the phone | ✅ |
 | 6c | Badges for streaks and check-ins, on the server and on the phone, with a badges page | ✅ |
 | 6d | Celebration when a habit is completed: confetti, no vibration | ✅ |
-| 7 | Dashboards: week, month, year | ⬜ |
+| 7a | History API: check-ins day by day and the result of each period, over a range of days | ✅ |
+| 7b | Week dashboard, with a tab bar (Today, Week, Month, Year) and the history kept on the phone | ⬜ |
+| 7c | Month dashboard: calendar coloured by the completion of daily habits | ⬜ |
+| 7d | Year dashboard: one square per day | ⬜ |
 | 8 | Deployment and install on the iPhone (PWA) | ⬜ |
 | 9 | Backups | ⬜ |
 | 10 | Reminders | ⬜ |
@@ -68,8 +71,9 @@ The app never waits for the server: the server may be asleep (about a minute to 
 
 - [x] Day: today's habits with progress rings
 - [ ] Week: 7-day grid
-- [ ] Month: calendar coloured by completion
-- [ ] Year: heatmap with one square per day
+- [ ] Month: calendar coloured by the completion of daily habits; weekly and monthly habits shown apart, as one day does not tell whether they succeed
+- [ ] Year: heatmap with one square per day, coloured the same way
+- [ ] Tab bar at the bottom of the screen: Today, Week, Month, Year
 
 ### Account and security
 
