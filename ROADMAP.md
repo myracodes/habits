@@ -26,7 +26,9 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 7b | Week dashboard, with a tab bar (Today, Week, Month, Year) and the history kept on the phone | ✅ |
 | 7c | Month dashboard: calendar coloured by the completion of daily habits | ✅ |
 | 7d | Year dashboard: one square per day | ✅ |
-| 8 | Deployment and install on the iPhone (PWA) | ⬜ |
+| 8a | Installable app (PWA): manifest, icons, app files kept on the phone by a service worker, new versions | ✅ |
+| 8b | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API | ⬜ |
+| 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ⬜ |
 | 9 | Backups | ⬜ |
 | 10 | Reminders | ⬜ |
 | 11 | CV showcase: final polish | ⬜ |
@@ -85,7 +87,7 @@ The app never waits for the server: the server may be asleep (about a minute to 
 - [ ] Delete my account and all my data
 - [ ] Choose my own password: invitation by email, or password change in the app, so that the admin never knows it
 - [ ] A short note in the app saying what the admin can see (habit names, check-ins, email)
-- [ ] Decide whether to encrypt habit data on the phone (end-to-end), the owner's own data included: what it protects (hosting company, leaked database, backups or credentials), what it costs (forgotten password means lost data, what the server can still compute). To decide before deployment (step 8), when the data leave the Mac
+- [x] Decide whether to encrypt habit data on the phone (end-to-end): not for now. Habit names and check-ins are not very sensitive; they are encrypted in transit (HTTPS) and on Supabase's disks, hidden from Supabase's Data API, and each user only sees their own. End-to-end encryption would cost a lot: a forgotten password would lose the data, and the server could no longer compute streaks and statistics
 - [ ] Secrets in environment variables, never in git
 
 ### Data and backups
@@ -104,9 +106,9 @@ The app never waits for the server: the server may be asleep (about a minute to 
 ### Deployment (free tiers only)
 
 - [ ] Front end on GitHub Pages or an equivalent free host
-- [ ] Backend on a free host chosen at step 8 (Koyeb, Render, Cloud Run or Oracle Cloud): compare sleeping, memory (often 512 MB) and card requirements
+- [ ] Backend on Render's free plan: no card, 512 MB, asleep after 15 minutes without requests, up to a minute to wake up. Chosen over Koyeb (card, uncertain future), Cloud Run (card, charges beyond the free tier) and Oracle Cloud (card, a server to run)
 - [ ] Docker image, JVM tuned for low memory
-- [ ] PWA: manifest, icons, app files cached by a service worker so the app opens without network
+- [x] PWA: manifest, icons, app files cached by a service worker so the app opens without network; a new version is used when the app comes back to the screen
 
 ### CV showcase
 
@@ -124,4 +126,5 @@ The app never waits for the server: the server may be asleep (about a minute to 
 - Native iOS app with Capacitor, home-screen widgets in Swift
 - App Store release: developer account (about €99 a year), Apple review, privacy policy, in-app account deletion
 - Sign in with Apple
+- Encrypt habit names on the phone (end-to-end): the server would still compute streaks and statistics from the dates
 - Android
