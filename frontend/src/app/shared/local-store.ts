@@ -10,6 +10,9 @@ export abstract class LocalStore {
 
     /** Saves a copy of the value, replacing any value saved under this key. */
     abstract set(key: string, value: unknown): Promise<void>;
+
+    /** Forgets every value, e.g. when the user signs out: the next user must find nothing. */
+    abstract clear(): Promise<void>;
 }
 
 const DATABASE_NAME = "habits";
@@ -45,6 +48,17 @@ export class IndexedDbStore extends LocalStore {
             await completion(transaction);
         } catch (error) {
             console.warn(`Could not save "${key}" on the phone`, error);
+        }
+    }
+
+    async clear(): Promise<void> {
+        try {
+            const database = await this.database;
+            const transaction = database.transaction(STORE_NAME, "readwrite");
+            transaction.objectStore(STORE_NAME).clear();
+            await completion(transaction);
+        } catch (error) {
+            console.warn("Could not clear the data saved on the phone", error);
         }
     }
 }

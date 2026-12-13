@@ -1,0 +1,15 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+}
+
+.intro {
+    color: var(--color-text-muted);
+}

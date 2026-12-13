@@ -265,6 +265,40 @@ select {
     }
 }
 
+// A form in a card: its fields one under the other, each with its label and its error.
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    padding: var(--space-l) var(--space-m);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    > label,
+    > legend {
+        padding: 0;
+        font-size: 0.9rem;
+        color: var(--color-text-muted);
+    }
+
+    // A legend is not laid out by its fieldset's flexbox: its spacing is set here.
+    > legend {
+        margin-bottom: var(--space-s);
+    }
+}
+
+.field-error {
+    font-size: 0.875rem;
+    color: var(--color-danger);
+}
+
 // Shown only if it lasts: a message that would flash for a moment (e.g. "Saving…") stays invisible.
 .appear-late {
     animation: appear-late 0.2s 0.6s both;

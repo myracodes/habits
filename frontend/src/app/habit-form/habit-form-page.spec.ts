@@ -2,6 +2,8 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
+import { Auth } from "../auth/auth";
+import { FakeAuth } from "../auth/fake-auth";
 import { DayOverview, HabitProgress } from "../habits/habit";
 import { HabitStore } from "../habits/habit-store";
 import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
@@ -29,6 +31,7 @@ describe("HabitFormPage", () => {
                 provideHttpClientTesting(),
                 provideRouter([]),
                 { provide: LocalStore, useClass: MemoryStore },
+                { provide: Auth, useClass: FakeAuth },
             ],
         });
         backend = TestBed.inject(HttpTestingController);
@@ -37,9 +40,10 @@ describe("HabitFormPage", () => {
     });
 
     afterEach(() => {
-        backend.verify();
-        vi.restoreAllMocks();
+        // First: if verify() fails, the fake clock and the spies must not leak into the next tests.
         vi.useRealTimers();
+        vi.restoreAllMocks();
+        backend.verify();
     });
 
     async function renderNewHabitForm(): Promise<ComponentFixture<HabitFormPage>> {

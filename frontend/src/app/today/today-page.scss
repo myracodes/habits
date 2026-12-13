@@ -54,3 +54,10 @@
     color: var(--color-text-muted);
     text-align: center;
 }
+
+// Out of the way, at the end of the page: signing out is rare.
+.footer {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--space-l);
+}

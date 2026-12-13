@@ -70,7 +70,8 @@ The app never waits for the server: the server may be asleep (about a minute to 
 
 ### Account and security
 
-- [ ] Sign-in with Supabase Auth (email and password, or magic link)
+- [x] Sign-in with Supabase Auth (email and password)
+- [x] Sign out, which forgets everything kept on the phone
 - [x] The backend checks Supabase tokens (OAuth2 resource server)
 - [x] Each user only sees their own data
 - [ ] Habit tables are not exposed by Supabase's auto-generated API: the app goes through the Java backend

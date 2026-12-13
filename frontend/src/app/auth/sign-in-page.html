@@ -1,0 +1,52 @@
+<header class="header">
+    <div class="title-row">
+        <h1>Habits</h1>
+    </div>
+    <p class="intro">Sign in to see your habits.</p>
+</header>
+
+<!-- [formRoot] sends the form on submit, after marking every field as touched. -->
+<form class="card form" [formRoot]="signInForm">
+    @let emailErrors = signInForm.email().touched() ? signInForm.email().errors() : [];
+    <div class="field">
+        <label for="email">Email</label>
+        <!-- "username": what the iPhone's password manager looks for, to fill in the account. -->
+        <input
+            id="email"
+            type="email"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            [formField]="signInForm.email"
+            [attr.aria-invalid]="emailErrors.length > 0"
+            [attr.aria-describedby]="emailErrors.length > 0 ? 'email-error' : null"
+        />
+        @if (emailErrors.length > 0) {
+            <p class="field-error" id="email-error">{{ emailErrors[0].message }}</p>
+        }
+    </div>
+
+    @let passwordErrors = signInForm.password().touched() ? signInForm.password().errors() : [];
+    <div class="field">
+        <label for="password">Password</label>
+        <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            [formField]="signInForm.password"
+            [attr.aria-invalid]="passwordErrors.length > 0"
+            [attr.aria-describedby]="passwordErrors.length > 0 ? 'password-error' : null"
+        />
+        @if (passwordErrors.length > 0) {
+            <p class="field-error" id="password-error">{{ passwordErrors[0].message }}</p>
+        }
+    </div>
+
+    @if (failureMessage(); as message) {
+        <p class="field-error" role="alert">{{ message }}</p>
+    }
+
+    <button class="button primary" type="submit" [disabled]="signInForm().submitting()">
+        {{ signInForm().submitting() ? "Signing in…" : "Sign in" }}
+    </button>
+</form>

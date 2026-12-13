@@ -41,8 +41,9 @@ describe("Outbox", () => {
     });
 
     afterEach(() => {
-        backend.verify(); // no unexpected request
+        // First: if verify() fails, the fake clock must not leak into the next tests.
         vi.useRealTimers();
+        backend.verify(); // no unexpected request
     });
 
     /** Lets the outbox load and send, and moves the clock forward by that many milliseconds. */
@@ -191,6 +192,7 @@ describe("Outbox", () => {
         });
 
         it.each([
+            [401, "Unauthorized"],
             [500, "Internal Server Error"],
             [503, "Service Unavailable"],
             [408, "Request Timeout"],
@@ -274,6 +276,68 @@ describe("Outbox", () => {
             backend.expectOne({ method: "PUT", url: checkInUrl }).flush(checkIn);
             await wait();
             backend.expectOne({ method: "DELETE", url: checkInUrl }).flush(null, NO_CONTENT);
+        });
+    });
+
+    describe("forgetting, when the user signs out", () => {
+        it("drops every change and stops trying", async () => {
+            const outbox = await startOutbox();
+            outbox.add(checkInChange);
+            await wait();
+            backend.expectOne(checkInUrl).error(new ProgressEvent("error"));
+            await wait();
+
+            outbox.forget();
+
+            expect(outbox.pending()).toEqual([]);
+            expect(outbox.state()).toBe("idle");
+            await wait(60_000);
+            backend.expectNone(checkInUrl);
+        });
+
+        it("starts again with short waits", async () => {
+            const outbox = await startOutbox();
+            outbox.add(checkInChange);
+            await wait();
+            backend.expectOne(checkInUrl).error(new ProgressEvent("error"));
+            await wait(2_000);
+            backend.expectOne(checkInUrl).error(new ProgressEvent("error"));
+
+            outbox.forget();
+            outbox.add(undoChange);
+            await wait();
+            backend
+                .expectOne({ method: "DELETE", url: checkInUrl })
+                .error(new ProgressEvent("error"));
+
+            await wait(2_000);
+            backend.expectOne({ method: "DELETE", url: checkInUrl });
+        });
+
+        it("ignores the answer to a change sent before, and sends the changes made after", async () => {
+            const outbox = await startOutbox();
+            outbox.add(checkInChange);
+            await wait();
+            const sentBefore = backend.expectOne({ method: "PUT", url: checkInUrl });
+
+            outbox.forget();
+            outbox.add(undoChange);
+            sentBefore.flush(checkIn);
+            await wait();
+
+            expect(outbox.confirmed()).toEqual([]);
+            expect(outbox.pending()).toEqual([undoChange]);
+            backend.expectOne({ method: "DELETE", url: checkInUrl });
+        });
+
+        it("does not take back the changes of the previous visit once forgotten", async () => {
+            await localStore.set("outbox", [checkInChange]);
+
+            const outbox = TestBed.inject(Outbox);
+            outbox.forget();
+            await wait();
+
+            expect(outbox.pending()).toEqual([]);
         });
     });
 });

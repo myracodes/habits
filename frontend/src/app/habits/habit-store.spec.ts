@@ -1,6 +1,8 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
+import { Auth } from "../auth/auth";
+import { FakeAuth } from "../auth/fake-auth";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { DayOverview, HabitProgress } from "./habit";
@@ -23,6 +25,7 @@ describe("HabitStore", () => {
                 provideHttpClient(),
                 provideHttpClientTesting(),
                 { provide: LocalStore, useClass: MemoryStore },
+                { provide: Auth, useClass: FakeAuth },
             ],
         });
         localStore = TestBed.inject(LocalStore);
@@ -30,8 +33,9 @@ describe("HabitStore", () => {
     });
 
     afterEach(() => {
-        backend.verify(); // no unexpected request
+        // First: if verify() fails, the fake clock must not leak into the next tests.
         vi.useRealTimers();
+        backend.verify(); // no unexpected request
     });
 
     async function startStore(): Promise<HabitStore> {
@@ -289,6 +293,52 @@ describe("HabitStore", () => {
 
             const saved = await localStore.get<DayOverview>("overview");
             expect(saved?.habits[0].progress.done).toBe(1);
+        });
+    });
+
+    describe("when the user signs out", () => {
+        it("forgets the habits and the changes, on screen and on the phone", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+            store.checkIn(water.id);
+            await settle();
+            backend.expectOne({ method: "PUT" }).error(new ProgressEvent("error"));
+            await settle();
+            TestBed.tick();
+
+            await TestBed.inject(Auth).signOut();
+            TestBed.tick(); // runs the effect that forgets
+            await settle();
+
+            expect(store.overview()).toBeUndefined();
+            expect(store.pendingCount()).toBe(0);
+            expect(await localStore.get("overview")).toBeUndefined();
+            expect(await localStore.get("outbox")).toBeUndefined();
+        });
+
+        it("does not show the habits saved on the phone by the user who left", async () => {
+            await localStore.set("overview", overviewOf(dailyHabit("Drink water", 1, 3)));
+            await TestBed.inject(Auth).signOut();
+
+            const store = TestBed.inject(HabitStore);
+            TestBed.tick();
+            await settle();
+
+            expect(store.overview()).toBeUndefined();
+        });
+
+        it("ignores an answer that arrives after", async () => {
+            const store = await startStore();
+            const refreshed = store.refresh();
+            const request = backend.expectOne(dayUrl);
+
+            await TestBed.inject(Auth).signOut();
+            TestBed.tick();
+            request.flush(overviewOf(dailyHabit("Drink water", 1, 3)));
+            await refreshed;
+
+            expect(store.overview()).toBeUndefined();
         });
     });
 });

@@ -1,6 +1,7 @@
 import { DatePipe, DOCUMENT } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { Auth } from "../auth/auth";
 import { HabitStore } from "../habits/habit-store";
 import { HabitCard } from "./habit-card";
 
@@ -18,6 +19,7 @@ import { HabitCard } from "./habit-card";
 })
 export class TodayPage {
     private readonly document = inject(DOCUMENT);
+    private readonly auth = inject(Auth);
     protected readonly store = inject(HabitStore);
 
     protected readonly editing = signal(false);
@@ -39,6 +41,19 @@ export class TodayPage {
 
     constructor() {
         void this.store.refresh();
+    }
+
+    /**
+     * Signing out forgets the data kept on the phone, including the changes not sent yet:
+     * if there are some, the user decides. The app then opens the sign-in page.
+     */
+    protected async signOut(): Promise<void> {
+        const pending = this.store.pendingCount();
+        const changes = pending === 1 ? "1 change" : `${pending} changes`;
+        if (pending > 0 && !confirm(`${changes} not sent yet will be lost. Sign out anyway?`)) {
+            return;
+        }
+        await this.auth.signOut();
     }
 
     protected dismissRefused(): void {

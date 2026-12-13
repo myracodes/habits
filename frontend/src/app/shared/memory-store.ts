@@ -14,4 +14,8 @@ export class MemoryStore extends LocalStore {
     async set(key: string, value: unknown): Promise<void> {
         this.values.set(key, structuredClone(value));
     }
+
+    async clear(): Promise<void> {
+        this.values.clear();
+    }
 }

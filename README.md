@@ -49,6 +49,14 @@ npm test          # runs the tests
 
 In development, the app calls `/api/...` on its own address, and `ng serve` forwards these calls to the backend on port 8080 (`proxy.conf.json`).
 
+### Sign-in
+
+Users sign in with their email and password, checked by Supabase Auth; the app then sends Supabase's token with each call to the API. There is no sign-up: accounts are created in the Supabase dashboard (Authentication, Users, Add user).
+
+The Supabase project is set in `src/app/auth/supabase-project.ts`: its URL and its publishable key. Both are public, every browser receives them; a secret key never goes in the app.
+
+The session is kept on the phone: the app opens without signing in again, even offline. Signing out forgets everything on the phone, including the changes not sent yet (the app asks first).
+
 ### Offline first
 
 The app never waits for the server, which may be asleep or out of reach:

@@ -116,6 +116,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 ```
 frontend/src/app
 ├── <feature>/      a screen and its components, e.g. today/, habit-form/
+├── auth/           sign-in: the Auth port and its adapters, the sign-in page, the guards, the token interceptor
 ├── habits/         the data: JSON shapes (interfaces), API calls, store and outbox, rules for the phone
 │   └── testing.ts  test data shared by the tests, never imported by the app
 └── shared/         reusable pieces: components (progress ring), helpers (local date), storage on the phone
@@ -128,9 +129,14 @@ frontend/src/app
 - Route parameters reach pages as inputs (`withComponentInputBinding`), e.g. `habitId = input<string>()`.
 - The app never waits for the server. Pages read and change habits through `HabitStore`. Every change (check-in, undo, habit saved or deleted) is a plain-data `Change` (`habits/changes.ts`) added to the `Outbox`, which saves it on the phone and sends it one at a time, in order.
 - What is shown is computed: the server's last answer (saved on the phone), plus the changes the server confirmed since, plus the changes still waiting. Applying a change must stay idempotent: applying it twice gives the same result as once.
-- A change the server cannot get (no network, 5xx, 408, 429) waits and is sent again later. A change the server refuses (other 4xx) is dropped, which takes it back, with a message.
+- A change the server cannot get (no network, 5xx, 401, 408, 429) waits and is sent again later. 401 means the token could not be renewed yet, e.g. offline. A change the server refuses (other 4xx) is dropped, which takes it back, with a message.
 - The rules used on the phone (`habit-progress.ts`, `period.ts`, `day-overview.ts`) mirror the backend's (`Progress`, `Cadence`, `GetDayOverviewUseCase`); the server's answers stay the reference.
 - Data kept on the phone go through the `LocalStore` port (`shared/local-store.ts`): `IndexedDbStore` in the app (wired in `app.config.ts`), `MemoryStore` in the tests. Both pass the same contract tests (`local-store.contract.ts`, excluded from the app build). Saved values are plain data, never functions or class instances.
+- Sign-in goes through the `Auth` port (`auth/auth.ts`): `SupabaseAuth` in the app, `FakeAuth` in the tests. `SupabaseAuth` uses `@supabase/auth-js`, Supabase's sign-in client, not the whole `supabase-js`: the app only signs in, its data go through the Java API.
+- Signed in means "a session is kept on the phone", even with an expired token: offline, the app opens on the data saved on the phone, and the token is renewed once online.
+- `authInterceptor` adds the token to the calls to `/api/` only, never to another site. Guards (`auth/auth-guards.ts`) send signed-out users to `/sign-in`.
+- Signing out, wherever it comes from (the button, another tab, Supabase refusing the session for good), forgets everything of the user: `HabitStore` and `Outbox` empty their memory, `LocalStore.clear()` empties the phone, and `App` opens the sign-in page. Changes not sent yet are lost: the user confirms first.
+- No sign-up in the app: accounts are created in the Supabase dashboard. The project URL and its publishable key are public values, in `auth/supabase-project.ts`.
 - Ids of new habits and check-ins are made on the phone with `crypto.randomUUID()`, once per object: a retry reuses the same id.
 - Forms use Signal Forms (`form()`, `[formField]`, `[formRoot]`). Their rules mirror the backend's domain rules, to answer at once. Attributes such as `min` come from the validators, never written by hand.
 - Days are ISO strings (`2026-12-12`) computed from the phone's local day with `toLocalIsoDate`, never with `toISOString()`, which gives the UTC day.
@@ -139,5 +145,5 @@ frontend/src/app
 - The look follows calendor, the user's other app: pastel palette and gradients, square corners, soft shadows, a rainbow line under page titles (`.title-row`), white cards with a coloured top edge (`.card`, `--card-edge`). Pastels are for backgrounds and decorations, never for text.
 - Mobile first: one column, tap targets of at least 44px (`--control-height`), main actions at full width.
 - Accessible colours: WCAG AAA contrast, at least 7:1 for text on the background, the surface, the pastel buttons and the background tinted by its coloured blobs. Check new colours before adding them.
-- Tests use Vitest through `ng test`. HTTP is faked with `HttpTestingController`, the phone's storage with `MemoryStore`, the clock with `vi.setSystemTime`, timers with `vi.useFakeTimers` and `vi.advanceTimersByTimeAsync`. Tests check what the user sees (text, elements), not the component's internals.
+- Tests use Vitest through `ng test`. HTTP is faked with `HttpTestingController`, the phone's storage with `MemoryStore`, the sign-in with `FakeAuth` (signed in at first), the clock with `vi.setSystemTime`, timers with `vi.useFakeTimers` and `vi.advanceTimersByTimeAsync`. Tests check what the user sees (text, elements), not the component's internals.
 - Prettier formats the code (`npm run format`; on save in VS Code).

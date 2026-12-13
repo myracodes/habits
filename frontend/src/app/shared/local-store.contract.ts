@@ -51,5 +51,16 @@ export function describeLocalStoreContract(name: string, createStore: () => Loca
 
             expect(await store.get(key)).toEqual({ names: ["Drink water"] });
         });
+
+        it("forgets every value once cleared", async () => {
+            const [first, second] = [crypto.randomUUID(), crypto.randomUUID()];
+            await store.set(first, 1);
+            await store.set(second, 2);
+
+            await store.clear();
+
+            expect(await store.get(first)).toBeUndefined();
+            expect(await store.get(second)).toBeUndefined();
+        });
     });
 }

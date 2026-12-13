@@ -2,6 +2,8 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import { Auth } from "../auth/auth";
+import { FakeAuth } from "../auth/fake-auth";
 import { DayOverview, HabitProgress } from "../habits/habit";
 import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
@@ -24,14 +26,16 @@ describe("TodayPage", () => {
                 provideHttpClientTesting(),
                 provideRouter([]),
                 { provide: LocalStore, useClass: MemoryStore },
+                { provide: Auth, useClass: FakeAuth },
             ],
         });
         backend = TestBed.inject(HttpTestingController);
     });
 
     afterEach(() => {
-        backend.verify(); // no unexpected request
+        // First: if verify() fails, the fake clock must not leak into the next tests.
         vi.useRealTimers();
+        backend.verify(); // no unexpected request
     });
 
     async function renderPage(): Promise<ComponentFixture<TodayPage>> {
@@ -292,6 +296,48 @@ describe("TodayPage", () => {
 
             const link = fixture.nativeElement.querySelector("a.new-habit");
             expect(link.getAttribute("href")).toBe("/habits/new");
+        });
+    });
+
+    describe("signing out", () => {
+        it("signs out at once when every change is sent", async () => {
+            vi.spyOn(window, "confirm");
+            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
+
+            click(fixture, "footer button");
+            await update(fixture);
+
+            expect(window.confirm).not.toHaveBeenCalled();
+            expect(TestBed.inject(Auth).signedIn()).toBe(false);
+        });
+
+        it("asks first when changes are not sent yet, and stays signed in if not confirmed", async () => {
+            vi.spyOn(window, "confirm").mockReturnValue(false);
+            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
+            click(fixture, "button.main");
+            await settle();
+            backend.expectOne({ method: "PUT" }).error(new ProgressEvent("error"));
+
+            click(fixture, "footer button");
+            await update(fixture);
+
+            expect(window.confirm).toHaveBeenCalledWith(
+                "1 change not sent yet will be lost. Sign out anyway?",
+            );
+            expect(TestBed.inject(Auth).signedIn()).toBe(true);
+        });
+
+        it("signs out when the loss of the changes is confirmed", async () => {
+            vi.spyOn(window, "confirm").mockReturnValue(true);
+            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
+            click(fixture, "button.main");
+            await settle();
+            backend.expectOne({ method: "PUT" }).error(new ProgressEvent("error"));
+
+            click(fixture, "footer button");
+            await update(fixture);
+
+            expect(TestBed.inject(Auth).signedIn()).toBe(false);
         });
     });
 });

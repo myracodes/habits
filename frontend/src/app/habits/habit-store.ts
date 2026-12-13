@@ -1,4 +1,5 @@
 import { computed, effect, inject, Injectable, signal, untracked } from "@angular/core";
+import { Auth } from "../auth/auth";
 import { LocalStore } from "../shared/local-store";
 import { toLocalIsoDate } from "../shared/local-date";
 import { applyChange } from "./changes";
@@ -29,10 +30,13 @@ const SAVED_KEY = "overview";
  *
  * Applying a change twice gives the same result as once: a change that the server's answer
  * may already include can be applied again without being counted twice.
+ *
+ * Everything belongs to the signed-in user: when they sign out, it is forgotten, on screen and on the phone.
  */
 @Injectable({ providedIn: "root" })
 export class HabitStore {
     private readonly api = inject(HabitApi);
+    private readonly auth = inject(Auth);
     private readonly outbox = inject(Outbox);
     private readonly localStore = inject(LocalStore);
 
@@ -82,6 +86,13 @@ export class HabitStore {
         effect(() => {
             if (this.outbox.state() === "idle" && untracked(this.refreshState) === "failed") {
                 untracked(() => void this.refresh());
+            }
+        });
+        // Signed out here, in another tab, or for good by the sign-in service:
+        // the next user of the phone must find nothing of this one.
+        effect(() => {
+            if (!this.auth.signedIn()) {
+                untracked(() => void this.forget());
             }
         });
     }
@@ -143,9 +154,19 @@ export class HabitStore {
     private async loadSavedOverview(): Promise<void> {
         const saved = await this.localStore.get<DayOverview>(SAVED_KEY);
         // The server may have answered first: its answer is more recent.
-        if (saved !== undefined && this.snapshot() === undefined) {
+        // Signed out meanwhile: the saved habits belonged to the user who left.
+        if (saved !== undefined && this.snapshot() === undefined && this.auth.signedIn()) {
             this.snapshot.set({ overview: saved, confirmedBefore: 0 });
         }
+    }
+
+    private async forget(): Promise<void> {
+        // An answer on its way belongs to the user who signed out: it will be ignored.
+        this.latestRefresh++;
+        this.snapshot.set(undefined);
+        this.currentRefreshState.set("idle");
+        this.outbox.forget();
+        await this.localStore.clear();
     }
 }
 
