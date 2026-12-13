@@ -19,7 +19,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 5a | Sign-in on the backend: Supabase tokens checked by Spring Security, data per user | ✅ |
 | 5b | Sign-in in the app: sign-in screen, token sent with each call, sign-out | ✅ |
 | 6a | Streaks: periods in a row where the target was reached, on the server and on the phone | ✅ |
-| 6b | Experience points (XP) and levels | ⬜ |
+| 6b | Experience points (XP) and levels, on the server and on the phone | ✅ |
 | 6c | Badges | ⬜ |
 | 6d | Celebration when a habit is completed | ⬜ |
 | 7 | Dashboards: week, month, year | ⬜ |
@@ -60,7 +60,7 @@ The app never waits for the server: the server may be asleep (about a minute to 
 ### Gamification
 
 - [x] Streaks: number of periods in a row where the target was reached
-- [ ] Experience points (XP) for each check-in, and levels
+- [x] Experience points (XP) for each check-in, and levels
 - [ ] Badges, e.g. 7 days in a row, 100 glasses of water
 - [ ] Celebration when a habit is completed: confetti, vibration
 
