@@ -1,3 +1,4 @@
+import { dayOverview } from "./day-overview";
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
@@ -45,7 +46,7 @@ describe("HabitStore", () => {
     }
 
     function overviewOf(...habits: HabitProgress[]): DayOverview {
-        return { date: TEST_DAY, habits };
+        return dayOverview(TEST_DAY, habits);
     }
 
     async function refreshWith(store: HabitStore, overview: DayOverview): Promise<void> {

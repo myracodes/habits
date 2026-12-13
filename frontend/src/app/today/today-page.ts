@@ -4,11 +4,12 @@ import { RouterLink } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { HabitStore } from "../habits/habit-store";
 import { HabitCard } from "./habit-card";
+import { LevelCard } from "./level-card";
 
-/** The home screen: today's habits with their progress, to check them in. */
+/** The home screen: the user's level, and today's habits with their progress, to check them in. */
 @Component({
     selector: "app-today-page",
-    imports: [DatePipe, HabitCard, RouterLink],
+    imports: [DatePipe, HabitCard, LevelCard, RouterLink],
     templateUrl: "./today-page.html",
     styleUrl: "./today-page.scss",
     host: {

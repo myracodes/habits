@@ -1,8 +1,10 @@
+import { pointsFor } from "./experience";
 import { CheckIn, HabitProgress } from "./habit";
 import {
+    EarnedBefore,
+    earnedBefore,
     lastCheckIn,
     progressOf,
-    streakBefore,
     withCheckIn,
     withoutCheckIn,
 } from "./habit-progress";
@@ -14,7 +16,7 @@ describe("habit progress on the phone", () => {
         return { id: crypto.randomUUID(), habitId, date };
     }
 
-    /** "Sing" twice a week, in the week from Monday 7 to Sunday 13 December 2026, with no streak before. */
+    /** "Sing" twice a week, in the week from Monday 7 to Sunday 13 December 2026, with nothing earned before. */
     function singing(...checkIns: CheckIn[]): HabitProgress {
         return {
             id: habitId,
@@ -29,12 +31,13 @@ describe("habit progress on the phone", () => {
                 checkIns,
             },
             streak: checkIns.length >= 2 ? 1 : 0,
+            points: pointsFor(checkIns.length, 2),
         };
     }
 
-    /** The habit after `weeks` weeks in a row completed before the current one. */
-    function after(weeks: number, habit: HabitProgress): HabitProgress {
-        return { ...habit, streak: habit.streak + weeks };
+    /** The habit after earning a streak or points before its current period. */
+    function after({ streak = 0, points = 0 }: Partial<EarnedBefore>, habit: HabitProgress) {
+        return { ...habit, streak: habit.streak + streak, points: habit.points + points };
     }
 
     describe("progressOf", () => {
@@ -65,9 +68,20 @@ describe("habit progress on the phone", () => {
             const monday = checkInOn("2026-12-07");
             const saturday = checkInOn("2026-12-12");
 
-            expect(progressOf(sing, "2026-12-12", [monday], 3).streak).toBe(3);
-            expect(progressOf(sing, "2026-12-12", [monday, saturday], 3).streak).toBe(4);
+            const before = { streak: 3, points: 100 };
+
+            expect(progressOf(sing, "2026-12-12", [monday], before).streak).toBe(3);
+            expect(progressOf(sing, "2026-12-12", [monday, saturday], before).streak).toBe(4);
             expect(progressOf(sing, "2026-12-12", [monday, saturday]).streak).toBe(1);
+        });
+
+        it("adds the points of the current period to the points before it", () => {
+            const monday = checkInOn("2026-12-07");
+            const saturday = checkInOn("2026-12-12");
+            const before = { streak: 3, points: 100 };
+
+            expect(progressOf(sing, "2026-12-12", [monday], before).points).toBe(110);
+            expect(progressOf(sing, "2026-12-12", [monday, saturday], before).points).toBe(140);
         });
 
         it("ignores the check-ins of other habits", () => {
@@ -156,13 +170,16 @@ describe("habit progress on the phone", () => {
 
     describe("streak", () => {
         it("grows when a check-in completes the period", () => {
-            const habit = after(4, singing(checkInOn("2026-12-08")));
+            const habit = after({ streak: 4 }, singing(checkInOn("2026-12-08")));
 
             expect(withCheckIn(habit, checkInOn("2026-12-12")).streak).toBe(5);
         });
 
         it("does not grow again with check-ins beyond the target", () => {
-            const habit = after(4, singing(checkInOn("2026-12-07"), checkInOn("2026-12-08")));
+            const habit = after(
+                { streak: 4 },
+                singing(checkInOn("2026-12-07"), checkInOn("2026-12-08")),
+            );
 
             expect(habit.streak).toBe(5);
             expect(withCheckIn(habit, checkInOn("2026-12-12")).streak).toBe(5);
@@ -170,16 +187,49 @@ describe("habit progress on the phone", () => {
 
         it("goes back when an undo makes the period incomplete again", () => {
             const saturday = checkInOn("2026-12-12");
-            const habit = after(4, singing(checkInOn("2026-12-07"), saturday));
+            const habit = after({ streak: 4 }, singing(checkInOn("2026-12-07"), saturday));
 
             expect(withoutCheckIn(habit, saturday.id).streak).toBe(4);
         });
+    });
 
-        it("before the current period leaves the current one out", () => {
-            expect(streakBefore(after(4, singing()))).toBe(4);
+    describe("points", () => {
+        it("grow by 10 per check-in, and 20 more once the period is completed", () => {
+            const once = withCheckIn(after({ points: 200 }, singing()), checkInOn("2026-12-07"));
+            const twice = withCheckIn(once, checkInOn("2026-12-12"));
+
+            expect(once.points).toBe(210);
+            expect(twice.points).toBe(240);
+        });
+
+        it("do not grow with check-ins beyond the target", () => {
+            const habit = after(
+                { points: 200 },
+                singing(checkInOn("2026-12-07"), checkInOn("2026-12-08")),
+            );
+
+            expect(habit.points).toBe(240);
+            expect(withCheckIn(habit, checkInOn("2026-12-12")).points).toBe(240);
+        });
+
+        it("go back on undo", () => {
+            const saturday = checkInOn("2026-12-12");
+            const habit = after({ points: 200 }, singing(checkInOn("2026-12-07"), saturday));
+
+            expect(withoutCheckIn(habit, saturday.id).points).toBe(210);
+        });
+    });
+
+    describe("earnedBefore", () => {
+        it("leaves the current period out", () => {
+            const before = { streak: 4, points: 200 };
+
+            expect(earnedBefore(after(before, singing()))).toEqual(before);
             expect(
-                streakBefore(after(4, singing(checkInOn("2026-12-07"), checkInOn("2026-12-08")))),
-            ).toBe(4);
+                earnedBefore(
+                    after(before, singing(checkInOn("2026-12-07"), checkInOn("2026-12-08"))),
+                ),
+            ).toEqual(before);
         });
     });
 

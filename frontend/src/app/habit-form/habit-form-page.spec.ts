@@ -1,3 +1,4 @@
+import { dayOverview } from "../habits/day-overview";
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
@@ -62,7 +63,7 @@ describe("HabitFormPage", () => {
 
     async function renderFormOf(habit: HabitProgress): Promise<ComponentFixture<HabitFormPage>> {
         const fixture = await openFormOf(habit.id);
-        await answer(fixture, { date: TEST_DAY, habits: [habit] });
+        await answer(fixture, dayOverview(TEST_DAY, [habit]));
         return fixture;
     }
 
@@ -208,7 +209,7 @@ describe("HabitFormPage", () => {
         it("does not ask the server when the habit is known on the phone", async () => {
             const store = TestBed.inject(HabitStore);
             const refreshed = store.refresh();
-            backend.expectOne(dayUrl).flush({ date: TEST_DAY, habits: [water] });
+            backend.expectOne(dayUrl).flush(dayOverview(TEST_DAY, [water]));
             await refreshed;
 
             const fixture = await openFormOf(water.id);
@@ -221,7 +222,7 @@ describe("HabitFormPage", () => {
             type(fixture, "#habit-name", "Drink more water");
 
             const refreshed = TestBed.inject(HabitStore).refresh();
-            await answer(fixture, { date: TEST_DAY, habits: [{ ...water, name: "Water" }] });
+            await answer(fixture, dayOverview(TEST_DAY, [{ ...water, name: "Water" }]));
             await refreshed;
 
             expect(field<HTMLInputElement>(fixture, "#habit-name").value).toBe("Drink more water");
@@ -241,7 +242,7 @@ describe("HabitFormPage", () => {
         it("says so when the habit does not exist", async () => {
             const fixture = await openFormOf(water.id);
 
-            await answer(fixture, { date: TEST_DAY, habits: [] });
+            await answer(fixture, dayOverview(TEST_DAY, []));
 
             expect(text(fixture)).toContain("This habit could not be loaded.");
         });

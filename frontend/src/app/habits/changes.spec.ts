@@ -1,3 +1,4 @@
+import { dayOverview } from "./day-overview";
 import { applyChange, Change } from "./changes";
 import { CheckIn, DayOverview, Habit } from "./habit";
 import { progressOf } from "./habit-progress";
@@ -12,7 +13,7 @@ describe("applyChange", () => {
     const morning: CheckIn = { id: crypto.randomUUID(), habitId: water.id, date: day };
 
     function overviewWith(...checkIns: CheckIn[]): DayOverview {
-        return { date: day, habits: [progressOf(water, day, checkIns)] };
+        return dayOverview(day, [progressOf(water, day, checkIns)]);
     }
 
     function progress(overview: DayOverview): number {
@@ -23,6 +24,12 @@ describe("applyChange", () => {
         expect(progress(applyChange(overviewWith(), { type: "checkIn", checkIn: morning }))).toBe(
             1,
         );
+    });
+
+    it("adds the points of a check-in to the experience at once", () => {
+        const overview = applyChange(overviewWith(), { type: "checkIn", checkIn: morning });
+
+        expect(overview.experience.points).toBe(10);
     });
 
     it("removes an undone check-in", () => {

@@ -1,4 +1,4 @@
-import { moveToDay, withHabit, withoutHabit } from "./day-overview";
+import { dayOverview, moveToDay, withHabit, withoutHabit } from "./day-overview";
 import { CheckIn, DayOverview, Habit } from "./habit";
 import { progressOf } from "./habit-progress";
 
@@ -21,11 +21,27 @@ describe("day overview on the phone", () => {
     /** Saturday 12 December 2026, with check-ins that day. */
     function saturday(...checkIns: CheckIn[]): DayOverview {
         const day = "2026-12-12";
-        return {
-            date: day,
-            habits: [progressOf(water, day, checkIns), progressOf(sing, day, checkIns)],
-        };
+        return dayOverview(day, [
+            progressOf(water, day, checkIns),
+            progressOf(sing, day, checkIns),
+        ]);
     }
+
+    describe("dayOverview", () => {
+        it("adds up the points of the habits into the experience", () => {
+            const overview = dayOverview("2026-12-12", [
+                progressOf(water, "2026-12-12", [], { streak: 0, points: 60 }),
+                progressOf(sing, "2026-12-12", [], { streak: 0, points: 50 }),
+            ]);
+
+            expect(overview.experience).toEqual({
+                points: 110,
+                level: 2,
+                levelStart: 100,
+                nextLevelStart: 300,
+            });
+        });
+    });
 
     describe("moveToDay", () => {
         it("keeps the week's check-ins on the next day of the same week", () => {
@@ -49,14 +65,14 @@ describe("day overview on the phone", () => {
             });
         });
 
-        describe("streak", () => {
+        describe("what was earned", () => {
             /** Water three times a day, with `done` check-ins on Saturday, after `days` days in a row. */
             function waterOnSaturday(done: number, days: number): DayOverview {
                 const checkIns = Array.from({ length: done }, () => checkIn(water, "2026-12-12"));
-                return {
-                    date: "2026-12-12",
-                    habits: [progressOf(water, "2026-12-12", checkIns, days)],
-                };
+                const before = { streak: days, points: 100 };
+                return dayOverview("2026-12-12", [
+                    progressOf(water, "2026-12-12", checkIns, before),
+                ]);
             }
 
             it("goes on in the next period once the period is completed", () => {
@@ -77,12 +93,19 @@ describe("day overview on the phone", () => {
                 expect(moveToDay(overview, "2026-12-14").habits[0].streak).toBe(0);
             });
 
+            it("keeps every point earned, whatever the new day", () => {
+                const overview = waterOnSaturday(2, 4);
+
+                expect(overview.habits[0].points).toBe(120);
+                expect(moveToDay(overview, "2026-12-13").habits[0].points).toBe(120);
+                expect(moveToDay(overview, "2026-12-20").habits[0].points).toBe(120);
+            });
+
             it("stays the same on another day of the same period", () => {
                 const sundayCheckIns = [checkIn(sing, "2026-12-07"), checkIn(sing, "2026-12-12")];
-                const overview: DayOverview = {
-                    date: "2026-12-12",
-                    habits: [progressOf(sing, "2026-12-12", sundayCheckIns, 2)],
-                };
+                const overview: DayOverview = dayOverview("2026-12-12", [
+                    progressOf(sing, "2026-12-12", sundayCheckIns, { streak: 2, points: 0 }),
+                ]);
 
                 const sunday = moveToDay(overview, "2026-12-13");
                 const nextMonday = moveToDay(sunday, "2026-12-14");
@@ -134,12 +157,11 @@ describe("day overview on the phone", () => {
             expect(updated.progress).toMatchObject({ done: 2, target: 2, completed: true });
         });
 
-        it("keeps the streak before the current period, until the server judges it again", () => {
+        it("keeps what was earned before the current period, until the server judges it again", () => {
             const checkIns = [1, 2, 3].map(() => checkIn(water, "2026-12-12"));
-            const overview: DayOverview = {
-                date: "2026-12-12",
-                habits: [progressOf(water, "2026-12-12", checkIns, 4)],
-            };
+            const overview: DayOverview = dayOverview("2026-12-12", [
+                progressOf(water, "2026-12-12", checkIns, { streak: 4, points: 100 }),
+            ]);
 
             const { habits } = withHabit(overview, {
                 ...water,
@@ -148,6 +170,7 @@ describe("day overview on the phone", () => {
 
             expect(habits[0].progress.completed).toBe(false);
             expect(habits[0].streak).toBe(4);
+            expect(habits[0].points).toBe(130);
         });
 
         it("keeps only the check-ins of the new period when the cadence changes", () => {
@@ -163,10 +186,13 @@ describe("day overview on the phone", () => {
     });
 
     describe("withoutHabit", () => {
-        it("removes the habit", () => {
-            const { habits } = withoutHabit(saturday(), water.id);
+        it("removes the habit, and its points from the experience", () => {
+            const overview = saturday(checkIn(water, "2026-12-12"), checkIn(sing, "2026-12-12"));
+
+            const { habits, experience } = withoutHabit(overview, water.id);
 
             expect(habits.map(({ name }) => name)).toEqual(["Sing"]);
+            expect(experience.points).toBe(10);
         });
     });
 });

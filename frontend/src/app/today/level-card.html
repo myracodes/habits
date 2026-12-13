@@ -1,0 +1,10 @@
+<p class="summary">
+    <span class="level">Level {{ experience().level }}</span>
+    <span class="points">{{ experience().points | number }} XP</span>
+</p>
+<progress
+    [value]="earnedInLevel()"
+    [max]="neededInLevel()"
+    [attr.aria-label]="'Progress to level ' + nextLevel()"
+></progress>
+<p class="next">{{ toNextLevel() | number }} XP to level {{ nextLevel() }}</p>

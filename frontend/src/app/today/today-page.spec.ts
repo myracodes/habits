@@ -1,3 +1,4 @@
+import { dayOverview } from "../habits/day-overview";
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
@@ -63,7 +64,7 @@ describe("TodayPage", () => {
         ...habits: HabitProgress[]
     ): Promise<ComponentFixture<TodayPage>> {
         const fixture = await renderPage();
-        await answer(fixture, { date: TEST_DAY, habits });
+        await answer(fixture, dayOverview(TEST_DAY, habits));
         return fixture;
     }
 
@@ -100,9 +101,21 @@ describe("TodayPage", () => {
             expect(items[1].textContent).toContain("Stretch");
         });
 
+        it("shows the user's level and points above the habits", async () => {
+            const fixture = await renderPageWith(
+                dailyHabit("Drink water", 3, 3),
+                dailyHabit("Piano", 1, 1),
+            );
+
+            const level = fixture.nativeElement.querySelector("app-level-card");
+            expect(level.textContent).toContain("Level 1");
+            expect(level.textContent).toContain("80 XP");
+        });
+
         it("offers to create the first habit when there is none", async () => {
             const fixture = await renderPageWith();
 
+            expect(fixture.nativeElement.querySelector("app-level-card")).toBeNull();
             expect(text(fixture)).toContain("No habits yet.");
             const link = fixture.nativeElement.querySelector("a.button");
             expect(link.textContent).toContain("Create your first habit");
@@ -123,29 +136,29 @@ describe("TodayPage", () => {
             expect(text(fixture)).toContain("The server cannot be reached.");
 
             click(fixture, "button");
-            await answer(fixture, { date: TEST_DAY, habits: [dailyHabit("Drink water", 0, 3)] });
+            await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 0, 3)]));
 
             expect(text(fixture)).toContain("Drink water");
         });
 
         it("shows the habits saved on the phone at once, then the server's", async () => {
-            await TestBed.inject(LocalStore).set("overview", {
-                date: TEST_DAY,
-                habits: [dailyHabit("Drink water", 1, 3)],
-            });
+            await TestBed.inject(LocalStore).set(
+                "overview",
+                dayOverview(TEST_DAY, [dailyHabit("Drink water", 1, 3)]),
+            );
 
             const fixture = await renderPage();
             expect(text(fixture)).toContain("1 of 3 today");
 
-            await answer(fixture, { date: TEST_DAY, habits: [dailyHabit("Drink water", 2, 3)] });
+            await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
             expect(text(fixture)).toContain("2 of 3 today");
         });
 
         it("says it shows the saved habits when the server cannot be reached", async () => {
-            await TestBed.inject(LocalStore).set("overview", {
-                date: TEST_DAY,
-                habits: [dailyHabit("Drink water", 1, 3)],
-            });
+            await TestBed.inject(LocalStore).set(
+                "overview",
+                dayOverview(TEST_DAY, [dailyHabit("Drink water", 1, 3)]),
+            );
             const fixture = await renderPage();
 
             cannotReachServer();
@@ -160,10 +173,7 @@ describe("TodayPage", () => {
 
             vi.setSystemTime(new Date(2026, 11, 13, 8, 0));
             document.dispatchEvent(new Event("visibilitychange"));
-            await answer(fixture, {
-                date: "2026-12-13",
-                habits: [dailyHabit("Drink water", 0, 3)],
-            });
+            await answer(fixture, dayOverview("2026-12-13", [dailyHabit("Drink water", 0, 3)]));
 
             expect(text(fixture)).toContain("Sunday 13 December");
             expect(text(fixture)).toContain("0 of 3 today");
@@ -173,7 +183,7 @@ describe("TodayPage", () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
             window.dispatchEvent(new Event("online"));
-            await answer(fixture, { date: TEST_DAY, habits: [dailyHabit("Drink water", 2, 3)] });
+            await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
 
             expect(text(fixture)).toContain("2 of 3 today");
         });
@@ -183,19 +193,20 @@ describe("TodayPage", () => {
 
             vi.setSystemTime(new Date(2026, 11, 12, 18, 0));
             document.dispatchEvent(new Event("visibilitychange"));
-            await answer(fixture, { date: TEST_DAY, habits: [dailyHabit("Drink water", 2, 3)] });
+            await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
 
             expect(text(fixture)).toContain("2 of 3 today");
         });
     });
 
     describe("checking in", () => {
-        it("shows the check-in at once, before the server answers", async () => {
+        it("shows the check-in and its points at once, before the server answers", async () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
             click(fixture, "button.main");
 
             expect(text(fixture)).toContain("2 of 3 today");
+            expect(fixture.nativeElement.querySelector(".points").textContent).toBe("20 XP");
             await settle();
             backend.expectOne({ method: "PUT" });
         });
@@ -256,7 +267,7 @@ describe("TodayPage", () => {
 
             // Dismissing asks the server for the day again: the phone's data may be outdated.
             click(fixture, "[role=alert] button");
-            await answer(fixture, { date: TEST_DAY, habits: [] });
+            await answer(fixture, dayOverview(TEST_DAY, []));
             expect(fixture.nativeElement.querySelector("[role=alert]")).toBeNull();
             expect(text(fixture)).toContain("No habits yet.");
         });

@@ -28,6 +28,7 @@ function habit(done: number, target: number, cadence: Cadence, streak = 0): Habi
             checkIns: [],
         },
         streak,
+        points: 0,
     };
 }
 

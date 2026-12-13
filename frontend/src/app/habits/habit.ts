@@ -47,10 +47,22 @@ export interface HabitProgress {
     readonly progress: Progress;
     /** Periods in a row where the target was reached, the current one included once completed. */
     readonly streak: number;
+    /** Experience points earned with this habit, the current period included. */
+    readonly points: number;
 }
 
-/** Answer of GET /api/days/{date}: every habit with its progress, sorted by name. */
+/** The user's experience points, and the level they give. */
+export interface Experience {
+    readonly points: number;
+    readonly level: number;
+    /** The points at which the level started, and at which the next one starts. */
+    readonly levelStart: number;
+    readonly nextLevelStart: number;
+}
+
+/** Answer of GET /api/days/{date}: every habit with its progress, sorted by name, and the user's experience. */
 export interface DayOverview {
     readonly date: string;
     readonly habits: readonly HabitProgress[];
+    readonly experience: Experience;
 }

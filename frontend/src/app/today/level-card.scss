@@ -1,0 +1,48 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+}
+
+.summary {
+    display: flex;
+    gap: var(--space-s);
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.level {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.points {
+    font-weight: 600;
+}
+
+.next {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+// The bar of the browser, redrawn with the theme: the same colours as the progress rings.
+progress {
+    width: 100%;
+    height: 0.5rem;
+    appearance: none;
+    background-color: var(--color-line);
+    border: none;
+
+    &::-webkit-progress-bar {
+        background-color: var(--color-line);
+    }
+
+    &::-webkit-progress-value {
+        background-color: var(--color-accent);
+    }
+
+    &::-moz-progress-bar {
+        background-color: var(--color-accent);
+    }
+}

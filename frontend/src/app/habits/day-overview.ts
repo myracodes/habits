@@ -1,9 +1,16 @@
+import { experienceOf } from "./experience";
 import { DayOverview, Habit, HabitProgress } from "./habit";
-import { progressOf, streakBefore } from "./habit-progress";
+import { EarnedBefore, earnedBefore, progressOf } from "./habit-progress";
 import { periodBefore, periodContaining } from "./period";
 
 // Changes to a day's overview made on the phone, with the backend's rules (GetDayOverviewUseCase).
 // Each function returns a new overview: the one it is given never changes.
+
+/** The overview of these habits, with the experience their points add up to. */
+export function dayOverview(date: string, habits: readonly HabitProgress[]): DayOverview {
+    const points = habits.reduce((sum, habit) => sum + habit.points, 0);
+    return { date, habits, experience: experienceOf(points) };
+}
 
 /**
  * The overview of another day, from what is known on the phone. Each habit keeps the check-ins
@@ -13,49 +20,52 @@ export function moveToDay(overview: DayOverview, day: string): DayOverview {
     if (overview.date === day) {
         return overview;
     }
-    return {
-        date: day,
-        habits: overview.habits.map((habit) =>
-            progressOf(habit, day, habit.progress.checkIns, streakBeforePeriodOf(habit, day)),
+    return dayOverview(
+        day,
+        overview.habits.map((habit) =>
+            progressOf(habit, day, habit.progress.checkIns, earnedBeforePeriodOf(habit, day)),
         ),
-    };
+    );
 }
 
 /**
- * The streak before the period that contains the day. In the next period, it goes on if the habit's
- * period was completed. Further away, the phone does not know the periods in between: it starts
- * again from zero until the server answers.
+ * What the habit earned before the period that contains the day. In another period, the points of
+ * the habit's period are all in the past, and its streak goes on in the next period if that period was
+ * completed. Further away, the phone does not know the periods in between: the streak starts again
+ * from zero until the server answers.
  */
-function streakBeforePeriodOf(habit: HabitProgress, day: string): number {
+function earnedBeforePeriodOf(habit: HabitProgress, day: string): EarnedBefore {
     const { cadence } = habit.frequency;
     const { periodStart, completed } = habit.progress;
     const period = periodContaining(cadence, day);
     if (period.start === periodStart) {
-        return streakBefore(habit);
+        return earnedBefore(habit);
     }
-    if (periodBefore(cadence, period).start === periodStart) {
-        return completed ? habit.streak : 0;
-    }
-    return 0;
+    const isNextPeriod = periodBefore(cadence, period).start === periodStart;
+    return { streak: isNextPeriod && completed ? habit.streak : 0, points: habit.points };
 }
 
 /** The overview with this habit added, or updated if it is already there. */
 export function withHabit(overview: DayOverview, habit: Habit): DayOverview {
     const existing = overview.habits.find(({ id }) => id === habit.id);
     // A new frequency can change the period: only the known check-ins of the new period count.
-    // The server judges past periods again with the new frequency; until it answers, their streak stays.
+    // The server judges past periods again with the new frequency; until it answers, what they earned stays.
     const updated = progressOf(
         habit,
         overview.date,
         existing?.progress.checkIns ?? [],
-        existing === undefined ? 0 : streakBefore(existing),
+        existing === undefined ? undefined : earnedBefore(existing),
     );
     const others = overview.habits.filter(({ id }) => id !== habit.id);
-    return { ...overview, habits: byName([...others, updated]) };
+    return dayOverview(overview.date, byName([...others, updated]));
 }
 
+/** The overview without this habit: its points go with it, like its check-ins on the server. */
 export function withoutHabit(overview: DayOverview, habitId: string): DayOverview {
-    return { ...overview, habits: overview.habits.filter(({ id }) => id !== habitId) };
+    return dayOverview(
+        overview.date,
+        overview.habits.filter(({ id }) => id !== habitId),
+    );
 }
 
 export function updateHabit(
@@ -63,10 +73,10 @@ export function updateHabit(
     habitId: string,
     update: (habit: HabitProgress) => HabitProgress,
 ): DayOverview {
-    return {
-        ...overview,
-        habits: overview.habits.map((habit) => (habit.id === habitId ? update(habit) : habit)),
-    };
+    return dayOverview(
+        overview.date,
+        overview.habits.map((habit) => (habit.id === habitId ? update(habit) : habit)),
+    );
 }
 
 /** Sorted by name, ignoring case, like the server (Java's String.CASE_INSENSITIVE_ORDER). */
