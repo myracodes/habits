@@ -86,21 +86,40 @@ public class Habit {
      * <p>{@code current} is the progress given by {@link #progressOn}: the streak always agrees with it.
      */
     public int streak(Progress current, Collection<CheckInCount> checkInsPerDay) {
-        Cadence cadence = frequency.cadence();
-        // A map from each period to its number of check-ins, like a "group by" in SQL.
-        Map<DateRange, Integer> donePerPeriod = checkInsPerDay.stream()
-                .filter(count -> count.habitId().equals(id))
-                .collect(Collectors.groupingBy(
-                        count -> cadence.periodContaining(count.date()),
-                        Collectors.summingInt(CheckInCount::count)));
+        Map<DateRange, Integer> donePerPeriod = donePerPeriod(checkInsPerDay);
         int streak = current.isCompleted() ? 1 : 0;
-        DateRange period = cadence.periodBefore(current.period());
+        DateRange period = frequency.cadence().periodBefore(current.period());
         // Stops at the first missed period. There always is one: the period before the first check-in.
         while (donePerPeriod.getOrDefault(period, 0) >= frequency.times()) {
             streak++;
-            period = cadence.periodBefore(period);
+            period = frequency.cadence().periodBefore(period);
         }
         return streak;
+    }
+
+    /**
+     * Experience points earned with this habit, up to the period of {@code current}: each period brings
+     * {@link Experience#pointsFor} its check-ins.
+     *
+     * <p>As for the streak, {@code current} gives the points of its period, and earlier periods are read
+     * from {@code checkInsPerDay} and judged with the current frequency.
+     */
+    public int points(Progress current, Collection<CheckInCount> checkInsPerDay) {
+        LocalDate currentStart = current.period().start();
+        int earlierPoints = donePerPeriod(checkInsPerDay).entrySet().stream()
+                .filter(period -> period.getKey().end().isBefore(currentStart))
+                .mapToInt(period -> Experience.pointsFor(period.getValue(), frequency.times()))
+                .sum();
+        return earlierPoints + Experience.pointsFor(current.done(), current.target());
+    }
+
+    /** A map from each period to the number of check-ins of this habit, like a "group by" in SQL. */
+    private Map<DateRange, Integer> donePerPeriod(Collection<CheckInCount> checkInsPerDay) {
+        return checkInsPerDay.stream()
+                .filter(count -> count.habitId().equals(id))
+                .collect(Collectors.groupingBy(
+                        count -> frequency.cadence().periodContaining(count.date()),
+                        Collectors.summingInt(CheckInCount::count)));
     }
 
     private static String validName(String name) {

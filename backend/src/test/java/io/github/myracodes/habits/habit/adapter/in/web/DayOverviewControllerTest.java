@@ -7,6 +7,7 @@ import io.github.myracodes.habits.security.SignedInUser;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -63,6 +64,26 @@ class DayOverviewControllerTest {
                 .bodyJson()
                 .extractingPath("$.habits[0].streak")
                 .isEqualTo(3);
+    }
+
+    @Test
+    void givesThePointsOfEachHabitAndTheUsersExperience() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+        IntStream.rangeClosed(1, 4).forEach(day -> checkIn(habitId, "2026-12-0" + day));
+
+        assertThat(mvc.get().uri("/api/days/2026-12-04").with(user))
+                .hasStatusOk()
+                .bodyJson()
+                .satisfies(
+                        body -> assertThat(body).extractingPath("$.habits[0].points").isEqualTo(120),
+                        body -> assertThat(body).extractingPath("$.experience").isEqualTo(Map.of(
+                                "points", 120,
+                                "level", 2,
+                                "levelStart", 100,
+                                "nextLevelStart", 300)));
     }
 
     @Test

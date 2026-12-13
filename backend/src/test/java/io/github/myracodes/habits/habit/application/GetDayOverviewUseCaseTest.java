@@ -9,6 +9,7 @@ import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInReposi
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
+import io.github.myracodes.habits.habit.domain.Experience;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.user.domain.UserId;
@@ -30,7 +31,10 @@ class GetDayOverviewUseCaseTest {
 
     @Test
     void isEmptyWhenThereAreNoHabits() {
-        assertThat(getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1)).isEmpty();
+        DayOverview overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+
+        assertThat(overview.habits()).isEmpty();
+        assertThat(overview.experience()).isEqualTo(new Experience(0));
     }
 
     @Test
@@ -39,7 +43,7 @@ class GetDayOverviewUseCaseTest {
         habits.save(Habit.create(user, "drink water", Frequency.daily(3)));
         habits.save(Habit.create(user, "Exercise", Frequency.daily(1)));
 
-        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).habits();
 
         assertThat(overview)
                 .extracting(line -> line.habit().getName())
@@ -56,7 +60,7 @@ class GetDayOverviewUseCaseTest {
         checkIn(water, TUESDAY_DECEMBER_1);
         checkIn(water, MONDAY_NOVEMBER_30);
 
-        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).habits();
 
         assertThat(overview)
                 .extracting(line -> line.progress().done())
@@ -69,7 +73,7 @@ class GetDayOverviewUseCaseTest {
         habits.save(singing);
         checkIn(singing, MONDAY_NOVEMBER_30);
 
-        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).habits();
 
         assertThat(overview.getFirst().progress().isCompleted()).isTrue();
     }
@@ -85,7 +89,7 @@ class GetDayOverviewUseCaseTest {
                 .datesUntil(TUESDAY_DECEMBER_1.plusDays(1))
                 .forEach(day -> checkIn(piano, day));
 
-        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).habits();
 
         assertThat(overview)
                 .extracting(line -> line.habit().getName(), HabitProgress::streak)
@@ -93,11 +97,31 @@ class GetDayOverviewUseCaseTest {
     }
 
     @Test
+    void givesThePointsOfEachHabitAndTheExperienceTheyAddUpTo() {
+        Habit piano = Habit.create(user, "Piano", Frequency.daily(1));
+        Habit water = Habit.create(user, "Drink water", Frequency.daily(3));
+        habits.save(piano);
+        habits.save(water);
+        // 30 points a day for the piano, from 26 November: before the periods of the day, the whole history counts.
+        TUESDAY_DECEMBER_1.minusDays(5)
+                .datesUntil(TUESDAY_DECEMBER_1.plusDays(1))
+                .forEach(day -> checkIn(piano, day));
+        checkIn(water, TUESDAY_DECEMBER_1);
+
+        DayOverview overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+
+        assertThat(overview.habits())
+                .extracting(line -> line.habit().getName(), HabitProgress::points)
+                .containsExactly(tuple("Drink water", 10), tuple("Piano", 180));
+        assertThat(overview.experience()).isEqualTo(new Experience(190));
+    }
+
+    @Test
     void leavesOutTheHabitsOfOtherUsers() {
         habits.save(Habit.create(user, "Piano", Frequency.daily(1)));
         habits.save(Habit.create(new UserId(UUID.randomUUID()), "Duolingo", Frequency.daily(1)));
 
-        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).habits();
 
         assertThat(overview)
                 .extracting(line -> line.habit().getName())

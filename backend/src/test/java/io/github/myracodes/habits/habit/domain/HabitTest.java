@@ -197,6 +197,55 @@ class HabitTest {
     }
 
     @Test
+    void pointsAddUpEachPeriodUpToTheCurrentOne() {
+        Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
+        List<CheckInCount> history = List.of(
+                count(water, SATURDAY.minusDays(2), 2),
+                count(water, SATURDAY.minusDays(1), 3));
+        Progress today = water.progressOn(SATURDAY, List.of(checkIn(water, SATURDAY)));
+
+        // 20 two days ago, 30 + 20 for the completed day yesterday, 10 today.
+        assertThat(water.points(today, history)).isEqualTo(80);
+    }
+
+    @Test
+    void checkInsBeyondTheTargetBringNoPoints() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        List<CheckInCount> history = List.of(count(piano, SATURDAY.minusDays(1), 4));
+
+        assertThat(piano.points(notStartedOn(piano, SATURDAY), history)).isEqualTo(30);
+    }
+
+    @Test
+    void weeklyPointsAddUpTheCheckInsOfEachWeek() {
+        Habit singing = Habit.create(owner, "Sing", Frequency.weekly(2));
+        // The week before: once on Tuesday, once on Sunday, so it is completed.
+        List<CheckInCount> history = List.of(
+                count(singing, PREVIOUS_SUNDAY.minusDays(5), 1),
+                count(singing, PREVIOUS_SUNDAY, 1));
+
+        assertThat(singing.points(notStartedOn(singing, SATURDAY), history)).isEqualTo(40);
+    }
+
+    @Test
+    void pointsTakeTheCurrentPeriodFromItsProgressOnly() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        // Today's and tomorrow's check-ins in the history: the progress given is the reference.
+        List<CheckInCount> history = List.of(count(piano, SATURDAY, 1), count(piano, SATURDAY.plusDays(1), 1));
+
+        assertThat(piano.points(notStartedOn(piano, SATURDAY), history)).isZero();
+    }
+
+    @Test
+    void pointsIgnoreCheckInsOfOtherHabits() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        Habit sport = Habit.create(owner, "Exercise", Frequency.daily(1));
+        List<CheckInCount> history = List.of(count(sport, SATURDAY.minusDays(1), 1));
+
+        assertThat(piano.points(notStartedOn(piano, SATURDAY), history)).isZero();
+    }
+
+    @Test
     void habitsWithTheSameIdAreEqual() {
         HabitId id = HabitId.newId();
 
