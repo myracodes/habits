@@ -3,6 +3,7 @@ package io.github.myracodes.habits.habit.domain;
 import static java.time.Month.DECEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ class HabitTest {
     private static final LocalDate MONDAY = LocalDate.of(2026, DECEMBER, 7);
     private static final LocalDate SATURDAY = LocalDate.of(2026, DECEMBER, 12);
     private static final LocalDate PREVIOUS_SUNDAY = LocalDate.of(2026, DECEMBER, 6);
+    private static final DateRange WEEK = new DateRange(MONDAY, MONDAY.plusDays(6));
 
     private final UserId owner = new UserId(UUID.randomUUID());
 
@@ -308,6 +310,89 @@ class HabitTest {
         assertThat(achievements).isEqualTo(new Achievements(8, 8, 8, 240, List.of(
                 new Badge(Badge.Kind.STREAK, 7),
                 new Badge(Badge.Kind.CHECK_INS, 1))));
+    }
+
+    @Test
+    void historyGivesTheCheckInsOfEachDayOfTheRange() {
+        Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+
+        History history = water.historyDuring(WEEK, List.of(
+                count(water, SATURDAY, 2),
+                count(piano, SATURDAY, 1),
+                count(water, MONDAY, 3),
+                count(water, PREVIOUS_SUNDAY, 1)));
+
+        assertThat(history.days()).containsExactly(count(water, MONDAY, 3), count(water, SATURDAY, 2));
+    }
+
+    @Test
+    void historyGivesEachDayOfADailyHabitFromItsFirstCheckIn() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        // Monday and Tuesday come before the first check-in: the habit was not followed yet.
+        LocalDate wednesday = MONDAY.plusDays(2);
+
+        History history = piano.historyDuring(
+                WEEK, List.of(count(piano, wednesday, 1), count(piano, SATURDAY, 1)));
+
+        assertThat(history.periods())
+                .extracting(summary -> summary.period().start(), PeriodSummary::done, PeriodSummary::isCompleted)
+                .containsExactly(
+                        tuple(wednesday, 1, true),
+                        tuple(wednesday.plusDays(1), 0, false),
+                        tuple(wednesday.plusDays(2), 0, false),
+                        tuple(SATURDAY, 1, true),
+                        tuple(SATURDAY.plusDays(1), 0, false));
+    }
+
+    @Test
+    void historyCountsWholePeriodsEvenBeyondTheRange() {
+        Habit singing = Habit.create(owner, "Sing", Frequency.weekly(2));
+        // From Wednesday: the week started on Monday, with a check-in.
+        DateRange fromWednesday = new DateRange(MONDAY.plusDays(2), SATURDAY);
+
+        History history = singing.historyDuring(
+                fromWednesday, List.of(count(singing, MONDAY, 1), count(singing, SATURDAY, 1)));
+
+        assertThat(history.periods()).containsExactly(new PeriodSummary(WEEK, 2, 2));
+        assertThat(history.days()).containsExactly(count(singing, SATURDAY, 1));
+    }
+
+    @Test
+    void historyStartsWithThePeriodOfTheFirstCheckIn() {
+        Habit singing = Habit.create(owner, "Sing", Frequency.weekly(1));
+        DateRange twoWeeks = new DateRange(MONDAY.minusWeeks(1), MONDAY.plusDays(6));
+
+        History history = singing.historyDuring(twoWeeks, List.of(count(singing, SATURDAY, 1)));
+
+        assertThat(history.periods()).containsExactly(new PeriodSummary(WEEK, 1, 1));
+    }
+
+    @Test
+    void historyIsEmptyWithoutCheckIns() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
+
+        History history = piano.historyDuring(WEEK, List.of(count(water, MONDAY, 3)));
+
+        assertThat(history.days()).isEmpty();
+        assertThat(history.periods()).isEmpty();
+    }
+
+    @Test
+    void historyJudgesPeriodsWithTheCurrentFrequency() {
+        Habit singing = Habit.create(owner, "Sing", Frequency.weekly(2));
+        List<CheckInCount> checkIns = List.of(count(singing, MONDAY, 1));
+
+        assertThat(singing.historyDuring(WEEK, checkIns).periods())
+                .extracting(PeriodSummary::isCompleted)
+                .containsExactly(false);
+
+        singing.changeFrequency(Frequency.weekly(1));
+
+        assertThat(singing.historyDuring(WEEK, checkIns).periods())
+                .extracting(PeriodSummary::isCompleted)
+                .containsExactly(true);
     }
 
     @Test

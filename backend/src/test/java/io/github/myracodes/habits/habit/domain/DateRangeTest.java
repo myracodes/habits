@@ -1,6 +1,7 @@
 package io.github.myracodes.habits.habit.domain;
 
 import static java.time.Month.DECEMBER;
+import static java.time.Month.JANUARY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -45,6 +46,15 @@ class DateRangeTest {
         DateRange wednesday = new DateRange(MONDAY.plusDays(2), MONDAY.plusDays(2));
 
         assertThat(week.spanWith(wednesday)).isEqualTo(week);
+    }
+
+    @Test
+    void lengthCountsBothEnds() {
+        assertThat(week.length()).isEqualTo(7);
+        assertThat(new DateRange(MONDAY, MONDAY).length()).isEqualTo(1);
+        assertThat(new DateRange(LocalDate.of(2028, JANUARY, 1), LocalDate.of(2028, DECEMBER, 31)).length())
+                .as("a leap year")
+                .isEqualTo(366);
     }
 
     @Test

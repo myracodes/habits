@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -18,6 +19,10 @@ import java.util.stream.Collectors;
 public class Habit {
 
     public static final int MAX_NAME_LENGTH = 100;
+
+    /** The order in which habits are listed: by name, ignoring case. */
+    public static final Comparator<Habit> BY_NAME =
+            Comparator.comparing(Habit::getName, String.CASE_INSENSITIVE_ORDER);
 
     private final HabitId id;
     private final UserId ownerId;
@@ -157,6 +162,39 @@ public class Habit {
                 totalCheckIns,
                 points(current, checkInsPerDay),
                 Badge.earned(frequency.cadence(), bestStreak, totalCheckIns));
+    }
+
+    /**
+     * What this habit did during the range, read from {@code checkInsPerDay}: its check-ins day by day,
+     * and the result of each period that overlaps the range. A period is counted whole, even when it
+     * starts before the range or ends after it, and judged with the current frequency, as for
+     * {@link #streak}.
+     *
+     * <p>Periods before the one of the first check-in are left out: the habit was not followed yet,
+     * rather than missed.
+     */
+    public History historyDuring(DateRange range, Collection<CheckInCount> checkInsPerDay) {
+        List<CheckInCount> ownCheckIns = checkInsPerDay.stream()
+                .filter(count -> count.habitId().equals(id))
+                .toList();
+        // Empty without check-ins, like undefined in TypeScript, but the type says so.
+        Optional<LocalDate> firstCheckIn = ownCheckIns.stream()
+                .map(CheckInCount::date)
+                .min(Comparator.naturalOrder());
+        if (firstCheckIn.isEmpty()) {
+            return new History(List.of(), List.of());
+        }
+        List<CheckInCount> days = ownCheckIns.stream()
+                .filter(count -> range.contains(count.date()))
+                .sorted(Comparator.comparing(CheckInCount::date))
+                .toList();
+        Map<DateRange, Integer> donePerPeriod = donePerPeriod(checkInsPerDay);
+        List<PeriodSummary> periods = frequency.cadence().periodsOverlapping(range).stream()
+                .filter(period -> !period.end().isBefore(firstCheckIn.get()))
+                .map(period -> new PeriodSummary(
+                        period, donePerPeriod.getOrDefault(period, 0), frequency.times()))
+                .toList();
+        return new History(days, periods);
     }
 
     /** A map from each period to the number of check-ins of this habit, like a "group by" in SQL. */

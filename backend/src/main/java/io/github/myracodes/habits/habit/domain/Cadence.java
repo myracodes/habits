@@ -7,7 +7,9 @@ import static java.time.temporal.TemporalAdjusters.nextOrSame;
 import static java.time.temporal.TemporalAdjusters.previousOrSame;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * The period over which a habit's target is counted, then starts again from zero.
@@ -33,6 +35,24 @@ public enum Cadence {
     /** Returns the period of this cadence that ends just before the given one starts. */
     public DateRange periodBefore(DateRange period) {
         return periodContaining(period.start().minusDays(1));
+    }
+
+    /** Returns the period of this cadence that starts just after the given one ends. */
+    public DateRange periodAfter(DateRange period) {
+        return periodContaining(period.end().plusDays(1));
+    }
+
+    /**
+     * Returns the periods of this cadence that overlap the range, oldest first. They are whole
+     * periods: the first one may start before the range, the last one may end after it.
+     */
+    public List<DateRange> periodsOverlapping(DateRange range) {
+        // Like a for loop: a first period, a condition to go on, and how to get the next period.
+        return Stream.iterate(
+                        periodContaining(range.start()),
+                        period -> !period.start().isAfter(range.end()),
+                        this::periodAfter)
+                .toList();
     }
 
 }

@@ -1,6 +1,7 @@
 package io.github.myracodes.habits.habit.domain;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 /**
@@ -18,6 +19,11 @@ public record DateRange(LocalDate start, LocalDate end) {
 
     public boolean contains(LocalDate day) {
         return !day.isBefore(start) && !day.isAfter(end);
+    }
+
+    /** The number of days in this range, both ends included: 7 for a week. */
+    public long length() {
+        return ChronoUnit.DAYS.between(start, end) + 1;
     }
 
     /** Returns the smallest range that covers both this range and the other one. */

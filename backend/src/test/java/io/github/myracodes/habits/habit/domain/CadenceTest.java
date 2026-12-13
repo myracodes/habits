@@ -1,8 +1,12 @@
 package io.github.myracodes.habits.habit.domain;
 
+import static io.github.myracodes.habits.habit.domain.Cadence.DAILY;
+import static io.github.myracodes.habits.habit.domain.Cadence.MONTHLY;
+import static io.github.myracodes.habits.habit.domain.Cadence.WEEKLY;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -35,6 +39,53 @@ class CadenceTest {
             LocalDate expectedStart, LocalDate expectedEnd) {
         assertThat(cadence.periodBefore(new DateRange(start, end)))
                 .isEqualTo(new DateRange(expectedStart, expectedEnd));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(textBlock = """
+            'the day after a day',                    DAILY,   2026-12-12, 2026-12-12, 2026-12-13, 2026-12-13
+            'the week after a week',                  WEEKLY,  2026-12-07, 2026-12-13, 2026-12-14, 2026-12-20
+            'the month after, with its own length',   MONTHLY, 2026-01-01, 2026-01-31, 2026-02-01, 2026-02-28
+            'the period after can be in another year', MONTHLY, 2026-12-01, 2026-12-31, 2027-01-01, 2027-01-31
+            """)
+    void findsThePeriodAfterAPeriod(String description, Cadence cadence, LocalDate start, LocalDate end,
+            LocalDate expectedStart, LocalDate expectedEnd) {
+        assertThat(cadence.periodAfter(new DateRange(start, end)))
+                .isEqualTo(new DateRange(expectedStart, expectedEnd));
+    }
+
+    @Test
+    void theDailyPeriodsOfARangeAreItsDays() {
+        assertThat(DAILY.periodsOverlapping(range("2026-12-07", "2026-12-09"))).containsExactly(
+                range("2026-12-07", "2026-12-07"),
+                range("2026-12-08", "2026-12-08"),
+                range("2026-12-09", "2026-12-09"));
+    }
+
+    @Test
+    void theWeeklyPeriodsOfARangeAreWholeWeeks() {
+        // From a Wednesday to the next Tuesday.
+        assertThat(WEEKLY.periodsOverlapping(range("2026-12-09", "2026-12-15"))).containsExactly(
+                range("2026-12-07", "2026-12-13"),
+                range("2026-12-14", "2026-12-20"));
+    }
+
+    @Test
+    void theMonthlyPeriodsOfARangeAreWholeMonths() {
+        assertThat(MONTHLY.periodsOverlapping(range("2026-12-15", "2027-02-10"))).containsExactly(
+                range("2026-12-01", "2026-12-31"),
+                range("2027-01-01", "2027-01-31"),
+                range("2027-02-01", "2027-02-28"));
+    }
+
+    @Test
+    void aRangeInsideAPeriodOverlapsThatPeriodOnly() {
+        assertThat(MONTHLY.periodsOverlapping(range("2026-12-07", "2026-12-13")))
+                .containsExactly(range("2026-12-01", "2026-12-31"));
+    }
+
+    private static DateRange range(String start, String end) {
+        return new DateRange(LocalDate.parse(start), LocalDate.parse(end));
     }
 
 }

@@ -12,7 +12,6 @@ import io.github.myracodes.habits.habit.domain.HabitId;
 import io.github.myracodes.habits.habit.domain.Progress;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -37,7 +36,7 @@ public class GetDayOverviewUseCase {
         // The whole history, for the achievements: one count per habit and day, a few thousand after years.
         List<CheckInCount> history = checkIns.countPerDay(habitIds);
         List<HabitProgress> lines = userHabits.stream()
-                .sorted(Comparator.comparing(Habit::getName, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Habit.BY_NAME)
                 .map(habit -> {
                     Progress progress = habit.progressOn(day, recentCheckIns);
                     return new HabitProgress(habit, progress, habit.achievementsUpTo(progress, history));

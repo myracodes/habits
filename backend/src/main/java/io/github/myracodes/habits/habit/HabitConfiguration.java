@@ -6,6 +6,7 @@ import io.github.myracodes.habits.habit.application.CheckInHabitUseCase;
 import io.github.myracodes.habits.habit.application.DeleteHabitUseCase;
 import io.github.myracodes.habits.habit.application.GetDayOverviewUseCase;
 import io.github.myracodes.habits.habit.application.GetHabitUseCase;
+import io.github.myracodes.habits.habit.application.GetHistoryUseCase;
 import io.github.myracodes.habits.habit.application.SaveHabitUseCase;
 import io.github.myracodes.habits.habit.application.UndoCheckInUseCase;
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
@@ -59,6 +60,11 @@ public class HabitConfiguration {
     @Bean
     public GetDayOverviewUseCase getDayOverviewUseCase(HabitRepository habits, CheckInRepository checkIns) {
         return new GetDayOverviewUseCase(habits, checkIns);
+    }
+
+    @Bean
+    public GetHistoryUseCase getHistoryUseCase(HabitRepository habits, CheckInRepository checkIns) {
+        return new GetHistoryUseCase(habits, checkIns);
     }
 
 }

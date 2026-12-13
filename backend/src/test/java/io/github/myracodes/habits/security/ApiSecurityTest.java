@@ -25,6 +25,7 @@ class ApiSecurityTest {
     @ParameterizedTest
     @CsvSource({
             "GET, /api/days/2026-12-12",
+            "GET, /api/history?from=2026-12-07&to=2026-12-13",
             "GET, /api/habits/" + SOME_ID,
             "PUT, /api/habits/" + SOME_ID,
             "DELETE, /api/habits/" + SOME_ID,
