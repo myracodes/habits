@@ -115,12 +115,12 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 
 ```
 frontend/src/app
-├── <feature>/      a screen and its components, e.g. today/, week/, month/, habit-form/
+├── <feature>/      a screen and its components, e.g. today/, week/, month/, year/, habit-form/
 ├── auth/           sign-in: the Auth port and its adapters, the sign-in page, the guards, the token interceptor
 ├── habits/         the data: JSON shapes (interfaces), API calls, stores and outbox, rules for the phone
 │   └── testing.ts  test data shared by the tests, never imported by the app
-├── tabs/           the tab bar at the bottom, around the pages it opens (Today, Week, Month...)
-└── shared/         reusable pieces: components (progress ring), helpers (local date), storage on the phone, styles shared by the dashboards
+├── tabs/           the tab bar at the bottom, around the pages it opens (Today, Week, Month, Year)
+└── shared/         reusable pieces: components (progress ring, dashboard header, colour legend), helpers (local date, dashboard history), storage on the phone, styles shared by the dashboards
 ```
 
 - Modern Angular: standalone components, signals (`signal`, `computed`, `input()`), `inject()`, built-in control flow (`@if`, `@for`). Zoneless and OnPush are the defaults: state that the template shows lives in signals.
@@ -131,7 +131,7 @@ frontend/src/app
 - Today and the sign-in page are in the first download. The other pages are lazy-loaded (`loadComponent`) and preloaded just after the app starts (`PreloadAllModules`): the app opens faster, and the pages are there even if the network goes.
 - The app never waits for the server. Pages read and change habits through `HabitStore`. Every change (check-in, undo, habit saved or deleted) is a plain-data `Change` (`habits/changes.ts`) added to the `Outbox`, which saves it on the phone and sends it one at a time, in order.
 - What is shown is computed: the server's last answer (saved on the phone), plus the changes the server confirmed since, plus the changes still waiting. Applying a change must stay idempotent: applying it twice gives the same result as once.
-- The dashboards read the history through `HistoryStore`: the server's last answer for each range of days, saved on the phone, with the current period of each habit taken from `HabitStore` (`withCurrentPeriods`). Days before the current periods cannot change in the app, so the server's answer stays right for them.
+- The dashboards read the history through `HistoryStore`: the server's last answer for each range of days, saved on the phone, with the current period of each habit taken from `HabitStore` (`withCurrentPeriods`). Days before the current periods cannot change in the app, so the server's answer stays right for them. Each dashboard gets its range's history with `dashboardHistory(range)`, which asks the server again whenever the range changes.
 - A change the server cannot get (no network, 5xx, 401, 408, 429) waits and is sent again later. 401 means the token could not be renewed yet, e.g. offline. A change the server refuses (other 4xx) is dropped, which takes it back, with a message.
 - The rules used on the phone (`habit-progress.ts`, `period.ts`, `day-overview.ts`, `experience.ts`, `badges.ts`, `history.ts`) mirror the backend's (`Progress`, `Habit.streak`, `Habit.bestStreak`, `Habit.totalCheckIns`, `Habit.points`, `Habit.historyDuring`, `Experience`, `Badge`, `Cadence`, `GetDayOverviewUseCase`); the server's answers stay the reference.
 - Data kept on the phone go through the `LocalStore` port (`shared/local-store.ts`): `IndexedDbStore` in the app (wired in `app.config.ts`), `MemoryStore` in the tests. Both pass the same contract tests (`local-store.contract.ts`, excluded from the app build). Saved values are plain data, never functions or class instances.
