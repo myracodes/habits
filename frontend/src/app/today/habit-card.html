@@ -1,6 +1,15 @@
 <!-- Written once, shown inside the button or inside the link. -->
 <ng-template #summary>
-    <app-progress-ring [done]="habit().progress.done" [target]="habit().progress.target" />
+    <span class="ring">
+        <app-progress-ring [done]="habit().progress.done" [target]="habit().progress.target" />
+        @if (celebrating()) {
+            <span class="confetti" aria-hidden="true">
+                @for (piece of confetti; track piece) {
+                    <span class="piece"></span>
+                }
+            </span>
+        }
+    </span>
     <span class="text">
         <span class="name">{{ habit().name }}</span>
         <span class="details"
@@ -26,7 +35,7 @@
         <span class="chevron" aria-hidden="true">›</span>
     </a>
 } @else {
-    <button class="main" type="button" (click)="checkIn.emit()">
+    <button class="main" type="button" (click)="tap()">
         <span class="visually-hidden">Check in:</span>
         <ng-container [ngTemplateOutlet]="summary" />
     </button>
@@ -41,3 +50,10 @@
         </button>
     }
 }
+
+<!-- The confetti, for screen readers. Always there: a live region only speaks of what changes in it. -->
+<span class="visually-hidden" role="status">
+    @if (celebrating()) {
+        {{ completed() }}
+    }
+</span>

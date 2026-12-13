@@ -41,6 +41,11 @@ function inARow(count: number, cadence: Cadence): string {
     return `${count} ${count === 1 ? period : `${period}s`} in a row`;
 }
 
+/** Said when a check-in completes the current period: "Drink water: done today!". */
+export function completedLabel({ name, frequency }: HabitProgress): string {
+    return `${name}: done ${CURRENT_PERIOD[frequency.cadence]}!`;
+}
+
 /** Progress over the current period: "2 of 3 today", "1 of 1 this week". */
 export function progressLabel({ frequency, progress }: HabitProgress): string {
     return `${progress.done} of ${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`;

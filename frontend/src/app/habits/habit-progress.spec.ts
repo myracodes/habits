@@ -2,6 +2,7 @@ import { earnedBadges } from "./badges";
 import { pointsFor } from "./experience";
 import { CheckIn, HabitProgress } from "./habit";
 import {
+    completesPeriod,
     EarnedBefore,
     earnedBefore,
     lastCheckIn,
@@ -290,6 +291,22 @@ describe("habit progress on the phone", () => {
                     after(before, singing(checkInOn("2026-12-07"), checkInOn("2026-12-08"))),
                 ),
             ).toEqual(before);
+        });
+    });
+
+    describe("completesPeriod", () => {
+        it("is true for the check-in that reaches the target", () => {
+            expect(completesPeriod(singing(checkInOn("2026-12-07")))).toBe(true);
+        });
+
+        it("is false for a check-in still short of the target", () => {
+            expect(completesPeriod(singing())).toBe(false);
+        });
+
+        it("is false once the target is reached: the period is completed once", () => {
+            expect(completesPeriod(singing(checkInOn("2026-12-07"), checkInOn("2026-12-08")))).toBe(
+                false,
+            );
         });
     });
 

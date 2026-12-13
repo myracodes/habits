@@ -1,5 +1,11 @@
 import { Cadence, HabitProgress } from "./habit";
-import { badgeLabel, frequencyLabel, progressLabel, streakLabel } from "./habit-labels";
+import {
+    badgeLabel,
+    completedLabel,
+    frequencyLabel,
+    progressLabel,
+    streakLabel,
+} from "./habit-labels";
 
 describe("frequencyLabel", () => {
     it.each([
@@ -44,6 +50,14 @@ describe("progressLabel", () => {
 
     it("shows check-ins beyond the target", () => {
         expect(progressLabel(habit(4, 3, "DAILY"))).toBe("4 of 3 today");
+    });
+});
+
+describe("completedLabel", () => {
+    it("names the habit and the period completed", () => {
+        expect(completedLabel(habit(3, 3, "DAILY"))).toBe("Drink water: done today!");
+        expect(completedLabel(habit(2, 2, "WEEKLY"))).toBe("Drink water: done this week!");
+        expect(completedLabel(habit(1, 1, "MONTHLY"))).toBe("Drink water: done this month!");
     });
 });
 

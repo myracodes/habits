@@ -73,6 +73,11 @@ export function withoutCheckIn(habit: HabitProgress, checkInId: string): HabitPr
     );
 }
 
+/** Whether one more check-in reaches the target of the current period: the moment to celebrate. */
+export function completesPeriod({ progress }: HabitProgress): boolean {
+    return !progress.completed && progress.done + 1 >= progress.target;
+}
+
 /** The check-in that "undo" removes: the most recent one of the period. */
 export function lastCheckIn(habit: HabitProgress): CheckIn | undefined {
     return habit.progress.checkIns.at(-1);
