@@ -2,14 +2,17 @@ package io.github.myracodes.habits.habit.adapter.out.memory;
 
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.domain.CheckIn;
+import io.github.myracodes.habits.habit.domain.CheckInCount;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.HabitId;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Test adapter for the {@link CheckInRepository} port that keeps check-ins in memory.
@@ -29,6 +32,22 @@ public class InMemoryCheckInRepository implements CheckInRepository {
         return checkInsById.values().stream()
                 .filter(checkIn -> habitIds.contains(checkIn.habitId()))
                 .filter(checkIn -> range.contains(checkIn.date()))
+                .toList();
+    }
+
+    @Override
+    public List<CheckInCount> countPerDay(Collection<HabitId> habitIds) {
+        // A record declared inside a method: a key made of two values, with equals and hashCode for free.
+        record HabitAndDay(HabitId habitId, LocalDate date) {
+        }
+        Map<HabitAndDay, Long> counts = checkInsById.values().stream()
+                .filter(checkIn -> habitIds.contains(checkIn.habitId()))
+                .collect(Collectors.groupingBy(
+                        checkIn -> new HabitAndDay(checkIn.habitId(), checkIn.date()),
+                        Collectors.counting()));
+        return counts.entrySet().stream()
+                .map(entry -> new CheckInCount(
+                        entry.getKey().habitId(), entry.getKey().date(), Math.toIntExact(entry.getValue())))
                 .toList();
     }
 

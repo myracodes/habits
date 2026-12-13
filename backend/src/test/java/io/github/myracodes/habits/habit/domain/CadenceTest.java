@@ -24,4 +24,17 @@ class CadenceTest {
         assertThat(cadence.periodContaining(day)).isEqualTo(new DateRange(expectedStart, expectedEnd));
     }
 
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(textBlock = """
+            'the day before a day',                    DAILY,   2026-12-12, 2026-12-12, 2026-12-11, 2026-12-11
+            'the week before a week',                  WEEKLY,  2026-12-07, 2026-12-13, 2026-11-30, 2026-12-06
+            'the month before, with its own length',   MONTHLY, 2026-03-01, 2026-03-31, 2026-02-01, 2026-02-28
+            'the period before can be in another year', MONTHLY, 2027-01-01, 2027-01-31, 2026-12-01, 2026-12-31
+            """)
+    void findsThePeriodBeforeAPeriod(String description, Cadence cadence, LocalDate start, LocalDate end,
+            LocalDate expectedStart, LocalDate expectedEnd) {
+        assertThat(cadence.periodBefore(new DateRange(start, end)))
+                .isEqualTo(new DateRange(expectedStart, expectedEnd));
+    }
+
 }

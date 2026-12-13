@@ -30,4 +30,9 @@ public enum Cadence {
         };
     }
 
+    /** Returns the period of this cadence that ends just before the given one starts. */
+    public DateRange periodBefore(DateRange period) {
+        return periodContaining(period.start().minusDays(1));
+    }
+
 }

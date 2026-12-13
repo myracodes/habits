@@ -3,6 +3,7 @@ package io.github.myracodes.habits.habit.application;
 import static java.time.Month.DECEMBER;
 import static java.time.Month.NOVEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
@@ -71,6 +72,24 @@ class GetDayOverviewUseCaseTest {
         List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
 
         assertThat(overview.getFirst().progress().isCompleted()).isTrue();
+    }
+
+    @Test
+    void givesTheStreakOfEachHabit() {
+        Habit piano = Habit.create(user, "Piano", Frequency.daily(1));
+        Habit exercise = Habit.create(user, "Exercise", Frequency.daily(1));
+        habits.save(piano);
+        habits.save(exercise);
+        // Six days in a row, from 26 November: before the week and the month of the day, the whole history counts.
+        TUESDAY_DECEMBER_1.minusDays(5)
+                .datesUntil(TUESDAY_DECEMBER_1.plusDays(1))
+                .forEach(day -> checkIn(piano, day));
+
+        List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+
+        assertThat(overview)
+                .extracting(line -> line.habit().getName(), HabitProgress::streak)
+                .containsExactly(tuple("Exercise", 0), tuple("Piano", 6));
     }
 
     @Test

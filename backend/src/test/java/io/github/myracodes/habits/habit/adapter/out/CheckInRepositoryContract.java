@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import io.github.myracodes.habits.habit.domain.CheckIn;
+import io.github.myracodes.habits.habit.domain.CheckInCount;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.Frequency;
@@ -102,6 +103,40 @@ public abstract class CheckInRepositoryContract {
         checkIns().save(checkInOn(MONDAY));
 
         assertThat(checkIns().findWithin(List.of(), WEEK)).isEmpty();
+    }
+
+    @Test
+    void countPerDayCountsTheCheckInsOfEachHabitOnEachDay() {
+        Habit otherHabit = Habit.create(owner, "Exercise", Frequency.daily(1));
+        habits().save(otherHabit);
+        checkIns().save(checkInOn(MONDAY));
+        checkIns().save(checkInOn(MONDAY));
+        checkIns().save(checkInOn(SUNDAY.plusDays(30)));
+        checkIns().save(new CheckIn(CheckInId.newId(), otherHabit.getId(), MONDAY));
+
+        assertThat(checkIns().countPerDay(List.of(habit.getId(), otherHabit.getId())))
+                .containsExactlyInAnyOrder(
+                        new CheckInCount(habit.getId(), MONDAY, 2),
+                        new CheckInCount(habit.getId(), SUNDAY.plusDays(30), 1),
+                        new CheckInCount(otherHabit.getId(), MONDAY, 1));
+    }
+
+    @Test
+    void countPerDayIncludesOnlyTheGivenHabits() {
+        Habit notAsked = Habit.create(owner, "Piano", Frequency.daily(1));
+        habits().save(notAsked);
+        checkIns().save(checkInOn(MONDAY));
+        checkIns().save(new CheckIn(CheckInId.newId(), notAsked.getId(), MONDAY));
+
+        assertThat(checkIns().countPerDay(List.of(habit.getId())))
+                .containsExactly(new CheckInCount(habit.getId(), MONDAY, 1));
+    }
+
+    @Test
+    void countPerDayFindsNothingWithoutHabits() {
+        checkIns().save(checkInOn(MONDAY));
+
+        assertThat(checkIns().countPerDay(List.of())).isEmpty();
     }
 
     @Test

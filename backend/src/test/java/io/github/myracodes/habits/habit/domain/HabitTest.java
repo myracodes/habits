@@ -8,6 +8,7 @@ import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -112,6 +113,90 @@ class HabitTest {
     }
 
     @Test
+    void streakCountsTheCompletedDaysInARowBeforeToday() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        List<CheckInCount> history = List.of(
+                count(piano, MONDAY, 1),
+                count(piano, SATURDAY.minusDays(3), 1),
+                count(piano, SATURDAY.minusDays(2), 1),
+                count(piano, SATURDAY.minusDays(1), 1));
+
+        // Not done yet today: the day is not over, so the streak is not broken.
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history)).isEqualTo(3);
+    }
+
+    @Test
+    void streakIncludesTheCurrentPeriodOnceCompleted() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        List<CheckInCount> history = List.of(count(piano, SATURDAY.minusDays(1), 1));
+
+        assertThat(piano.streak(completedOn(piano, SATURDAY), history)).isEqualTo(2);
+    }
+
+    @Test
+    void streakStartsAgainAfterAMissedPeriod() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        List<CheckInCount> history = List.of(count(piano, SATURDAY.minusDays(2), 1));
+
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history)).isZero();
+        assertThat(piano.streak(completedOn(piano, SATURDAY), history)).isEqualTo(1);
+    }
+
+    @Test
+    void aPeriodBelowTheTargetBreaksTheStreak() {
+        Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
+        List<CheckInCount> history = List.of(
+                count(water, SATURDAY.minusDays(3), 3),
+                count(water, SATURDAY.minusDays(2), 2),
+                count(water, SATURDAY.minusDays(1), 4));
+
+        assertThat(water.streak(notStartedOn(water, SATURDAY), history)).isEqualTo(1);
+    }
+
+    @Test
+    void weeklyStreakAddsUpTheCheckInsOfEachWeek() {
+        Habit singing = Habit.create(owner, "Sing", Frequency.weekly(2));
+        List<CheckInCount> history = List.of(
+                // Week of 30 November: twice, on two days.
+                count(singing, PREVIOUS_SUNDAY.minusDays(5), 1),
+                count(singing, PREVIOUS_SUNDAY, 1),
+                // Week of 23 November: twice on the same day.
+                count(singing, PREVIOUS_SUNDAY.minusDays(9), 2),
+                // Week of 16 November: once only.
+                count(singing, PREVIOUS_SUNDAY.minusDays(14), 1));
+
+        assertThat(singing.streak(notStartedOn(singing, SATURDAY), history)).isEqualTo(2);
+    }
+
+    @Test
+    void streakTakesTheCurrentPeriodFromItsProgressOnly() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        // The history may already hold today's check-ins: the progress given is the reference.
+        List<CheckInCount> history = List.of(count(piano, SATURDAY, 1), count(piano, SATURDAY.minusDays(1), 1));
+
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history)).isEqualTo(1);
+    }
+
+    @Test
+    void streakIgnoresCheckInsOfOtherHabits() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        Habit sport = Habit.create(owner, "Exercise", Frequency.daily(1));
+        List<CheckInCount> history = List.of(count(sport, SATURDAY.minusDays(1), 1));
+
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history)).isZero();
+    }
+
+    @Test
+    void streakJudgesPastPeriodsWithTheCurrentFrequency() {
+        Habit water = Habit.create(owner, "Drink water", Frequency.daily(1));
+        List<CheckInCount> history = List.of(count(water, SATURDAY.minusDays(1), 1));
+
+        water.changeFrequency(Frequency.daily(2));
+
+        assertThat(water.streak(notStartedOn(water, SATURDAY), history)).isZero();
+    }
+
+    @Test
     void habitsWithTheSameIdAreEqual() {
         HabitId id = HabitId.newId();
 
@@ -137,6 +222,21 @@ class HabitTest {
 
     private static CheckIn checkIn(Habit habit, LocalDate date) {
         return new CheckIn(CheckInId.newId(), habit.getId(), date);
+    }
+
+    private static CheckInCount count(Habit habit, LocalDate date, int count) {
+        return new CheckInCount(habit.getId(), date, count);
+    }
+
+    private static Progress notStartedOn(Habit habit, LocalDate day) {
+        return habit.progressOn(day, List.of());
+    }
+
+    private static Progress completedOn(Habit habit, LocalDate day) {
+        List<CheckIn> checkIns = Stream.generate(() -> checkIn(habit, day))
+                .limit(habit.getFrequency().times())
+                .toList();
+        return habit.progressOn(day, checkIns);
     }
 
 }

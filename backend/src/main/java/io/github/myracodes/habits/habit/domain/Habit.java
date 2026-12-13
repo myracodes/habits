@@ -4,7 +4,9 @@ import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Something a user wants to do regularly, e.g. "Piano" once a day.
@@ -72,6 +74,33 @@ public class Habit {
                 .filter(checkIn -> period.contains(checkIn.date()))
                 .toList();
         return new Progress(period, checkInsInPeriod, frequency.times());
+    }
+
+    /**
+     * Number of periods in a row where the target was reached, up to the period of {@code current}.
+     *
+     * <p>That period only counts once completed. Until then, it does not break the streak: there is
+     * still time to reach the target. Earlier periods are read from {@code checkInsPerDay}, and judged
+     * with the current frequency, as the habit does not keep its former ones.
+     *
+     * <p>{@code current} is the progress given by {@link #progressOn}: the streak always agrees with it.
+     */
+    public int streak(Progress current, Collection<CheckInCount> checkInsPerDay) {
+        Cadence cadence = frequency.cadence();
+        // A map from each period to its number of check-ins, like a "group by" in SQL.
+        Map<DateRange, Integer> donePerPeriod = checkInsPerDay.stream()
+                .filter(count -> count.habitId().equals(id))
+                .collect(Collectors.groupingBy(
+                        count -> cadence.periodContaining(count.date()),
+                        Collectors.summingInt(CheckInCount::count)));
+        int streak = current.isCompleted() ? 1 : 0;
+        DateRange period = cadence.periodBefore(current.period());
+        // Stops at the first missed period. There always is one: the period before the first check-in.
+        while (donePerPeriod.getOrDefault(period, 0) >= frequency.times()) {
+            streak++;
+            period = cadence.periodBefore(period);
+        }
+        return streak;
     }
 
     private static String validName(String name) {

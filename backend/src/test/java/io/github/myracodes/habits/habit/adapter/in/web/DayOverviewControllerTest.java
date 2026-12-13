@@ -49,6 +49,23 @@ class DayOverviewControllerTest {
     }
 
     @Test
+    void givesTheStreakOfEachHabit() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+        checkIn(habitId, "2026-12-10");
+        checkIn(habitId, "2026-12-11");
+        checkIn(habitId, "2026-12-12");
+
+        assertThat(mvc.get().uri("/api/days/2026-12-12").with(user))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.habits[0].streak")
+                .isEqualTo(3);
+    }
+
+    @Test
     void givesOnlyTheHabitsOfTheSignedInUser() {
         putHabit(user, UUID.randomUUID(), """
                 {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}

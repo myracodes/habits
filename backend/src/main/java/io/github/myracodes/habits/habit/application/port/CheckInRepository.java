@@ -1,6 +1,7 @@
 package io.github.myracodes.habits.habit.application.port;
 
 import io.github.myracodes.habits.habit.domain.CheckIn;
+import io.github.myracodes.habits.habit.domain.CheckInCount;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.HabitId;
@@ -17,6 +18,12 @@ public interface CheckInRepository {
 
     /** Check-ins of these habits whose date is within the range. */
     List<CheckIn> findWithin(Collection<HabitId> habitIds, DateRange range);
+
+    /**
+     * How many times each of these habits was checked in, on each day it was: their whole history,
+     * one count per habit and day.
+     */
+    List<CheckInCount> countPerDay(Collection<HabitId> habitIds);
 
     void save(CheckIn checkIn);
 
