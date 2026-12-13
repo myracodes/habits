@@ -63,7 +63,8 @@ The app never waits for the server, which may be asleep or out of reach:
 - the last known habits are saved on the phone (IndexedDB) and shown as soon as the app opens;
 - every change is shown at once, then sent by an outbox: saved on the phone, sent one at a time and in order, and tried again until the server can be reached, even after the app was closed;
 - what is shown is the server's last answer, plus the changes it confirmed since, plus the changes still waiting. Each change can be applied twice without being counted twice;
-- the phone applies the server's rules too, streaks, points and badges included: a check-in that completes the day adds one to the streak, its points to the level and a badge if one is reached, at once.
+- the phone applies the server's rules too, streaks, points and badges included: a check-in that completes the day adds one to the streak, its points to the level and a badge if one is reached, at once;
+- the dashboards show the server's last answer for each range of days, also saved on the phone, with the current day, week or month of each habit taken from the phone: a check-in shows there at once, even offline.
 
 ## API
 
