@@ -2,8 +2,9 @@
     --tab-bar-height: 3.5rem;
 
     display: block;
-    // Room under the page, so that its end is not hidden behind the bar.
-    padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+    // Room under the page, so that its end is not hidden behind the bar. The page itself keeps
+    // the room of the home bar (its safe area).
+    padding-bottom: var(--tab-bar-height);
 }
 
 // Fixed at the bottom, within reach of the thumb. The safe area keeps it above the iPhone's home bar.

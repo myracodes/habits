@@ -4,12 +4,16 @@
         <meta charset="utf-8" />
         <title>Habits</title>
         <base href="/" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- viewport-fit=cover: the page knows the iPhone's safe areas (env(safe-area-inset-*)). -->
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="color-scheme" content="light dark" />
-        <!-- Browser bar colour: the background tokens of styles.scss -->
+        <!-- Colour of the browser bar, and of the status bar once installed: the background tokens of styles.scss. -->
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fffdfa" />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#16131f" />
         <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+        <!-- Installed on the home screen: name, icons, full screen. The iPhone takes its own icon. -->
+        <link rel="manifest" href="manifest.webmanifest" />
+        <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     </head>
     <body>
         <app-root></app-root>

@@ -1,6 +1,10 @@
-// Phone-sized column, centred on larger screens.
+// Phone-sized column, centred on larger screens. The safe areas keep the content clear of what
+// the iPhone draws over the page: the status bar, the home bar, the notch when it is turned.
 .page {
     max-width: 32rem;
     margin: 0 auto;
-    padding: var(--space-l) var(--space-m);
+    padding: calc(var(--space-l) + env(safe-area-inset-top))
+        calc(var(--space-m) + env(safe-area-inset-right))
+        calc(var(--space-l) + env(safe-area-inset-bottom))
+        calc(var(--space-m) + env(safe-area-inset-left));
 }

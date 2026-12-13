@@ -1,11 +1,19 @@
 import { provideHttpClient, withInterceptors } from "@angular/common/http";
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from "@angular/core";
+import {
+    ApplicationConfig,
+    inject,
+    isDevMode,
+    provideAppInitializer,
+    provideBrowserGlobalErrorListeners,
+} from "@angular/core";
 import {
     PreloadAllModules,
     provideRouter,
     withComponentInputBinding,
     withPreloading,
 } from "@angular/router";
+import { provideServiceWorker } from "@angular/service-worker";
+import { AppUpdates } from "./app-updates";
 import { routes } from "./app.routes";
 import { Auth } from "./auth/auth";
 import { authInterceptor } from "./auth/auth-interceptor";
@@ -18,6 +26,14 @@ export const appConfig: ApplicationConfig = {
         provideBrowserGlobalErrorListeners(),
         provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
         provideHttpClient(withInterceptors([authInterceptor])),
+        // The app's files are kept on the phone (ngsw-config.json): it opens without network.
+        provideServiceWorker("ngsw-worker.js", {
+            // Only in the production build: with ng serve, the files change on every save.
+            enabled: !isDevMode(),
+            // Once the app has started, not to slow down its first display.
+            registrationStrategy: "registerWhenStable:30000",
+        }),
+        provideAppInitializer(() => inject(AppUpdates).watch()),
         // Which adapter implements each port, like a backend Configuration class.
         // The tests use MemoryStore and FakeAuth.
         { provide: LocalStore, useClass: IndexedDbStore },
