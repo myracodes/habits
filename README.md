@@ -90,6 +90,7 @@ Gamification rules:
 - All of them are computed from the check-ins, never stored: an undo takes them back, and a deleted habit takes its points and badges with it. Past periods are judged with the habit's current frequency.
 - In the app, the tap that completes a habit's period throws confetti, once per period. No vibration, and no animation when the phone asks for reduced motion.
 - A habit's **history** starts with the period of its first check-in: earlier periods are left out, as the habit was not followed yet, rather than counted as missed. A period is always counted whole, even when it starts before the range asked for.
+- In the app, the month calendar colours each day by the share of the daily habits completed that day: none, some, half or more, all. Weekly and monthly habits are shown apart, week by week or over the month, as one day does not tell whether they succeed.
 
 Errors use the standard [problem details](https://www.rfc-editor.org/rfc/rfc9457) format: `{"status": 400, "title": "Bad Request", "detail": "name must not be blank"}`.
 

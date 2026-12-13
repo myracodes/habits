@@ -24,7 +24,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 6d | Celebration when a habit is completed: confetti, no vibration | ✅ |
 | 7a | History API: check-ins day by day and the result of each period, over a range of days | ✅ |
 | 7b | Week dashboard, with a tab bar (Today, Week, Month, Year) and the history kept on the phone | ✅ |
-| 7c | Month dashboard: calendar coloured by the completion of daily habits | ⬜ |
+| 7c | Month dashboard: calendar coloured by the completion of daily habits | ✅ |
 | 7d | Year dashboard: one square per day | ⬜ |
 | 8 | Deployment and install on the iPhone (PWA) | ⬜ |
 | 9 | Backups | ⬜ |
@@ -71,9 +71,9 @@ The app never waits for the server: the server may be asleep (about a minute to 
 
 - [x] Day: today's habits with progress rings
 - [x] Week: 7-day grid, a ring per day, and how the week went; the weeks before too
-- [ ] Month: calendar coloured by the completion of daily habits; weekly and monthly habits shown apart, as one day does not tell whether they succeed
+- [x] Month: calendar coloured by the completion of daily habits; weekly and monthly habits shown apart, as one day does not tell whether they succeed
 - [ ] Year: heatmap with one square per day, coloured the same way
-- [ ] Tab bar at the bottom of the screen: Today, Week, Month, Year (Today and Week so far)
+- [ ] Tab bar at the bottom of the screen: Today, Week, Month, Year (Today, Week and Month so far)
 
 ### Account and security
 

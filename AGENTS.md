@@ -115,12 +115,12 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 
 ```
 frontend/src/app
-├── <feature>/      a screen and its components, e.g. today/, week/, habit-form/
+├── <feature>/      a screen and its components, e.g. today/, week/, month/, habit-form/
 ├── auth/           sign-in: the Auth port and its adapters, the sign-in page, the guards, the token interceptor
 ├── habits/         the data: JSON shapes (interfaces), API calls, stores and outbox, rules for the phone
 │   └── testing.ts  test data shared by the tests, never imported by the app
-├── tabs/           the tab bar at the bottom, around the pages it opens (Today, Week...)
-└── shared/         reusable pieces: components (progress ring), helpers (local date), storage on the phone
+├── tabs/           the tab bar at the bottom, around the pages it opens (Today, Week, Month...)
+└── shared/         reusable pieces: components (progress ring), helpers (local date), storage on the phone, styles shared by the dashboards
 ```
 
 - Modern Angular: standalone components, signals (`signal`, `computed`, `input()`), `inject()`, built-in control flow (`@if`, `@for`). Zoneless and OnPush are the defaults: state that the template shows lives in signals.
