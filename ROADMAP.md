@@ -21,7 +21,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do
 | 6a | Streaks: periods in a row where the target was reached, on the server and on the phone | ✅ |
 | 6b | Experience points (XP) and levels, on the server and on the phone | ✅ |
 | 6c | Badges for streaks and check-ins, on the server and on the phone, with a badges page | ✅ |
-| 6d | Celebration when a habit is completed | ⬜ |
+| 6d | Celebration when a habit is completed: confetti, no vibration | ✅ |
 | 7 | Dashboards: week, month, year | ⬜ |
 | 8 | Deployment and install on the iPhone (PWA) | ⬜ |
 | 9 | Backups | ⬜ |
@@ -62,7 +62,7 @@ The app never waits for the server: the server may be asleep (about a minute to 
 - [x] Streaks: number of periods in a row where the target was reached
 - [x] Experience points (XP) for each check-in, and levels
 - [x] Badges, e.g. 7 days in a row, 100 glasses of water
-- [ ] Celebration when a habit is completed: confetti, vibration
+- [x] Celebration when a habit is completed: confetti, no vibration
 
 ### Dashboards
 

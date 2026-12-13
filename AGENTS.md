@@ -144,6 +144,7 @@ frontend/src/app
 - No inline styles. Colours are theme tokens (CSS variables in `styles.scss`), never hard-coded in components. Light and dark follow the phone's setting.
 - The look follows calendor, the user's other app: pastel palette and gradients, square corners, soft shadows, a rainbow line under page titles (`.title-row`), white cards with a coloured top edge (`.card`, `--card-edge`). Pastels are for backgrounds and decorations, never for text.
 - Mobile first: one column, tap targets of at least 44px (`--control-height`), main actions at full width.
+- Animations are short and decorative: what they mean is also given in text for screen readers, and they stop when the phone asks for reduced motion (`prefers-reduced-motion`). No vibration (the user's choice).
 - Accessible colours: WCAG AAA contrast, at least 7:1 for text on the background, the surface, the pastel buttons and the background tinted by its coloured blobs. Check new colours before adding them.
 - Tests use Vitest through `ng test`. HTTP is faked with `HttpTestingController`, the phone's storage with `MemoryStore`, the sign-in with `FakeAuth` (signed in at first), the clock with `vi.setSystemTime`, timers with `vi.useFakeTimers` and `vi.advanceTimersByTimeAsync`. Tests check what the user sees (text, elements), not the component's internals.
 - Prettier formats the code (`npm run format`; on save in VS Code).

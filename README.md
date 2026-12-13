@@ -86,6 +86,7 @@ Gamification rules:
 - Each check-in brings 10 **experience points** (XP), up to the target of its period; reaching the target brings 20 more. Each **level** needs 100 points more than the one before: level 2 starts at 100 points, level 3 at 300, level 4 at 600.
 - Each habit earns **badges**: for its best streak (7, 30, 100 and 365 days in a row; 4, 12, 26 and 52 weeks; 3, 6, 12 and 24 months) and for its number of check-ins (the first one, then 10, 50, 100, 500 and 1,000). A badge earned is kept when the streak breaks, as it depends on the best streak.
 - All of them are computed from the check-ins, never stored: an undo takes them back, and a deleted habit takes its points and badges with it. Past periods are judged with the habit's current frequency.
+- In the app, the tap that completes a habit's period throws confetti, once per period. No vibration, and no animation when the phone asks for reduced motion.
 
 Errors use the standard [problem details](https://www.rfc-editor.org/rfc/rfc9457) format: `{"status": 400, "title": "Bad Request", "detail": "name must not be blank"}`.
 
