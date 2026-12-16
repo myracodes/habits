@@ -1,4 +1,5 @@
-import { Badge, Cadence, HabitProgress } from "./habit";
+import { daysOf, isDueEveryDay } from "./frequency";
+import { Badge, Cadence, DayOfWeek, Frequency, HabitProgress } from "./habit";
 import {
     CalendarDay,
     CalendarMonth,
@@ -31,6 +32,16 @@ const CURRENT_PERIOD: Record<Cadence, string> = {
     DAILY: "aujourd'hui",
     WEEKLY: "cette semaine",
     MONTHLY: "ce mois-ci",
+};
+/** The days of the week: their letter on the form's buttons, short, and in words. */
+export const DAY_NAMES: Record<DayOfWeek, { letter: string; short: string; long: string }> = {
+    MONDAY: { letter: "L", short: "lun.", long: "lundi" },
+    TUESDAY: { letter: "M", short: "mar.", long: "mardi" },
+    WEDNESDAY: { letter: "M", short: "mer.", long: "mercredi" },
+    THURSDAY: { letter: "J", short: "jeu.", long: "jeudi" },
+    FRIDAY: { letter: "V", short: "ven.", long: "vendredi" },
+    SATURDAY: { letter: "S", short: "sam.", long: "samedi" },
+    SUNDAY: { letter: "D", short: "dim.", long: "dimanche" },
 };
 const TIME: Word = { one: "fois", many: "fois" };
 const LAST_DAY = "dernier jour";
@@ -88,6 +99,29 @@ export function currentPeriodLabel(habit: HabitProgress, today: string): string 
         return CURRENT_PERIOD[cadence];
     }
     return `${CURRENT_PERIOD[cadence]} · ${left === 1 ? LAST_DAY : `${left} j restants`}`;
+}
+
+/** The days of a habit due on some days only: "le dimanche", "lun., mer., ven.". */
+export function daysLabel(frequency: Frequency): string | undefined {
+    if (isDueEveryDay(frequency)) {
+        return undefined;
+    }
+    const days = daysOf(frequency);
+    return days.length === 1
+        ? `le ${DAY_NAMES[days[0]].long}`
+        : days.map((day) => DAY_NAMES[day].short).join(", ");
+}
+
+/** The same, for screen readers: "le dimanche", "lundi, mercredi et vendredi". */
+export function spokenDaysLabel(frequency: Frequency): string | undefined {
+    if (isDueEveryDay(frequency)) {
+        return undefined;
+    }
+    const days = daysOf(frequency).map((day) => DAY_NAMES[day].long);
+    // Intl.ListFormat joins them as French does: commas, then "et".
+    return days.length === 1
+        ? `le ${days[0]}`
+        : new Intl.ListFormat(LOCALE, { type: "conjunction" }).format(days);
 }
 
 /** The days left to complete a weekly or monthly habit, today included. None once it is done. */

@@ -1,6 +1,7 @@
 import { DOCUMENT } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { isDueOn } from "../habits/frequency";
 import { HabitStore } from "../habits/habit-store";
 import { formatFrenchDate } from "../shared/locale";
 import { HabitRow } from "./habit-row";
@@ -24,6 +25,13 @@ export class TodayPage {
     /** "mercredi 16 déc.", "mardi 1er déc.": short, next to the buttons. */
     protected readonly date = computed(() => formatFrenchDate(this.store.day(), "EEEE d MMM"));
     protected readonly editing = signal(false);
+    /** The habits due today; all of them while editing, to change any. */
+    protected readonly shownHabits = computed(() => {
+        const habits = this.store.overview()?.habits ?? [];
+        return this.editing()
+            ? habits
+            : habits.filter(({ frequency }) => isDueOn(frequency, this.store.day()));
+    });
 
     /** A word about the data shown, when they may not be what the server has. */
     protected readonly syncMessage = computed(() => {

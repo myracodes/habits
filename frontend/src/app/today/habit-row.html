@@ -27,11 +27,7 @@
 </ng-template>
 
 @if (editing()) {
-    <a
-        class="main"
-        [routerLink]="['/habits', habit().id]"
-        [attr.aria-label]="'Modifier ' + habit().name"
-    >
+    <a class="main" [routerLink]="['/habits', habit().id]" [attr.aria-label]="editLabel()">
         <ng-container [ngTemplateOutlet]="summary" />
         <span class="chevron" aria-hidden="true">›</span>
     </a>

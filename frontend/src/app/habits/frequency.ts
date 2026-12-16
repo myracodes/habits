@@ -15,10 +15,14 @@ export const EVERY_DAY: readonly DayOfWeek[] = [
     "SUNDAY",
 ];
 
-/** The days the habit is due: every day when the phone saved the habit before the days existed. */
+/**
+ * The days the habit is due, from Monday to Sunday: every day when the phone saved the habit before
+ * the days existed.
+ */
 export function daysOf({ days }: Frequency): readonly DayOfWeek[] {
+    const due = EVERY_DAY.filter((day) => days?.includes(day) ?? true);
     // Never empty: a habit due on no day would have no period, and the loops below no end.
-    return days === undefined || days.length === 0 ? EVERY_DAY : days;
+    return due.length === 0 ? EVERY_DAY : due;
 }
 
 /** Whether every day is due: the habit has no days of its own. */

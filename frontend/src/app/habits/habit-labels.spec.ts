@@ -6,9 +6,11 @@ import {
     calendarSummaryLabel,
     completedLabel,
     currentPeriodLabel,
+    daysLabel,
     periodCellLabel,
     periodRowSummaryLabel,
     progressLabel,
+    spokenDaysLabel,
     weekDayLabel,
     weekSummaryLabel,
 } from "./habit-labels";
@@ -94,6 +96,33 @@ describe("currentPeriodLabel", () => {
 
     it("says nothing for a daily habit", () => {
         expect(currentPeriodLabel(habit(1, 2, "DAILY"), today)).toBeUndefined();
+    });
+});
+
+describe("daysLabel and spokenDaysLabel", () => {
+    it("say nothing for a habit due every day", () => {
+        const everyDay = { times: 1, cadence: "DAILY" } as const;
+
+        expect(daysLabel(everyDay)).toBeUndefined();
+        expect(spokenDaysLabel(everyDay)).toBeUndefined();
+    });
+
+    it("name a single day in words", () => {
+        const sundays = { times: 1, cadence: "DAILY", days: ["SUNDAY"] } as const;
+
+        expect(daysLabel(sundays)).toBe("le dimanche");
+        expect(spokenDaysLabel(sundays)).toBe("le dimanche");
+    });
+
+    it("shorten several days, from Monday to Sunday, and say them in words", () => {
+        const days = {
+            times: 1,
+            cadence: "DAILY",
+            days: ["FRIDAY", "MONDAY", "WEDNESDAY"],
+        } as const;
+
+        expect(daysLabel(days)).toBe("lun., mer., ven.");
+        expect(spokenDaysLabel(days)).toBe("lundi, mercredi et vendredi");
     });
 });
 

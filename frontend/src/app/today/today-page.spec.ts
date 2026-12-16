@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
-import { DayOverview, HabitProgress } from "../habits/habit";
+import { DayOfWeek, DayOverview, HabitProgress } from "../habits/habit";
 import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
@@ -296,6 +296,55 @@ describe("TodayPage", () => {
             await settle();
             const lastCheckIn = habit.progress.checkIns[1];
             backend.expectOne({ method: "DELETE", url: `/api/check-ins/${lastCheckIn.id}` });
+        });
+    });
+
+    describe("habits due on some days only", () => {
+        function dueOn(habit: HabitProgress, ...days: DayOfWeek[]): HabitProgress {
+            return { ...habit, frequency: { ...habit.frequency, days } };
+        }
+
+        function names(fixture: ComponentFixture<TodayPage>): string[] {
+            return [...fixture.nativeElement.querySelectorAll("li .name")].map(
+                (name: HTMLElement) => name.textContent!,
+            );
+        }
+
+        // TEST_DAY is a Saturday.
+        const habits = () => [
+            dueOn(dailyHabit("Vitamins", 0, 1), "SUNDAY"),
+            dueOn(dailyHabit("Yoga", 0, 1), "SATURDAY", "SUNDAY"),
+            dailyHabit("Piano", 0, 1),
+        ];
+
+        it("shows only the habits due today", async () => {
+            const fixture = await renderPageWith(...habits());
+
+            expect(names(fixture)).toEqual(["Yoga", "Piano"]);
+        });
+
+        it("shows every habit while editing, with the days of those due on some days only", async () => {
+            const fixture = await renderPageWith(...habits());
+
+            click(fixture, "header button.edit");
+            await update(fixture);
+
+            expect(names(fixture)).toEqual(["Vitamins", "Yoga", "Piano"]);
+            const rows = fixture.nativeElement.querySelectorAll("li");
+            expect(rows[0].querySelector(".period").textContent).toBe("le dimanche");
+            expect(rows[1].querySelector(".period").textContent).toBe("sam., dim.");
+            expect(rows[2].querySelector(".period")).toBeNull();
+            expect(rows[1].querySelector("a").getAttribute("aria-label")).toBe(
+                "Modifier Yoga, samedi et dimanche",
+            );
+        });
+
+        it("says when nothing is planned today, and still offers to edit the habits", async () => {
+            const fixture = await renderPageWith(dueOn(dailyHabit("Vitamins", 0, 1), "SUNDAY"));
+
+            expect(text(fixture)).toContain("Rien de prévu aujourd'hui.");
+            expect(text(fixture)).not.toContain("Créer ta première habitude");
+            expect(fixture.nativeElement.querySelector("header button.edit")).not.toBeNull();
         });
     });
 

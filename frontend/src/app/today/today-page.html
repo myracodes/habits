@@ -67,20 +67,24 @@
 
 @if (store.overview(); as overview) {
     @if (overview.habits.length > 0) {
-        <!-- One card for every habit: a thin line between them takes less room than gaps. -->
-        <ul class="card habit-list">
-            @for (habit of overview.habits; track habit.id) {
-                <li>
-                    <app-habit-row
-                        [habit]="habit"
-                        [today]="store.day()"
-                        [editing]="editing()"
-                        (checkIn)="store.checkIn(habit.id)"
-                        (undo)="store.undo(habit)"
-                    />
-                </li>
-            }
-        </ul>
+        @if (shownHabits().length > 0) {
+            <!-- One card for every habit: a thin line between them takes less room than gaps. -->
+            <ul class="card habit-list">
+                @for (habit of shownHabits(); track habit.id) {
+                    <li>
+                        <app-habit-row
+                            [habit]="habit"
+                            [today]="store.day()"
+                            [editing]="editing()"
+                            (checkIn)="store.checkIn(habit.id)"
+                            (undo)="store.undo(habit)"
+                        />
+                    </li>
+                }
+            </ul>
+        } @else {
+            <p class="message">Rien de prévu aujourd'hui.</p>
+        }
     } @else {
         <div class="message">
             <p>Aucune habitude pour l'instant.</p>

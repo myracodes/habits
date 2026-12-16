@@ -2,7 +2,13 @@ import { NgTemplateOutlet } from "@angular/common";
 import { Component, computed, DestroyRef, inject, input, output, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { HabitProgress } from "../habits/habit";
-import { completedLabel, currentPeriodLabel, progressLabel } from "../habits/habit-labels";
+import {
+    completedLabel,
+    currentPeriodLabel,
+    daysLabel,
+    progressLabel,
+    spokenDaysLabel,
+} from "../habits/habit-labels";
 import { completesPeriod } from "../habits/habit-progress";
 import { ProgressRing } from "../shared/progress-ring";
 
@@ -14,7 +20,7 @@ const CONFETTI_PIECES = 12;
  * One habit of the day, on one row of the list: its progress, its streak, and for a weekly or
  * monthly habit the period it is about. A tap checks it in, the arrow beside it removes its last check-in. The tap
  * that completes the period is celebrated with confetti. While editing, the row is a link to the
- * habit's form instead.
+ * habit's form instead, which says the days of a habit due on some days only.
  */
 @Component({
     selector: "app-habit-row",
@@ -35,7 +41,17 @@ export class HabitRow {
     readonly checkIn = output();
     readonly undo = output();
 
-    protected readonly period = computed(() => currentPeriodLabel(this.habit(), this.today()));
+    protected readonly period = computed(() => {
+        const habit = this.habit();
+        // While editing, every habit is listed, even if not due today: its days say why.
+        const days = this.editing() ? daysLabel(habit.frequency) : undefined;
+        return days ?? currentPeriodLabel(habit, this.today());
+    });
+    protected readonly editLabel = computed(() => {
+        const { name, frequency } = this.habit();
+        const days = spokenDaysLabel(frequency);
+        return days === undefined ? `Modifier ${name}` : `Modifier ${name}, ${days}`;
+    });
     protected readonly progress = computed(() => progressLabel(this.habit(), this.today()));
     protected readonly completed = computed(() => completedLabel(this.habit()));
 
