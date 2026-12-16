@@ -1,0 +1,52 @@
+# Runs every test after each push on main, and on pull requests: the backend's, with a throwaway
+# PostgreSQL in Docker as on a computer, and the front end's. Render deploys the API only once they
+# pass (autoDeployTrigger in render.yaml).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push makes the run of an older one useless.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      # Testcontainers starts PostgreSQL with the runner's Docker.
+      - run: ./mvnw --batch-mode test
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm test
+      # The production build fails when the first download goes over its budget.
+      - run: npx ng build

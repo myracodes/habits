@@ -1,6 +1,6 @@
 # Render Blueprint: the API, on Render's free plan, built from backend/Dockerfile.
 # Render reads this file from the repository, and deploys again after each push of a change of the
-# backend on main.
+# backend on main, once its tests pass.
 services:
   - type: web
     name: myracodes-habits
@@ -10,6 +10,8 @@ services:
     region: frankfurt
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
+    # Deploys a push only once its tests pass on GitHub (.github/workflows/tests.yml).
+    autoDeployTrigger: checksPass
     buildFilter:
       paths:
         - backend/**
