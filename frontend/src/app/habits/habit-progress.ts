@@ -1,5 +1,6 @@
 import { earnedBadges } from "./badges";
 import { pointsFor } from "./experience";
+import { isDueOn } from "./frequency";
 import { CheckIn, Habit, HabitProgress } from "./habit";
 import { contains, periodContaining } from "./period";
 
@@ -20,7 +21,8 @@ const NOTHING: EarnedBefore = { streak: 0, bestStreak: 0, totalCheckIns: 0, poin
 
 /**
  * The habit's progress over the period that contains the day, from the check-ins known on the phone.
- * Check-ins of other habits, or outside that period, are ignored (like Habit.progressOn).
+ * Check-ins of other habits, outside that period, or on a day the habit is not due, are ignored
+ * (like Habit.progressOn).
  */
 export function progressOf(
     habit: Habit,
@@ -30,7 +32,10 @@ export function progressOf(
 ): HabitProgress {
     const period = periodContaining(habit.frequency.cadence, day);
     const checkIns = knownCheckIns.filter(
-        (checkIn) => checkIn.habitId === habit.id && contains(period, checkIn.date),
+        (checkIn) =>
+            checkIn.habitId === habit.id &&
+            contains(period, checkIn.date) &&
+            isDueOn(habit.frequency, checkIn.date),
     );
     return withCheckIns(
         {
@@ -50,12 +55,17 @@ export function progressOf(
     );
 }
 
-/** The habit with one more check-in, if that check-in falls in the current period. */
+/**
+ * The habit with one more check-in, if that check-in falls in the current period, on a day the habit
+ * is due: a check-in made before its days changed no longer counts, as on the server.
+ */
 export function withCheckIn(habit: HabitProgress, checkIn: CheckIn): HabitProgress {
     const { periodStart, periodEnd, checkIns } = habit.progress;
-    const inPeriod = contains({ start: periodStart, end: periodEnd }, checkIn.date);
+    const counts =
+        contains({ start: periodStart, end: periodEnd }, checkIn.date) &&
+        isDueOn(habit.frequency, checkIn.date);
     // Already there: applying the same change twice gives the same result (idempotent).
-    if (!inPeriod || checkIns.some(({ id }) => id === checkIn.id)) {
+    if (!counts || checkIns.some(({ id }) => id === checkIn.id)) {
         return habit;
     }
     return withCheckIns(habit, oldestFirst([...checkIns, checkIn]));

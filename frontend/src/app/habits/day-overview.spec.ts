@@ -108,6 +108,38 @@ describe("day overview on the phone", () => {
                 }
             });
 
+            describe("of a habit due on Sundays only", () => {
+                const vitamins: Habit = {
+                    id: crypto.randomUUID(),
+                    name: "Vitamins",
+                    frequency: { times: 1, cadence: "DAILY", days: ["SUNDAY"] },
+                };
+
+                /** The server's overview: 3 Sundays in a row, the last one done or not. */
+                function on(day: string, ...checkIns: CheckIn[]): DayOverview {
+                    return dayOverview(day, [
+                        progressOf(vitamins, day, checkIns, earned({ streak: 3 })),
+                    ]);
+                }
+
+                it("goes on through the days it is not due", () => {
+                    // Saturday: the streak tells up to the Sunday before, and goes on to Sunday.
+                    expect(moveToDay(on("2026-12-12"), "2026-12-13").habits[0].streak).toBe(3);
+                    // Sunday done: it goes on to Monday, and the days after.
+                    const sunday = on("2026-12-13", checkIn(vitamins, "2026-12-13"));
+                    expect(moveToDay(sunday, "2026-12-14").habits[0].streak).toBe(4);
+                    expect(moveToDay(sunday, "2026-12-19").habits[0].streak).toBe(4);
+                });
+
+                it("starts again from zero once a due day is missed", () => {
+                    expect(moveToDay(on("2026-12-13"), "2026-12-14").habits[0].streak).toBe(0);
+                });
+
+                it("starts again from zero when due days are skipped, until the server answers", () => {
+                    expect(moveToDay(on("2026-12-12"), "2026-12-14").habits[0].streak).toBe(0);
+                });
+            });
+
             it("stays the same on another day of the same period", () => {
                 const sundayCheckIns = [checkIn(sing, "2026-12-07"), checkIn(sing, "2026-12-12")];
                 const overview: DayOverview = dayOverview("2026-12-12", [

@@ -110,6 +110,25 @@ describe("habit progress on the phone", () => {
 
             expect(progressOf(sing, "2026-12-12", [otherHabit]).progress.done).toBe(0);
         });
+
+        it("ignores the check-ins of a day the habit is not due, made before its days changed", () => {
+            const weekdays = {
+                id: habitId,
+                name: "Piano",
+                frequency: {
+                    times: 1,
+                    cadence: "DAILY",
+                    days: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+                },
+            } as const;
+
+            const { progress, points } = progressOf(weekdays, "2026-12-12", [
+                checkInOn("2026-12-12"),
+            ]);
+
+            expect(progress.done).toBe(0);
+            expect(points).toBe(0);
+        });
     });
 
     describe("withCheckIn", () => {
@@ -138,6 +157,20 @@ describe("habit progress on the phone", () => {
 
             expect(withCheckIn(habit, checkInOn("2026-12-14"))).toBe(habit);
             expect(withCheckIn(habit, checkInOn("2026-12-06"))).toBe(habit);
+        });
+
+        it("ignores a check-in on a day the habit is not due", () => {
+            const sundays: HabitProgress = {
+                ...singing(),
+                frequency: { times: 1, cadence: "DAILY", days: ["SUNDAY"] },
+                progress: {
+                    ...singing().progress,
+                    periodStart: "2026-12-12",
+                    periodEnd: "2026-12-12",
+                },
+            };
+
+            expect(withCheckIn(sundays, checkInOn("2026-12-12"))).toBe(sundays);
         });
 
         it("ignores a check-in it already has", () => {

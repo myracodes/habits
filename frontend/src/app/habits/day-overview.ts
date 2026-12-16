@@ -1,7 +1,8 @@
 import { experienceOf } from "./experience";
 import { DayOverview, Habit, HabitProgress } from "./habit";
+import { duePeriodBefore, isDueOn } from "./frequency";
 import { EarnedBefore, earnedBefore, progressOf } from "./habit-progress";
-import { periodBefore, periodContaining } from "./period";
+import { periodContaining } from "./period";
 
 // Changes to a day's overview made on the phone, with the backend's rules (GetDayOverviewUseCase).
 // Each function returns a new overview: the one it is given never changes.
@@ -33,17 +34,25 @@ export function moveToDay(overview: DayOverview, day: string): DayOverview {
  * habit's period brought is in the past, and its streak goes on in the next period if that period was
  * completed. Further away, the phone does not know the periods in between: the streak starts again
  * from zero until the server answers.
+ *
+ * Days the habit is not due are skipped: on such a day, the streak tells up to the due day before,
+ * and goes on until the next due day.
  */
 function earnedBeforePeriodOf(habit: HabitProgress, day: string): EarnedBefore {
-    const { cadence } = habit.frequency;
-    const { periodStart, completed } = habit.progress;
-    const period = periodContaining(cadence, day);
+    const { frequency } = habit;
+    const { periodStart, periodEnd, completed } = habit.progress;
+    const period = periodContaining(frequency.cadence, day);
     if (period.start === periodStart) {
         return earnedBefore(habit);
     }
-    const isNextPeriod = periodBefore(cadence, period).start === periodStart;
+    const known = { start: periodStart, end: periodEnd };
+    const knownIsDue = isDueOn(frequency, periodStart);
+    // The last period the streak has judged, and the streak once it was over.
+    const lastJudged = knownIsDue ? known : duePeriodBefore(frequency, known);
+    const streakAfterIt = knownIsDue && !completed ? 0 : habit.streak;
+    const followsIt = duePeriodBefore(frequency, period).start === lastJudged.start;
     return {
-        streak: isNextPeriod && completed ? habit.streak : 0,
+        streak: followsIt ? streakAfterIt : 0,
         bestStreak: habit.bestStreak,
         totalCheckIns: habit.totalCheckIns,
         points: habit.points,
