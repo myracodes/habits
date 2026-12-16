@@ -3,7 +3,7 @@ import { Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Experience } from "../habits/habit";
 
-/** The user's level, their experience points, how far the next level is, and a link to their badges. */
+/** On one line: the user's level, how far the next one is, their points and badges. Opens the badges. */
 @Component({
     selector: "app-level-card",
     imports: [DecimalPipe, RouterLink],

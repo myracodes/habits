@@ -1,46 +1,46 @@
 :host {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-    padding: var(--space-m);
+    display: block;
 }
 
+// The whole card is the link: a big area to tap.
 .summary {
     display: flex;
     gap: var(--space-s);
-    align-items: baseline;
-    justify-content: space-between;
-}
-
-.level {
-    font-size: 1.25rem;
-    font-weight: 700;
-}
-
-.points {
-    font-weight: 600;
-}
-
-.footer {
-    display: flex;
-    gap: var(--space-s);
     align-items: center;
-    justify-content: space-between;
+    min-height: var(--control-height);
+    padding: var(--space-s) var(--space-m);
+    color: inherit;
+    text-decoration: none;
 
-    // Aligns the text of the link with the edge of the card, despite its tap padding.
-    .text-button {
-        margin-inline-end: calc(-1 * var(--space-s));
+    &:focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 2px;
     }
 }
 
-.next {
+.level {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.points,
+.badges {
     font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.points {
     color: var(--color-text-muted);
+}
+
+.badges {
+    font-weight: 600;
 }
 
 // The bar of the browser, redrawn with the theme: the same colours as the progress rings.
 progress {
-    width: 100%;
+    flex: 1;
+    min-width: 2rem;
     height: 0.5rem;
     appearance: none;
     background-color: var(--color-line);
