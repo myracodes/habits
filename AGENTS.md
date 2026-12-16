@@ -87,7 +87,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - The JVM flags are in `JDK_JAVA_OPTIONS`, so that the AOT cache's training run and the real runs share them.
 - Every setting comes from an environment variable with a default for development: `PORT`, `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `SUPABASE_URL`, `ALLOWED_ORIGINS`.
 - Check a change of the image by building it and running it with `--memory=512m --cpus=0.1`: it must start, answer, and stay well under 512 MB.
-- Render builds and deploys the API from `render.yaml` (a Blueprint) after each push of a backend change on `main`. Secrets are typed in Render's dashboard only.
+- Render builds and deploys the API from `render.yaml` (a Blueprint) after each push of a backend change on `main`, once its tests pass (`autoDeployTrigger: checksPass`). Secrets are typed in Render's dashboard only.
 - `.github/workflows/deploy-app.yml` publishes the app on GitHub Pages, at https://myracodes.github.io/habits/, after each push of a front-end change on `main`: tests, then a build with `--base-href /habits/`. `404.html`, a copy of `index.html`, opens the app at any address, e.g. `/habits/week`.
 - The database is Supabase's PostgreSQL, reached through its session pooler (the direct connection is IPv6 only on the free plan), with the API's own role, `habits_api`, which owns the `habits` schema and nothing else.
 
@@ -114,6 +114,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - After a test, check that it fails for the right reason: break the code on purpose, run the test, then restore the code.
 - Test names describe the expected behaviour, e.g. `rejectsBlankName`.
 - Run `./mvnw test` in `backend/` and `npm test` in `frontend/` before each commit: all tests must pass.
+- GitHub Actions runs the same tests on every push and pull request (`.github/workflows/tests.yml`), with Prettier's check and the app's production build.
 
 ## Git
 

@@ -1,5 +1,7 @@
 # Habits
 
+[![Tests](https://github.com/myracodes/habits/actions/workflows/tests.yml/badge.svg)](https://github.com/myracodes/habits/actions/workflows/tests.yml)
+
 A habit tracker for iPhone (installable web app), with gamification and daily, weekly, monthly and yearly dashboards.
 
 Side project built to learn Java.
@@ -72,10 +74,10 @@ The tables live in their own schema, `habits`, not in `public`: Supabase publish
 | Part | Where | Deployed |
 |---|---|---|
 | App | GitHub Pages: https://myracodes.github.io/habits/ | by `.github/workflows/deploy-app.yml`, after each push of a front-end change on `main` |
-| API | Render's free plan: https://myracodes-habits.onrender.com | by Render, from `render.yaml`, after each push of a backend change on `main` |
+| API | Render's free plan: https://myracodes-habits.onrender.com | by Render, from `render.yaml`, after each push of a backend change on `main`, once the tests pass |
 | Database and sign-in | Supabase's free plan | the API's migrations run when it starts |
 
-All of them are free, without a card. The API falls asleep after 15 minutes without calls, and takes a minute or two to wake up: the app does not wait for it.
+Every push on `main` runs all the tests on GitHub Actions (`.github/workflows/tests.yml`): the backend's, with a throwaway PostgreSQL, and the front end's, with its production build. All of them are free, without a card. The API falls asleep after 15 minutes without calls, and takes a minute or two to wake up: the app does not wait for it.
 
 Set up once:
 
