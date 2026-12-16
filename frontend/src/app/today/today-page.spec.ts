@@ -85,9 +85,7 @@ describe("TodayPage", () => {
         it("shows the phone's current day as the title", async () => {
             const fixture = await renderPageWith();
 
-            expect(fixture.nativeElement.querySelector("h1").textContent).toBe(
-                "samedi 12 décembre",
-            );
+            expect(fixture.nativeElement.querySelector("h1").textContent).toBe("samedi 12 déc.");
         });
 
         it("writes the first day of a month as French does", async () => {
@@ -95,7 +93,7 @@ describe("TodayPage", () => {
             const fixture = await renderPage();
             await answer(fixture, dayOverview("2027-01-01", []));
 
-            expect(text(fixture)).toContain("vendredi 1er janvier");
+            expect(text(fixture)).toContain("vendredi 1er janv.");
         });
 
         it("shows each habit with its progress, in the order sent by the server", async () => {
@@ -187,7 +185,7 @@ describe("TodayPage", () => {
             document.dispatchEvent(new Event("visibilitychange"));
             await answer(fixture, dayOverview("2026-12-13", [dailyHabit("Drink water", 0, 3)]));
 
-            expect(text(fixture)).toContain("dimanche 13 décembre");
+            expect(text(fixture)).toContain("dimanche 13 déc.");
             expect(text(fixture)).toContain("0/3");
         });
 
@@ -304,22 +302,21 @@ describe("TodayPage", () => {
             const habit = dailyHabit("Drink water", 1, 3);
             const fixture = await renderPageWith(habit);
 
-            click(fixture, "header button");
+            const pencil = fixture.nativeElement.querySelector("header button.edit");
+            expect(pencil.getAttribute("aria-label")).toBe("Modifier les habitudes");
+            click(fixture, "header button.edit");
 
             expect(fixture.nativeElement.querySelector("li a").getAttribute("href")).toBe(
                 `/habits/${habit.id}`,
             );
-            expect(fixture.nativeElement.querySelector("header button").textContent).toContain(
-                "OK",
-            );
+            expect(pencil.getAttribute("aria-label")).toBe("Terminer");
         });
 
-        it("offers to create a habit, with a + named for screen readers", async () => {
+        it("offers to create a habit, with a button named for screen readers", async () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
             const link = fixture.nativeElement.querySelector("header a.new-habit");
             expect(link.getAttribute("href")).toBe("/habits/new");
-            expect(link.textContent.trim()).toBe("+");
             expect(link.getAttribute("aria-label")).toBe("Nouvelle habitude");
         });
     });

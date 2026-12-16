@@ -4,13 +4,33 @@
         <h1>{{ date() }}</h1>
         <div class="actions">
             @if (store.overview()?.habits?.length) {
-                <button class="text-button" type="button" (click)="editing.set(!editing())">
-                    {{ editing() ? "OK" : "Modifier" }}
+                <button
+                    class="button icon edit"
+                    type="button"
+                    [attr.aria-label]="editing() ? 'Terminer' : 'Modifier les habitudes'"
+                    (click)="editing.set(!editing())"
+                >
+                    <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        @if (editing()) {
+                            <!-- A check mark: done editing. -->
+                            <path d="m5 12.5 4.5 4.5L19 7.5" />
+                        } @else {
+                            <!-- A pencil. -->
+                            <path d="M4 20h4L19 9l-4-4L4 16z" />
+                            <path d="m13 7 4 4" />
+                        }
+                    </svg>
                 </button>
             }
-            <a class="button icon new-habit" routerLink="/habits/new" aria-label="Nouvelle habitude"
-                ><span aria-hidden="true">+</span></a
+            <a
+                class="button icon new-habit"
+                routerLink="/habits/new"
+                aria-label="Nouvelle habitude"
             >
+                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+            </a>
         </div>
     </div>
     <!-- Always in the page, even empty: screen readers announce the changes of its text. -->

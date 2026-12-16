@@ -25,8 +25,8 @@ export class TodayPage {
     private readonly auth = inject(Auth);
     protected readonly store = inject(HabitStore);
 
-    /** "mercredi 16 décembre", "mardi 1er décembre". */
-    protected readonly date = computed(() => formatFrenchDate(this.store.day(), "EEEE d MMMM"));
+    /** "mercredi 16 déc.", "mardi 1er déc.": short, next to the buttons. */
+    protected readonly date = computed(() => formatFrenchDate(this.store.day(), "EEEE d MMM"));
     protected readonly editing = signal(false);
     protected readonly badgeCount = computed(() => badgeCount(this.store.overview()?.habits ?? []));
 

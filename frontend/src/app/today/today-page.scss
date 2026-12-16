@@ -9,9 +9,10 @@
     flex-direction: column;
     gap: var(--space-xs);
 
-    // Room for the longest day, "mercredi 30 septembre", next to the buttons.
+    // Room for the longest day, "mercredi 30 sept.", next to the buttons.
     .title-row {
         gap: var(--space-s);
+        align-items: center;
     }
 }
 
@@ -19,7 +20,7 @@
 h1 {
     flex: 1;
     min-width: 0;
-    font-size: 1.25rem;
+    font-size: 1rem;
 
     // French writes the days in lowercase: "mercredi 16 décembre" starts with a capital as a title.
     &::first-letter {

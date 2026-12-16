@@ -47,8 +47,8 @@
             [attr.aria-label]="'Annuler la dernière fois de ' + habit().name"
             (click)="undo.emit()"
         >
-            <!-- An arrow that turns back: drawn, so that it looks the same on every phone. -->
-            <svg class="undo-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <!-- An arrow that turns back. -->
+            <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 5 4 10l5 5" />
                 <path d="M4 10h10a5 5 0 0 1 0 10h-3" />
             </svg>
