@@ -31,7 +31,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ✅ |
 | 9 | Continuous integration: tests on every push, the API deployed only when they pass | ✅ |
 | 10a | French interface: texts, dates, screen readers, manifest | ✅ |
-| 10b | Compact Today page: smaller date, level and badges on one line, lower habit rows, "+" button, days left in the week or month | ⬜ |
+| 10b | Compact Today page: smaller date, level and badges on one line, lower habit rows, "+" button, days left in the week or month | ✅ |
 | 10c | Habits on chosen weekdays: shown only on those days, which alone count for streaks, points, history and dashboards | ⬜ |
 | 10d | Categories made by the user, one per habit, habits grouped by category | ⬜ |
 | 11 | Backups | ❔ |
@@ -51,8 +51,8 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 - [x] Undo a check-in
 - [x] See today's habits and their progress in the app, in light or dark mode like the phone
 - [x] Interface in French
-- [ ] Compact Today page: as many habits as possible visible without scrolling, level and badges on one line, a "+" button for a new habit
-- [ ] Days left to complete a weekly or monthly habit
+- [x] Compact Today page: as many habits as possible visible without scrolling, level and badges on one line, a "+" button for a new habit
+- [x] Days left to complete a weekly or monthly habit
 - [x] Create, edit and delete habits from the app
 - [x] Check in and undo from the app
 - [ ] Habits on chosen weekdays, e.g. vitamins on Sunday: not shown, nor due, on the other days
