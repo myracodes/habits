@@ -1,11 +1,10 @@
 <header class="page-header">
     <a class="text-button" routerLink="/">Retour</a>
-    <div class="title-row">
-        <h1>Compte</h1>
-    </div>
 </header>
 
-<section class="card account">
+<section class="card account" aria-labelledby="account-title">
+    <!-- In the card, like the forms: a page this small needs no big title. -->
+    <h1 id="account-title">Compte</h1>
     @if (auth.email(); as email) {
         <dl>
             <dt>E-mail</dt>

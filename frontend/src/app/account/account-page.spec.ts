@@ -63,6 +63,7 @@ describe("AccountPage", () => {
     it("shows the e-mail of the signed-in user", async () => {
         const fixture = await renderPage();
 
+        expect(fixture.nativeElement.querySelector(".card h1").textContent).toBe("Compte");
         expect(fixture.nativeElement.querySelector("dd").textContent).toBe(FakeAuth.email);
     });
 
