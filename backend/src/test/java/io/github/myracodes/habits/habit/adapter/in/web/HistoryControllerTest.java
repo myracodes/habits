@@ -43,7 +43,11 @@ class HistoryControllerTest {
                         body -> assertThat(body).extractingPath("$.habits[0]").isEqualTo(Map.of(
                                 "id", habitId.toString(),
                                 "name", "Sing",
-                                "frequency", Map.of("times", 2, "cadence", "WEEKLY"),
+                                "frequency", Map.of(
+                                        "times", 2,
+                                        "cadence", "WEEKLY",
+                                        "days", List.of("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY",
+                                                "SATURDAY", "SUNDAY")),
                                 "days", List.of(
                                         Map.of("date", "2026-12-10", "done", 2),
                                         Map.of("date", "2026-12-15", "done", 1)),

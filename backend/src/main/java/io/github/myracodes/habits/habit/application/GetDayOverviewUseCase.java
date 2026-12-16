@@ -17,6 +17,9 @@ import java.util.List;
 /**
  * All the user's habits with their progress on a given day and what they achieved (streak, points, badges),
  * sorted by name, and the experience they earned: the data of the "Today" screen.
+ *
+ * <p>Habits not due that day are there too, with nothing to do: the app leaves them out of the day,
+ * but their streaks, points and badges still count.
  */
 public class GetDayOverviewUseCase {
 

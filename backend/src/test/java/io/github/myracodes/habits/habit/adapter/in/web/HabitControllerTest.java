@@ -114,6 +114,58 @@ class HabitControllerTest {
     }
 
     @Test
+    void storesTheDaysADailyHabitIsDue() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY", "days": ["SUNDAY", "WEDNESDAY"]}}
+                """);
+
+        assertThat(getHabit(user, habitId))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.frequency.days").asArray().containsExactly("WEDNESDAY", "SUNDAY");
+    }
+
+    @Test
+    void aHabitSentWithoutDaysIsDueEveryDay() {
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.frequency.days").asArray()
+                .containsExactly("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY");
+    }
+
+    @Test
+    void rejectsADailyHabitDueOnNoDay() {
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY", "days": []}}
+                """))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .extractingPath("$.detail").isEqualTo("days must not be empty");
+    }
+
+    @Test
+    void rejectsDaysForAWeeklyHabit() {
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "Sing", "frequency": {"times": 2, "cadence": "WEEKLY", "days": ["TUESDAY", "THURSDAY"]}}
+                """))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .extractingPath("$.detail").asString().contains("only be chosen for a daily habit");
+    }
+
+    @Test
+    void rejectsAnUnknownDay() {
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY", "days": ["FUNDAY"]}}
+                """))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
     void rejectsABlankNameWithTheDomainMessage() {
         assertThat(putHabit(user, UUID.randomUUID(), """
                 {"name": "  ", "frequency": {"times": 1, "cadence": "DAILY"}}

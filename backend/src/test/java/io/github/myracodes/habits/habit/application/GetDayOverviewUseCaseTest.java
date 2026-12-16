@@ -17,8 +17,10 @@ import io.github.myracodes.habits.habit.domain.Experience;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.user.domain.UserId;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -136,6 +138,23 @@ class GetDayOverviewUseCaseTest {
         assertThat(achievements.bestStreak()).isEqualTo(7);
         assertThat(achievements.totalCheckIns()).isEqualTo(7);
         assertThat(achievements.badges()).containsExactly(new Badge(STREAK, 7), new Badge(CHECK_INS, 1));
+    }
+
+    @Test
+    void keepsTheHabitsNotDueThatDayWithTheirStreakAndPoints() {
+        // Due on Mondays only: Tuesday 1 December is not one of them.
+        Habit yoga = Habit.create(user, "Yoga", Frequency.daily(1, Set.of(DayOfWeek.MONDAY)));
+        habits.save(yoga);
+        checkIn(yoga, MONDAY_NOVEMBER_30.minusWeeks(1));
+        checkIn(yoga, MONDAY_NOVEMBER_30);
+
+        DayOverview overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1);
+
+        HabitProgress line = overview.habits().getFirst();
+        assertThat(line.progress().done()).isZero();
+        assertThat(line.achievements().streak()).isEqualTo(2);
+        // Two Mondays, 30 points each.
+        assertThat(overview.experience()).isEqualTo(new Experience(60));
     }
 
     @Test
