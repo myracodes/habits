@@ -129,7 +129,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 
 ```
 frontend/src/app
-├── <feature>/      a screen and its components, e.g. today/, week/, month/, year/, habit-form/
+├── <feature>/      a screen and its components, e.g. today/, week/, month/, year/, habit-form/, badges/, account/
 ├── auth/           sign-in: the Auth port and its adapters, the sign-in page, the guards, the token interceptor
 ├── habits/         the data: JSON shapes (interfaces), API calls, stores and outbox, rules for the phone
 │   └── testing.ts  test data shared by the tests, never imported by the app
@@ -155,7 +155,7 @@ frontend/src/app
 - Sign-in goes through the `Auth` port (`auth/auth.ts`): `SupabaseAuth` in the app, `FakeAuth` in the tests. `SupabaseAuth` uses `@supabase/auth-js`, Supabase's sign-in client, not the whole `supabase-js`: the app only signs in, its data go through the Java API.
 - Signed in means "a session is kept on the phone", even with an expired token: offline, the app opens on the data saved on the phone, and the token is renewed once online.
 - `authInterceptor` adds the token to the calls to `${API_URL}/api/` only, never to another site, the app's own site included. Guards (`auth/auth-guards.ts`) send signed-out users to `/sign-in`.
-- Signing out, wherever it comes from (the button, another tab, Supabase refusing the session for good), forgets everything of the user: `HabitStore`, `HistoryStore` and `Outbox` empty their memory, `LocalStore.clear()` empties the phone, and `App` opens the sign-in page. Changes not sent yet are lost: the user confirms first.
+- Signing out, wherever it comes from (the account page, another tab, Supabase refusing the session for good), forgets everything of the user: `HabitStore`, `HistoryStore` and `Outbox` empty their memory, `LocalStore.clear()` empties the phone, and `App` opens the sign-in page. Changes not sent yet are lost: the user confirms first.
 - No sign-up in the app: accounts are created in the Supabase dashboard. The project URL and its publishable key are public values, in `auth/supabase-project.ts`.
 - Ids of new habits and check-ins are made on the phone with `crypto.randomUUID()`, once per object: a retry reuses the same id.
 - Forms use Signal Forms (`form()`, `[formField]`, `[formRoot]`). Their rules mirror the backend's domain rules, to answer at once. Attributes such as `min` come from the validators, never written by hand.
@@ -166,7 +166,7 @@ frontend/src/app
 - No inline styles. Colours are theme tokens (CSS variables in `styles.scss`), never hard-coded in components. Light and dark follow the phone's setting.
 - The look follows calendor, the user's other app: pastel palette and gradients, square corners, soft shadows, a rainbow line under page titles (`.title-row`), white cards with a coloured top edge (`.card`, `--card-edge`). Pastels are for backgrounds and decorations, never for text.
 - Mobile first: one column, tap targets of at least 44px (`--control-height`), main actions at full width.
-- Today is compact, to show about 10 habits on an iPhone without scrolling: the day as title, the level on one line, then one card for the habits, a row of 52px each with a thin line between them. A row says only what is needed: its count ("2/3"), its streak, and for a weekly or monthly habit its period and the days left ("cette semaine · 5 j restants").
+- Today is compact, to show about 10 habits on an iPhone without scrolling: the day as title next to four icon buttons (level and badges, edit, new habit, account), then one card for the habits, a row of 52px each with a thin line between them. A row says only what is needed: its count ("2/3"), its streak, and for a weekly or monthly habit its period and the days left ("cette semaine · 5 j restants").
 - Animations are short and decorative: what they mean is also given in text for screen readers, and they stop when the phone asks for reduced motion (`prefers-reduced-motion`). No vibration (the user's choice).
 - Accessible colours: WCAG AAA contrast, at least 7:1 for text on the background, the surface, the pastel buttons and the background tinted by its coloured blobs. Check new colours before adding them.
 - Tests use Vitest through `ng test`. HTTP is faked with `HttpTestingController`, the phone's storage with `MemoryStore`, the sign-in with `FakeAuth` (signed in at first), the clock with `vi.setSystemTime`, timers with `vi.useFakeTimers` and `vi.advanceTimersByTimeAsync`. Tests check what the user sees (text, elements), not the component's internals.

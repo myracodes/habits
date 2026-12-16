@@ -31,7 +31,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ✅ |
 | 9 | Continuous integration: tests on every push, the API deployed only when they pass | ✅ |
 | 10a | French interface: texts, dates, screen readers, manifest | ✅ |
-| 10b | Compact Today page: smaller date, level and badges on one line, lower habit rows, "+" button, days left in the week or month | ✅ |
+| 10b | Compact Today page: smaller date, icon buttons (level and badges, edit, new habit, account), lower habit rows, days left in the week or month | ✅ |
 | 10c | Habits on chosen weekdays: shown only on those days, which alone count for streaks, points, history and dashboards | ⬜ |
 | 10d | Categories made by the user, one per habit, habits grouped by category | ⬜ |
 | 11 | Backups | ❔ |
@@ -51,7 +51,7 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 - [x] Undo a check-in
 - [x] See today's habits and their progress in the app, in light or dark mode like the phone
 - [x] Interface in French
-- [x] Compact Today page: as many habits as possible visible without scrolling, level and badges on one line, a "+" button for a new habit
+- [x] Compact Today page: as many habits as possible visible without scrolling, icon buttons for the level and badges, editing, a new habit and the account
 - [x] Days left to complete a weekly or monthly habit
 - [x] Create, edit and delete habits from the app
 - [x] Check in and undo from the app
@@ -90,7 +90,7 @@ The app never waits for the server: the server may be asleep (a minute or two to
 ### Account and security
 
 - [x] Sign-in with Supabase Auth (email and password)
-- [x] Sign out, which forgets everything kept on the phone
+- [x] Sign out from an account page, which shows the e-mail and forgets everything kept on the phone
 - [x] The backend checks Supabase tokens (OAuth2 resource server)
 - [x] Each user only sees their own data
 - [x] Habit tables are not exposed by Supabase's auto-generated API: they live in their own schema, `habits`, not in `public`; the app goes through the Java backend
