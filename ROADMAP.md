@@ -33,7 +33,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10a | French interface: texts, dates, screen readers, manifest | ✅ |
 | 10b | Compact Today page: smaller date, icon buttons (level and badges, edit, new habit, account), lower habit rows, days left in the week or month | ✅ |
 | 10c-1 | Habits on chosen weekdays, in the API: the days of a daily habit, stored and sent; only those days count for streaks, points and history | ✅ |
-| 10c-2 | Habits on chosen weekdays, in the app: the days chosen in the form, Today without the habits not due, the phone's rules like the server's | ⬜ |
+| 10c-2 | Habits on chosen weekdays, in the app: the days chosen in the form, Today without the habits not due, the phone's rules like the server's | ✅ |
 | 10c-3 | Habits on chosen weekdays, in the dashboards: the days not due are neither done nor missed | ⬜ |
 | 10d | Categories made by the user, one per habit, habits grouped by category | ⬜ |
 | 11 | Backups | ❔ |
