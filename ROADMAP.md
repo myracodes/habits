@@ -29,9 +29,14 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 8a | Installable app (PWA): manifest, icons, app files kept on the phone by a service worker, new versions | ✅ |
 | 8b | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API | ✅ |
 | 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ✅ |
-| 9 | Backups | ❔ |
-| 10 | Reminders | ⬜ |
-| 11 | CV showcase: final polish | ⬜ |
+| 9 | Continuous integration: tests on every push, the API deployed only when they pass | 🚧 |
+| 10a | French interface: texts, dates, screen readers, manifest | ⬜ |
+| 10b | Compact Today page: smaller date, level and badges on one line, lower habit rows, "+" button, days left in the week or month | ⬜ |
+| 10c | Habits on chosen weekdays: shown only on those days, which alone count for streaks, points, history and dashboards | ⬜ |
+| 10d | Categories made by the user, one per habit, habits grouped by category | ⬜ |
+| 11 | Backups | ❔ |
+| 12 | Reminders | ⬜ |
+| 13 | CV showcase: final polish | ⬜ |
 
 Showcase items (tests, CI, README) are added along the way; step 11 is the final polish.
 
@@ -45,8 +50,13 @@ Showcase items (tests, CI, README) are added along the way; step 11 is the final
 - [x] Create, edit and delete habits through the API
 - [x] Undo a check-in
 - [x] See today's habits and their progress in the app, in light or dark mode like the phone
+- [ ] Interface in French
+- [ ] Compact Today page: as many habits as possible visible without scrolling, level and badges on one line, a "+" button for a new habit
+- [ ] Days left to complete a weekly or monthly habit
 - [x] Create, edit and delete habits from the app
 - [x] Check in and undo from the app
+- [ ] Habits on chosen weekdays, e.g. vitamins on Sunday: not shown, nor due, on the other days
+- [ ] Categories made by the user, e.g. Leisure or Health: one per habit, habits grouped by category
 - [ ] Archive a habit without losing its history
 - [ ] Icon or colour per habit
 
@@ -122,8 +132,8 @@ The app never waits for the server: the server may be asleep (a minute or two to
 
 ## Later ideas
 
-- Habits on specific weekdays, e.g. Monday, Wednesday and Friday
 - Setting for the first day of the week
+- Habits on chosen days of the month, e.g. the 1st
 - Native iOS app with Capacitor, home-screen widgets in Swift
 - App Store release: developer account (about €99 a year), Apple review, privacy policy, in-app account deletion
 - Sign in with Apple
