@@ -9,6 +9,8 @@ import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
 import io.github.myracodes.habits.user.domain.UserId;
+import java.time.DayOfWeek;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -49,6 +51,28 @@ public abstract class HabitRepositoryContract {
         habits().save(habit);
 
         assertThat(habits().findById(habit.getId()).orElseThrow().getFrequency()).isEqualTo(new Frequency(2, cadence));
+    }
+
+    @Test
+    void storesTheDaysADailyHabitIsDue() {
+        Frequency sundaysAndWednesdays = Frequency.daily(1, Set.of(DayOfWeek.SUNDAY, DayOfWeek.WEDNESDAY));
+        Habit habit = Habit.create(owner, "Vitamins", sundaysAndWednesdays);
+
+        habits().save(habit);
+
+        assertThat(habits().findById(habit.getId()).orElseThrow().getFrequency()).isEqualTo(sundaysAndWednesdays);
+    }
+
+    @Test
+    void savingAgainReplacesTheDays() {
+        Habit habit = Habit.create(owner, "Vitamins", Frequency.daily(1));
+        habits().save(habit);
+
+        habit.changeFrequency(Frequency.daily(1, Set.of(DayOfWeek.SUNDAY)));
+        habits().save(habit);
+
+        assertThat(habits().findById(habit.getId()).orElseThrow().getFrequency().days())
+                .containsExactly(DayOfWeek.SUNDAY);
     }
 
     @Test

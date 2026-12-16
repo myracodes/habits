@@ -8,9 +8,13 @@ import io.github.myracodes.habits.habit.domain.HabitId;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.DayOfWeek;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
@@ -25,7 +29,7 @@ public class PostgresHabitRepository implements HabitRepository {
         this.jdbc = jdbc;
     }
 
-    private static final String COLUMNS = "id, owner_id, name, frequency_times, frequency_cadence";
+    private static final String COLUMNS = "id, owner_id, name, frequency_times, frequency_cadence, frequency_days";
 
     @Override
     public Optional<Habit> findById(HabitId id) {
@@ -51,12 +55,13 @@ public class PostgresHabitRepository implements HabitRepository {
     @Override
     public void save(Habit habit) {
         jdbc.sql("""
-                INSERT INTO habit (id, owner_id, name, frequency_times, frequency_cadence)
-                VALUES (:id, :ownerId, :name, :times, :cadence)
+                INSERT INTO habit (id, owner_id, name, frequency_times, frequency_cadence, frequency_days)
+                VALUES (:id, :ownerId, :name, :times, :cadence, :days)
                 ON CONFLICT (id) DO UPDATE
                 SET name = EXCLUDED.name,
                     frequency_times = EXCLUDED.frequency_times,
-                    frequency_cadence = EXCLUDED.frequency_cadence
+                    frequency_cadence = EXCLUDED.frequency_cadence,
+                    frequency_days = EXCLUDED.frequency_days
                 WHERE habit.owner_id = EXCLUDED.owner_id
                 """)
                 .param("id", habit.getId().value())
@@ -64,6 +69,8 @@ public class PostgresHabitRepository implements HabitRepository {
                 .param("name", habit.getName())
                 .param("times", habit.getFrequency().times())
                 .param("cadence", habit.getFrequency().cadence().name())
+                // A Java array becomes a PostgreSQL array: {MONDAY,SUNDAY}.
+                .param("days", habit.getFrequency().days().stream().map(DayOfWeek::name).toArray(String[]::new))
                 .update();
     }
 
@@ -75,9 +82,13 @@ public class PostgresHabitRepository implements HabitRepository {
     }
 
     private static Habit toHabit(ResultSet row, int rowNumber) throws SQLException {
+        Set<DayOfWeek> days = Arrays.stream((String[]) row.getArray("frequency_days").getArray())
+                .map(DayOfWeek::valueOf)
+                .collect(Collectors.toSet());
         Frequency frequency = new Frequency(
                 row.getInt("frequency_times"),
-                Cadence.valueOf(row.getString("frequency_cadence")));
+                Cadence.valueOf(row.getString("frequency_cadence")),
+                days);
         return new Habit(
                 new HabitId(row.getObject("id", UUID.class)),
                 new UserId(row.getObject("owner_id", UUID.class)),
