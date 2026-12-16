@@ -1,5 +1,5 @@
-import { DatePipe, formatDate } from "@angular/common";
-import { Component, computed, inject, LOCALE_ID, signal } from "@angular/core";
+import { DatePipe } from "@angular/common";
+import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Cadence } from "../habits/habit";
 import { weekDayLabel, weekSummaryLabel } from "../habits/habit-labels";
@@ -7,6 +7,7 @@ import { HabitStore } from "../habits/habit-store";
 import { contains, periodAfter, periodBefore, periodContaining } from "../habits/period";
 import { WeekDay, weekRows, WeekSummary } from "../habits/week";
 import { DashboardHeader } from "../shared/dashboard-header";
+import { formatFrenchDate } from "../shared/locale";
 import { dashboardHistory } from "../shared/dashboard-history";
 import { ProgressRing } from "../shared/progress-ring";
 
@@ -19,7 +20,6 @@ import { ProgressRing } from "../shared/progress-ring";
 })
 export class WeekPage {
     protected readonly store = inject(HabitStore);
-    private readonly locale = inject(LOCALE_ID);
 
     protected readonly week = signal(periodContaining("WEEKLY", this.store.day()));
     protected readonly history = dashboardHistory(this.week);
@@ -58,6 +58,6 @@ export class WeekPage {
     }
 
     private format(day: string, format: string): string {
-        return formatDate(day, format, this.locale);
+        return formatFrenchDate(day, format);
     }
 }

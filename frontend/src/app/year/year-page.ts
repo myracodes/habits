@@ -1,5 +1,5 @@
-import { DatePipe, formatDate } from "@angular/common";
-import { Component, computed, inject, LOCALE_ID, signal } from "@angular/core";
+import { DatePipe } from "@angular/common";
+import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import {
     CalendarDay,
@@ -25,6 +25,7 @@ import { HabitStore } from "../habits/habit-store";
 import { daysIn, periodContaining, wholeYear, yearOf } from "../habits/period";
 import { CompletionLegend } from "../shared/completion-legend";
 import { DashboardHeader } from "../shared/dashboard-header";
+import { formatFrenchDate } from "../shared/locale";
 import { dashboardHistory } from "../shared/dashboard-history";
 
 /**
@@ -39,7 +40,6 @@ import { dashboardHistory } from "../shared/dashboard-history";
 })
 export class YearPage {
     protected readonly store = inject(HabitStore);
-    private readonly locale = inject(LOCALE_ID);
 
     protected readonly year = signal(yearOf(this.store.day()));
     private readonly range = computed(() => wholeYear(this.year()));
@@ -109,6 +109,6 @@ export class YearPage {
     }
 
     private format(day: string, format: string): string {
-        return formatDate(day, format, this.locale);
+        return formatFrenchDate(day, format);
     }
 }

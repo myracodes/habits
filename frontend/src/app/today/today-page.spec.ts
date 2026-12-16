@@ -88,6 +88,14 @@ describe("TodayPage", () => {
             expect(text(fixture)).toContain("samedi 12 décembre");
         });
 
+        it("writes the first day of a month as French does", async () => {
+            vi.setSystemTime(new Date(2027, 0, 1, 9, 0));
+            const fixture = await renderPage();
+            await answer(fixture, dayOverview("2027-01-01", []));
+
+            expect(text(fixture)).toContain("vendredi 1er janvier");
+        });
+
         it("shows each habit with its progress, in the order sent by the server", async () => {
             const fixture = await renderPageWith(
                 dailyHabit("Drink water", 2, 3),

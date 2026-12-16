@@ -160,7 +160,7 @@ frontend/src/app
 - Ids of new habits and check-ins are made on the phone with `crypto.randomUUID()`, once per object: a retry reuses the same id.
 - Forms use Signal Forms (`form()`, `[formField]`, `[formRoot]`). Their rules mirror the backend's domain rules, to answer at once. Attributes such as `min` come from the validators, never written by hand.
 - Days are ISO strings (`2026-12-12`) computed from the phone's local day with `toLocalIsoDate`, never with `toISOString()`, which gives the UTC day.
-- The interface is in French, without a language selector. `provideFrenchLocale()` (`shared/locale.ts`) gives the date and number pipes, and `formatDate`, the French names of days and months; the tests get it too (`providersFile`: `src/test-providers.ts`).
+- The interface is in French, without a language selector. `provideFrenchLocale()` (`shared/locale.ts`) gives the date and number pipes, and `formatDate`, the French names of days and months; the tests get it too (`providersFile`: `src/test-providers.ts`). Days written as text go through `formatFrenchDate`, which writes the first of a month "1er" ("mardi 1er décembre").
 - French texts follow French grammar and typography (`habit-labels.ts`): the singular up to 1 ("0 jour", "2 jours"), a no-break space (`\u00a0` in TypeScript, `&nbsp;` in templates) before `:`, `!` and `?`, the user addressed with "tu". Counts shown are short ("2/3 jours"); screen readers get them in words ("2 jours sur 3").
 - No UI component library: plain HTML and SCSS keep the app small and fully under control.
 - No inline styles. Colours are theme tokens (CSS variables in `styles.scss`), never hard-coded in components. Light and dark follow the phone's setting.

@@ -1,5 +1,5 @@
-import { DatePipe, formatDate } from "@angular/common";
-import { Component, computed, inject, LOCALE_ID, signal } from "@angular/core";
+import { DatePipe } from "@angular/common";
+import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Cadence } from "../habits/habit";
 import {
@@ -24,6 +24,7 @@ import {
 import { contains, daysIn, periodAfter, periodBefore, periodContaining } from "../habits/period";
 import { CompletionLegend } from "../shared/completion-legend";
 import { DashboardHeader } from "../shared/dashboard-header";
+import { formatFrenchDate } from "../shared/locale";
 import { dashboardHistory } from "../shared/dashboard-history";
 import { ProgressRing } from "../shared/progress-ring";
 
@@ -39,7 +40,6 @@ import { ProgressRing } from "../shared/progress-ring";
 })
 export class MonthPage {
     protected readonly store = inject(HabitStore);
-    private readonly locale = inject(LOCALE_ID);
 
     protected readonly month = signal(periodContaining("MONTHLY", this.store.day()));
     protected readonly history = dashboardHistory(this.month);
@@ -111,6 +111,6 @@ export class MonthPage {
     }
 
     private format(day: string, format: string): string {
-        return formatDate(day, format, this.locale);
+        return formatFrenchDate(day, format);
     }
 }

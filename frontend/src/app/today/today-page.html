@@ -1,7 +1,7 @@
 <header class="header">
     <div class="title-row">
         <div>
-            <p class="date">{{ store.day() | date: "EEEE d MMMM" }}</p>
+            <p class="date">{{ date() }}</p>
             <h1>Aujourd'hui</h1>
         </div>
         @if (store.overview()?.habits?.length) {

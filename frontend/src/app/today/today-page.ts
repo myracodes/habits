@@ -1,16 +1,17 @@
-import { DatePipe, DOCUMENT } from "@angular/common";
+import { DOCUMENT } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { badgeCount } from "../habits/badges";
 import { HabitStore } from "../habits/habit-store";
+import { formatFrenchDate } from "../shared/locale";
 import { HabitCard } from "./habit-card";
 import { LevelCard } from "./level-card";
 
 /** The home screen: the user's level, and today's habits with their progress, to check them in. */
 @Component({
     selector: "app-today-page",
-    imports: [DatePipe, HabitCard, LevelCard, RouterLink],
+    imports: [HabitCard, LevelCard, RouterLink],
     templateUrl: "./today-page.html",
     styleUrl: "./today-page.scss",
     host: {
@@ -24,6 +25,8 @@ export class TodayPage {
     private readonly auth = inject(Auth);
     protected readonly store = inject(HabitStore);
 
+    /** "mercredi 16 décembre", "mardi 1er décembre". */
+    protected readonly date = computed(() => formatFrenchDate(this.store.day(), "EEEE d MMMM"));
     protected readonly editing = signal(false);
     protected readonly badgeCount = computed(() => badgeCount(this.store.overview()?.habits ?? []));
 

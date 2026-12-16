@@ -237,7 +237,7 @@ describe("MonthPage", () => {
         expect(title()).toBe("novembre 2026");
         expect(days(fixture)).toHaveLength(30);
         expect(dayLabels(fixture)[0]).toBe(
-            "dimanche 1 novembre\u00a0: aucune habitude quotidienne suivie pour l'instant",
+            "dimanche 1er novembre\u00a0: aucune habitude quotidienne suivie pour l'instant",
         );
         expect(element(fixture).querySelector(".calendar-days")?.classList).toContain(
             "starts-on-7",
