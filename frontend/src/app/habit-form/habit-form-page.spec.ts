@@ -115,6 +115,18 @@ describe("HabitFormPage", () => {
             expect(text(fixture)).not.toContain("Supprimer l'habitude");
         });
 
+        it("names the fields with a placeholder on screen, and in words for screen readers", async () => {
+            const fixture = await renderNewHabitForm();
+            const element: HTMLElement = fixture.nativeElement;
+
+            expect(element.querySelector("form h1")?.textContent?.trim()).toBe("Nouvelle habitude");
+            expect(field(fixture, "#habit-name").getAttribute("placeholder")).toBe(
+                "Nom de l'habitude",
+            );
+            expect(element.querySelector("label[for=habit-name]")?.textContent).toBe("Nom");
+            expect(element.querySelector("fieldset > legend")?.textContent).toBe("Fréquence");
+        });
+
         it("saves the habit with an id made on the phone, then goes back to today", async () => {
             const fixture = await renderNewHabitForm();
             type(fixture, "#habit-name", "  Sing  ");

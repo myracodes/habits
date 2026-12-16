@@ -1,8 +1,5 @@
 <header class="page-header">
     <a class="text-button" routerLink="/">Annuler</a>
-    <div class="title-row">
-        <h1>{{ habitId() ? "Modifier l'habitude" : "Nouvelle habitude" }}</h1>
-    </div>
 </header>
 
 @if (view() === "missing") {
@@ -14,14 +11,20 @@
     <p class="message appear-late" role="status">Chargement…</p>
 } @else {
     <!-- [formRoot] sends the form on submit, after marking every field as touched. -->
-    <form class="card form" [formRoot]="habitForm">
+    <form class="card form" [formRoot]="habitForm" aria-labelledby="habit-form-title">
+        <!-- In the card, like the badges page: a page this small needs no big title. -->
+        <h1 id="habit-form-title">
+            {{ habitId() ? "Modifier l'habitude" : "Nouvelle habitude" }}
+        </h1>
         @let nameErrors = habitForm.name().touched() ? habitForm.name().errors() : [];
         <div class="field">
-            <label for="habit-name">Nom</label>
+            <!-- The placeholder names the field on screen; it goes away once typed in: the label stays, for screen readers. -->
+            <label class="visually-hidden" for="habit-name">Nom</label>
             <input
                 id="habit-name"
                 type="text"
                 autocomplete="off"
+                placeholder="Nom de l'habitude"
                 [formField]="habitForm.name"
                 [attr.aria-invalid]="nameErrors.length > 0"
                 [attr.aria-describedby]="nameErrors.length > 0 ? 'habit-name-error' : null"
@@ -33,7 +36,8 @@
 
         @let timesErrors = habitForm.times().touched() ? habitForm.times().errors() : [];
         <fieldset class="field">
-            <legend>Fréquence</legend>
+            <!-- "1 fois par jour" says what it is on screen. -->
+            <legend class="visually-hidden">Fréquence</legend>
             <div class="frequency">
                 <input
                     class="times"

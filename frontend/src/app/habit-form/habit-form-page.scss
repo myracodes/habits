@@ -4,6 +4,11 @@
     gap: var(--space-l);
 }
 
+// Like the level card at the top of the badges page.
+h1 {
+    font-size: 1.25rem;
+}
+
 .frequency {
     display: flex;
     gap: var(--space-s);

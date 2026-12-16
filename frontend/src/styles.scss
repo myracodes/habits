@@ -307,6 +307,12 @@ select {
     &[aria-invalid="true"] {
         border-color: var(--color-danger);
     }
+
+    // It can be a field's only visible name: as readable as any other text. Firefox fades it by default.
+    &::placeholder {
+        color: var(--color-text-muted);
+        opacity: 1;
+    }
 }
 
 // A form in a card: its fields one under the other, each with its label and its error.
