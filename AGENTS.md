@@ -22,7 +22,8 @@ Rules for this project, updated as we go. Steps and features: [ROADMAP.md](ROADM
 
 ## Language
 
-- Everything in the repository is in English: code, identifiers, comments, docs, commit messages, branch names, API messages, UI text.
+- Everything in the repository is in English: code, identifiers, comments, docs, commit messages, branch names, API messages.
+- Except the app's interface, in French: what the user sees or hears (texts, labels for screen readers, dates, numbers). Test data, such as habit names, stay in English.
 - The conversation with the user is in French.
 
 ## Architecture: hexagonal (ports and adapters)
@@ -159,6 +160,8 @@ frontend/src/app
 - Ids of new habits and check-ins are made on the phone with `crypto.randomUUID()`, once per object: a retry reuses the same id.
 - Forms use Signal Forms (`form()`, `[formField]`, `[formRoot]`). Their rules mirror the backend's domain rules, to answer at once. Attributes such as `min` come from the validators, never written by hand.
 - Days are ISO strings (`2026-12-12`) computed from the phone's local day with `toLocalIsoDate`, never with `toISOString()`, which gives the UTC day.
+- The interface is in French, without a language selector. `provideFrenchLocale()` (`shared/locale.ts`) gives the date and number pipes, and `formatDate`, the French names of days and months; the tests get it too (`providersFile`: `src/test-providers.ts`).
+- French texts follow French grammar and typography (`habit-labels.ts`): the singular up to 1 ("0 jour", "2 jours"), a no-break space (`\u00a0` in TypeScript, `&nbsp;` in templates) before `:`, `!` and `?`, the user addressed with "tu". Counts shown are short ("2/3 jours"); screen readers get them in words ("2 jours sur 3").
 - No UI component library: plain HTML and SCSS keep the app small and fully under control.
 - No inline styles. Colours are theme tokens (CSS variables in `styles.scss`), never hard-coded in components. Light and dark follow the phone's setting.
 - The look follows calendor, the user's other app: pastel palette and gradients, square corners, soft shadows, a rainbow line under page titles (`.title-row`), white cards with a coloured top edge (`.card`, `--card-edge`). Pastels are for backgrounds and decorations, never for text.
