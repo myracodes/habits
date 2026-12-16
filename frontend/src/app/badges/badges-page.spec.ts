@@ -73,6 +73,16 @@ describe("BadgesPage", () => {
         return tiles(fixture, [".icon", ".label", ".mark"]);
     }
 
+    it("shows the user's level above the badges", async () => {
+        const fixture = await renderPageWith(piano());
+
+        expect(fixture.nativeElement.querySelector("h1").textContent).toBe("Niveau et badges");
+        const level = fixture.nativeElement.querySelector("app-level-card");
+        // Done today: 10 points for the check-in, 20 for the day completed.
+        expect(level.textContent).toContain("Niveau 1");
+        expect(level.textContent).toContain("30 XP");
+    });
+
     it("shows the badges earned by each habit, then the next one of each kind", async () => {
         const fixture = await renderPageWith(piano());
 
@@ -133,6 +143,7 @@ describe("BadgesPage", () => {
         const fixture = await renderPageWith();
 
         expect(fixture.nativeElement.textContent).toContain("Aucune habitude pour l'instant.");
+        expect(fixture.nativeElement.querySelector("app-level-card")).toBeNull();
     });
 
     it("does not ask the server when the habits are known on the phone", async () => {

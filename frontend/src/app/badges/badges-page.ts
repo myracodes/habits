@@ -5,6 +5,7 @@ import { Badge, HabitProgress } from "../habits/habit";
 import { badgeLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
 import { LOCALE } from "../shared/locale";
+import { LevelCard } from "./level-card";
 
 /** A badge as the page shows it: earned, or the next one to earn with how far the habit is. */
 interface BadgeTile {
@@ -24,7 +25,7 @@ const ICONS: Record<Badge["kind"], string> = { STREAK: "🔥", CHECK_INS: "⭐" 
 /** The badges of each habit: the ones earned, then the next one of each kind. */
 @Component({
     selector: "app-badges-page",
-    imports: [RouterLink],
+    imports: [LevelCard, RouterLink],
     templateUrl: "./badges-page.html",
     styleUrl: "./badges-page.scss",
 })
@@ -38,6 +39,7 @@ export class BadgesPage implements OnInit {
             tiles: tilesOf(habit),
         })),
     );
+    protected readonly experience = computed(() => this.store.overview()?.experience);
     protected readonly earnedCount = computed(() =>
         badgeCount(this.store.overview()?.habits ?? []),
     );

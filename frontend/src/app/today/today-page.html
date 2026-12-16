@@ -4,6 +4,15 @@
         <h1>{{ date() }}</h1>
         <div class="actions">
             @if (store.overview()?.habits?.length) {
+                <!-- The level is a small bonus, not the point: one tap away, not on the page. -->
+                <a class="button icon level" routerLink="/badges" aria-label="Niveau et badges">
+                    <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <!-- A cup with two handles, on a stem. -->
+                        <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+                        <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />
+                        <path d="M12 14v6M8 20h8" />
+                    </svg>
+                </a>
                 <button
                     class="button icon edit"
                     type="button"
@@ -50,7 +59,6 @@
 
 @if (store.overview(); as overview) {
     @if (overview.habits.length > 0) {
-        <app-level-card [experience]="overview.experience" [badges]="badgeCount()" />
         <!-- One card for every habit: a thin line between them takes less room than gaps. -->
         <ul class="card habit-list">
             @for (habit of overview.habits; track habit.id) {

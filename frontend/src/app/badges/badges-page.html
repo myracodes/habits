@@ -1,12 +1,15 @@
 <header class="page-header">
     <a class="text-button" routerLink="/">Retour</a>
     <div class="title-row">
-        <h1>Badges</h1>
+        <h1>Niveau et badges</h1>
     </div>
 </header>
 
 @if (habits(); as habits) {
     @if (habits.length > 0) {
+        @if (experience(); as experience) {
+            <app-level-card [experience]="experience" />
+        }
         <p class="summary">
             {{ earnedCount() === 1 ? "1 badge gagné" : earnedCount() + " badges gagnés" }}
         </p>

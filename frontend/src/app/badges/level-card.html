@@ -1,0 +1,10 @@
+<p class="level-line">
+    <span class="level">Niveau {{ experience().level }}</span>
+    <span class="points">{{ experience().points | number }} XP</span>
+</p>
+<progress
+    [value]="earnedInLevel()"
+    [max]="neededInLevel()"
+    [attr.aria-label]="'Progression vers le niveau ' + nextLevel()"
+></progress>
+<p class="next">{{ toNextLevel() | number }} XP avant le niveau {{ nextLevel() }}</p>

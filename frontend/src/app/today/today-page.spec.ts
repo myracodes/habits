@@ -109,23 +109,18 @@ describe("TodayPage", () => {
             expect(items[1].textContent).toContain("Stretch");
         });
 
-        it("shows the user's level, points and badges above the habits", async () => {
-            const fixture = await renderPageWith(
-                dailyHabit("Drink water", 3, 3),
-                dailyHabit("Piano", 1, 1),
-            );
+        it("opens the level and the badges with a button named for screen readers", async () => {
+            const fixture = await renderPageWith(dailyHabit("Drink water", 3, 3));
 
-            const level = fixture.nativeElement.querySelector("app-level-card");
-            expect(level.textContent).toContain("Niveau 1");
-            expect(level.textContent).toContain("80 XP");
-            // The first check-in of each habit.
-            expect(level.textContent).toContain("2 badges");
+            const trophy = fixture.nativeElement.querySelector("header a.level");
+            expect(trophy.getAttribute("href")).toBe("/badges");
+            expect(trophy.getAttribute("aria-label")).toBe("Niveau et badges");
         });
 
         it("offers to create the first habit when there is none", async () => {
             const fixture = await renderPageWith();
 
-            expect(fixture.nativeElement.querySelector("app-level-card")).toBeNull();
+            expect(fixture.nativeElement.querySelector("header a.level")).toBeNull();
             expect(text(fixture)).toContain("Aucune habitude pour l'instant.");
             const link = fixture.nativeElement.querySelector(".message a.button");
             expect(link.textContent).toContain("Créer ta première habitude");
@@ -210,13 +205,12 @@ describe("TodayPage", () => {
     });
 
     describe("checking in", () => {
-        it("shows the check-in and its points at once, before the server answers", async () => {
+        it("shows the check-in at once, before the server answers", async () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
             click(fixture, "button.main");
 
             expect(text(fixture)).toContain("2/3");
-            expect(fixture.nativeElement.querySelector(".points").textContent).toBe("20 XP");
             await settle();
             backend.expectOne({ method: "PUT" });
         });
