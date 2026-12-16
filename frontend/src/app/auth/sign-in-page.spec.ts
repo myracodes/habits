@@ -114,6 +114,19 @@ describe("SignInPage", () => {
         expect(text(fixture)).toContain("Saisis un e-mail valide");
     });
 
+    it("names the fields with a placeholder on screen, and in words for screen readers", async () => {
+        const fixture = await renderPage();
+        const element: HTMLElement = fixture.nativeElement;
+
+        expect(element.querySelector("form h1")?.textContent).toBe("Habits");
+        expect(element.querySelector("#email")?.getAttribute("placeholder")).toBe("E-mail");
+        expect(element.querySelector("label[for=email]")?.textContent).toBe("E-mail");
+        expect(element.querySelector("#password")?.getAttribute("placeholder")).toBe(
+            "Mot de passe",
+        );
+        expect(element.querySelector("label[for=password]")?.textContent).toBe("Mot de passe");
+    });
+
     it("lets the phone's password manager fill in the account", async () => {
         const fixture = await renderPage();
 

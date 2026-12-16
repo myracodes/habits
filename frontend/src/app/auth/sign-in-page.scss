@@ -7,7 +7,12 @@
 .header {
     display: flex;
     flex-direction: column;
-    gap: var(--space-s);
+    gap: var(--space-xs);
+}
+
+// Like the title of the habit form.
+h1 {
+    font-size: 1.25rem;
 }
 
 .intro {
