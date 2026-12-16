@@ -60,6 +60,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - Writes use `PUT` on a client-generated id (create or update), so they are idempotent. `DELETE` answers 204, even when there was nothing to delete.
 - Request and response bodies are records in `adapter/in/web` (DTOs), converted with `from(...)` and `toDomain()`. Domain objects are never serialised directly.
 - DTOs only check that fields are present (`@NotNull`, `@Valid`). Business rules stay in the domain.
+- A field added to a request is optional, with a default, as long as an older app may send requests without it: the app on the phone updates later than the API, and its outbox may hold changes saved before (e.g. a frequency without `days` is due every day).
 - Errors use the problem details format (RFC 9457), mapped in `ApiExceptionHandler`: 400 invalid value, 404 not found, 409 conflict. Spring Security answers 401, without a body, when the token is missing or invalid.
 - Dates in URLs and JSON use the ISO format: `2026-12-12`.
 
