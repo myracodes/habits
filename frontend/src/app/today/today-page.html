@@ -1,14 +1,17 @@
 <header class="header">
+    <!-- The day is the title: "Aujourd'hui" is already written in the tab bar. -->
     <div class="title-row">
-        <div>
-            <p class="date">{{ date() }}</p>
-            <h1>Aujourd'hui</h1>
+        <h1>{{ date() }}</h1>
+        <div class="actions">
+            @if (store.overview()?.habits?.length) {
+                <button class="text-button" type="button" (click)="editing.set(!editing())">
+                    {{ editing() ? "OK" : "Modifier" }}
+                </button>
+            }
+            <a class="button icon new-habit" routerLink="/habits/new" aria-label="Nouvelle habitude"
+                ><span aria-hidden="true">+</span></a
+            >
         </div>
-        @if (store.overview()?.habits?.length) {
-            <button class="text-button" type="button" (click)="editing.set(!editing())">
-                {{ editing() ? "OK" : "Modifier" }}
-            </button>
-        }
     </div>
     <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
     <p class="sync" role="status">
@@ -40,7 +43,6 @@
                 </li>
             }
         </ul>
-        <a class="button new-habit" routerLink="/habits/new">Nouvelle habitude</a>
     } @else {
         <div class="message">
             <p>Aucune habitude pour l'instant.</p>

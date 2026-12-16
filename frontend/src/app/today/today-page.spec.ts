@@ -82,10 +82,12 @@ describe("TodayPage", () => {
     }
 
     describe("showing the day", () => {
-        it("shows the phone's current day", async () => {
+        it("shows the phone's current day as the title", async () => {
             const fixture = await renderPageWith();
 
-            expect(text(fixture)).toContain("samedi 12 décembre");
+            expect(fixture.nativeElement.querySelector("h1").textContent).toBe(
+                "samedi 12 décembre",
+            );
         });
 
         it("writes the first day of a month as French does", async () => {
@@ -127,7 +129,7 @@ describe("TodayPage", () => {
 
             expect(fixture.nativeElement.querySelector("app-level-card")).toBeNull();
             expect(text(fixture)).toContain("Aucune habitude pour l'instant.");
-            const link = fixture.nativeElement.querySelector("a.button");
+            const link = fixture.nativeElement.querySelector(".message a.button");
             expect(link.textContent).toContain("Créer ta première habitude");
             expect(link.getAttribute("href")).toBe("/habits/new");
         });
@@ -312,11 +314,13 @@ describe("TodayPage", () => {
             );
         });
 
-        it("offers to create a habit", async () => {
+        it("offers to create a habit, with a + named for screen readers", async () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
-            const link = fixture.nativeElement.querySelector("a.new-habit");
+            const link = fixture.nativeElement.querySelector("header a.new-habit");
             expect(link.getAttribute("href")).toBe("/habits/new");
+            expect(link.textContent.trim()).toBe("+");
+            expect(link.getAttribute("aria-label")).toBe("Nouvelle habitude");
         });
     });
 

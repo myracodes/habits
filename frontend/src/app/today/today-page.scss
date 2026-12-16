@@ -1,21 +1,37 @@
 :host {
     display: flex;
     flex-direction: column;
-    gap: var(--space-l);
+    gap: var(--space-m);
 }
 
 .header {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
+
+    // Room for the longest day, "mercredi 30 septembre", next to the buttons.
+    .title-row {
+        gap: var(--space-s);
+    }
 }
 
-.date {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+// The day, smaller than other titles: the habits get the room.
+h1 {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.25rem;
+
+    // French writes the days in lowercase: "mercredi 16 décembre" starts with a capital as a title.
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+.actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-xs);
+    align-items: center;
 }
 
 // One line is always kept for it: the habits do not move when it appears, under a finger.
