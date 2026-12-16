@@ -1,4 +1,4 @@
-import { Badge, Cadence, Frequency, HabitProgress } from "./habit";
+import { Badge, Cadence, HabitProgress } from "./habit";
 import {
     CalendarDay,
     CalendarMonth,
@@ -38,17 +38,6 @@ const DAILY_HABIT_DONE: Word = {
     many: "habitudes quotidiennes faites",
 };
 
-/** How often a habit should be done: "Chaque jour", "2 fois par semaine", "3 fois par jour". */
-export function frequencyLabel({ times, cadence }: Frequency): string {
-    const period = PERIOD[cadence].one;
-    return times === 1 ? `Chaque ${period}` : `${number(times)} fois par ${period}`;
-}
-
-/** The streak: "5 jours d'affilée", "1 semaine d'affilée". */
-export function streakLabel({ frequency, streak }: HabitProgress): string {
-    return inARow(streak, frequency.cadence);
-}
-
 /** A badge: "7 jours d'affilée", "Première fois", "100 fois". */
 export function badgeLabel({ kind, goal }: Badge, cadence: Cadence): string {
     switch (kind) {
@@ -68,9 +57,21 @@ export function completedLabel({ name, frequency }: HabitProgress): string {
     return `${name}\u00a0: fait ${CURRENT_PERIOD[frequency.cadence]}\u00a0!`;
 }
 
-/** Progress over the current period: "2/3 aujourd'hui", "1/1 cette semaine". */
-export function progressLabel({ frequency, progress }: HabitProgress): string {
-    return `${progress.done}/${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`;
+/**
+ * A habit of the day, for screen readers, which hear it after its name: "2 sur 3 aujourd'hui,
+ * 5 jours d'affilée".
+ */
+export function progressLabel({ frequency, progress, streak }: HabitProgress): string {
+    const done = `${progress.done} sur ${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`;
+    return streak > 0 ? `${done}, ${inARow(streak, frequency.cadence)}` : done;
+}
+
+/**
+ * Under a weekly or monthly habit, the period its count is about: "cette semaine". A daily
+ * habit has none: its count is about today, as the whole page.
+ */
+export function currentPeriodLabel({ frequency }: HabitProgress): string | undefined {
+    return frequency.cadence === "DAILY" ? undefined : CURRENT_PERIOD[frequency.cadence];
 }
 
 /** What a day of the week dashboard shows, for screen readers: "2 sur 3", "fait une fois"... */

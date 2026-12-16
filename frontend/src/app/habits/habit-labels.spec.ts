@@ -5,28 +5,14 @@ import {
     calendarMonthLabel,
     calendarSummaryLabel,
     completedLabel,
-    frequencyLabel,
+    currentPeriodLabel,
     periodCellLabel,
     periodRowSummaryLabel,
     progressLabel,
-    streakLabel,
     weekDayLabel,
     weekSummaryLabel,
 } from "./habit-labels";
 import { CalendarDay, CalendarMonth, PeriodCell, PeriodRow } from "./calendar";
-
-describe("frequencyLabel", () => {
-    it.each([
-        [1, "DAILY", "Chaque jour"],
-        [1, "WEEKLY", "Chaque semaine"],
-        [1, "MONTHLY", "Chaque mois"],
-        [2, "WEEKLY", "2 fois par semaine"],
-        [3, "DAILY", "3 fois par jour"],
-        [10, "MONTHLY", "10 fois par mois"],
-    ] as const)("describes %i time(s) per %s as %j", (times, cadence, label) => {
-        expect(frequencyLabel({ times, cadence })).toBe(label);
-    });
-});
 
 function habit(done: number, target: number, cadence: Cadence, streak = 0): HabitProgress {
     return {
@@ -50,14 +36,37 @@ function habit(done: number, target: number, cadence: Cadence, streak = 0): Habi
 }
 
 describe("progressLabel", () => {
-    it("counts the check-ins of the current period", () => {
-        expect(progressLabel(habit(2, 3, "DAILY"))).toBe("2/3 aujourd'hui");
-        expect(progressLabel(habit(0, 1, "WEEKLY"))).toBe("0/1 cette semaine");
-        expect(progressLabel(habit(1, 4, "MONTHLY"))).toBe("1/4 ce mois-ci");
+    it("says the check-ins of the current period in words", () => {
+        expect(progressLabel(habit(2, 3, "DAILY"))).toBe("2 sur 3 aujourd'hui");
+        expect(progressLabel(habit(0, 1, "WEEKLY"))).toBe("0 sur 1 cette semaine");
+        expect(progressLabel(habit(1, 4, "MONTHLY"))).toBe("1 sur 4 ce mois-ci");
     });
 
-    it("shows check-ins beyond the target", () => {
-        expect(progressLabel(habit(4, 3, "DAILY"))).toBe("4/3 aujourd'hui");
+    it("says check-ins beyond the target", () => {
+        expect(progressLabel(habit(4, 3, "DAILY"))).toBe("4 sur 3 aujourd'hui");
+    });
+
+    it("adds the streak, if there is one", () => {
+        expect(progressLabel(habit(1, 1, "DAILY", 5))).toBe(
+            "1 sur 1 aujourd'hui, 5 jours d'affilée",
+        );
+        expect(progressLabel(habit(0, 1, "WEEKLY", 1))).toBe(
+            "0 sur 1 cette semaine, 1 semaine d'affilée",
+        );
+        expect(progressLabel(habit(0, 2, "MONTHLY", 2))).toBe(
+            "0 sur 2 ce mois-ci, 2 mois d'affilée",
+        );
+    });
+});
+
+describe("currentPeriodLabel", () => {
+    it("names the current week or month", () => {
+        expect(currentPeriodLabel(habit(1, 2, "WEEKLY"))).toBe("cette semaine");
+        expect(currentPeriodLabel(habit(1, 2, "MONTHLY"))).toBe("ce mois-ci");
+    });
+
+    it("says nothing for a daily habit", () => {
+        expect(currentPeriodLabel(habit(1, 2, "DAILY"))).toBeUndefined();
     });
 });
 
@@ -72,14 +81,6 @@ describe("completedLabel", () => {
         expect(completedLabel(habit(1, 1, "MONTHLY"))).toBe(
             "Drink water\u00a0: fait ce mois-ci\u00a0!",
         );
-    });
-});
-
-describe("streakLabel", () => {
-    it("counts the periods in a row", () => {
-        expect(streakLabel(habit(1, 1, "DAILY", 5))).toBe("5 jours d'affilée");
-        expect(streakLabel(habit(0, 1, "WEEKLY", 1))).toBe("1 semaine d'affilée");
-        expect(streakLabel(habit(0, 2, "MONTHLY", 2))).toBe("2 mois d'affilée");
     });
 });
 

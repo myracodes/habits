@@ -2,40 +2,39 @@ import { NgTemplateOutlet } from "@angular/common";
 import { Component, computed, DestroyRef, inject, input, output, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { HabitProgress } from "../habits/habit";
-import { completedLabel, frequencyLabel, progressLabel, streakLabel } from "../habits/habit-labels";
+import { completedLabel, currentPeriodLabel, progressLabel } from "../habits/habit-labels";
 import { completesPeriod } from "../habits/habit-progress";
 import { ProgressRing } from "../shared/progress-ring";
 
-/** A little longer than the confetti's animation (habit-card.scss), which then disappears. */
+/** A little longer than the confetti's animation (habit-row.scss), which then disappears. */
 const CELEBRATION_MS = 1000;
 const CONFETTI_PIECES = 12;
 
 /**
- * One habit of the day, with its streak. A tap checks it in, "Undo" removes its last check-in.
- * The tap that completes the period is celebrated with confetti. While editing, the card is a
- * link to the habit's form instead.
+ * One habit of the day, on one row of the list: its progress, its streak, and for a weekly or
+ * monthly habit the period it is about. A tap checks it in, the arrow beside it removes its last check-in. The tap
+ * that completes the period is celebrated with confetti. While editing, the row is a link to the
+ * habit's form instead.
  */
 @Component({
-    selector: "app-habit-card",
+    selector: "app-habit-row",
     imports: [NgTemplateOutlet, ProgressRing, RouterLink],
-    templateUrl: "./habit-card.html",
-    styleUrl: "./habit-card.scss",
+    templateUrl: "./habit-row.html",
+    styleUrl: "./habit-row.scss",
     host: {
-        class: "card",
         "[class.completed]": "habit().progress.completed",
         "[class.celebrating]": "celebrating()",
     },
 })
-export class HabitCard {
+export class HabitRow {
     readonly habit = input.required<HabitProgress>();
     readonly editing = input(false);
 
     readonly checkIn = output();
     readonly undo = output();
 
-    protected readonly frequency = computed(() => frequencyLabel(this.habit().frequency));
+    protected readonly period = computed(() => currentPeriodLabel(this.habit()));
     protected readonly progress = computed(() => progressLabel(this.habit()));
-    protected readonly streak = computed(() => streakLabel(this.habit()));
     protected readonly completed = computed(() => completedLabel(this.habit()));
 
     protected readonly celebrating = signal(false);

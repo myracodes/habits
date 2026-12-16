@@ -1,25 +1,21 @@
 @use "sass:list";
 @use "sass:math";
 
+// The row, then the undo button in its own column: the counts of all rows stay aligned.
 :host {
-    --card-edge: var(--gradient-candy);
-
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--control-height);
     align-items: center;
 }
 
-:host(.completed) {
-    --card-edge: var(--gradient-mint);
-}
-
-// The whole card is the tap target: a big area is easier to hit with a thumb.
+// The whole row is the tap target: a big area is easier to hit with a thumb.
 .main {
     display: flex;
-    flex: 1;
-    gap: var(--space-m);
+    gap: var(--space-s);
     align-items: center;
     min-width: 0;
-    padding: var(--space-m);
+    min-height: 3.25rem;
+    padding: var(--space-xs) 0 var(--space-xs) var(--space-m);
     font: inherit;
     color: inherit;
     text-align: start;
@@ -36,12 +32,22 @@
 
     &:focus-visible {
         outline: 3px solid var(--color-accent);
-        outline-offset: 2px;
+        outline-offset: -3px;
     }
 
     @media (prefers-reduced-motion: reduce) {
         transition: none;
     }
+}
+
+// While editing, the link takes the whole row: its chevron sits where the undo arrow would be.
+a.main {
+    grid-column: 1 / -1;
+}
+
+app-progress-ring {
+    width: 2rem;
+    height: 2rem;
 }
 
 .text {
@@ -51,54 +57,87 @@
     min-width: 0;
 }
 
-.name {
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-.details {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-}
-
-// On a narrow card, the line breaks between its two parts, never inside one. The no-break space
-// before the "·" keeps it at the end of the first line.
-.detail {
+// One line each: a long name ends with "…", and is said whole to screen readers.
+.name,
+.period {
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-:host(.completed) .details {
+.name {
+    font-weight: 600;
+}
+
+.period {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.count {
+    flex-shrink: 0;
+    min-width: 2.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+    text-align: end;
+}
+
+:host(.completed) .count {
     color: var(--color-success);
 }
 
 // Lit once the current period is completed; grey while the streak still waits for it.
 .streak {
     flex-shrink: 0;
-    padding: var(--space-xs) var(--space-s);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     color: var(--color-text-muted);
     white-space: nowrap;
-    border: 1px solid var(--color-line);
     filter: grayscale(1);
 }
 
 :host(.completed) .streak {
-    color: var(--color-on-pastel);
-    background-color: var(--color-powder-petal);
-    border-color: transparent;
+    color: var(--color-text);
     filter: none;
 }
 
 .chevron {
+    flex-shrink: 0;
+    width: var(--control-height);
+    // Undoes the gap before it: the counts stay where they are out of editing.
+    margin-inline-start: calc(-1 * var(--space-s));
     font-size: 1.5rem;
     color: var(--color-text-muted);
+    text-align: center;
 }
 
 .undo {
-    flex-shrink: 0;
-    margin-inline-end: var(--space-s);
-    font-size: 0.875rem;
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+    color: var(--color-text);
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: -3px;
+    }
+}
+
+.undo-icon {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 // The ring, and the confetti that fly from it.
@@ -121,7 +160,7 @@
     }
 }
 
-// Starts from the ring's centre; above the next cards, without catching their taps.
+// Starts from the ring's centre; above the next rows, without catching their taps.
 .confetti {
     position: absolute;
     top: 50%;
@@ -139,7 +178,7 @@ $confetti-colours:
     var(--color-pink-orchid), var(--color-sky-blue), var(--color-periwinkle),
     var(--color-cotton-rose), var(--color-soft-cyan), var(--color-baby-blue-ice);
 $confetti-distances: 2.25rem, 3.25rem;
-$confetti-pieces: 12; // CONFETTI_PIECES in habit-card.ts
+$confetti-pieces: 12; // CONFETTI_PIECES in habit-row.ts
 
 .piece {
     position: absolute;

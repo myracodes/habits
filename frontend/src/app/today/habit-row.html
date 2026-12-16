@@ -12,17 +12,18 @@
     </span>
     <span class="text">
         <span class="name">{{ habit().name }}</span>
-        <span class="details"
-            ><span class="detail">{{ frequency() }}</span
-            >&nbsp;· <span class="detail">{{ progress() }}</span></span
-        >
+        @if (period(); as period) {
+            <span class="period" aria-hidden="true">{{ period }}</span>
+        }
     </span>
     @if (habit().streak > 0) {
-        <span class="streak">
-            <span aria-hidden="true">🔥 {{ habit().streak }}</span>
-            <span class="visually-hidden">{{ streak() }}</span>
-        </span>
+        <span class="streak" aria-hidden="true">🔥{{ habit().streak }}</span>
     }
+    <span class="count" aria-hidden="true"
+        >{{ habit().progress.done }}/{{ habit().progress.target }}</span
+    >
+    <!-- What the eye reads in the row, in words. -->
+    <span class="visually-hidden">, {{ progress() }}</span>
 </ng-template>
 
 @if (editing()) {
@@ -41,12 +42,16 @@
     </button>
     @if (habit().progress.done > 0) {
         <button
-            class="text-button undo"
+            class="undo"
             type="button"
             [attr.aria-label]="'Annuler la dernière fois de ' + habit().name"
             (click)="undo.emit()"
         >
-            Annuler
+            <!-- An arrow that turns back: drawn, so that it looks the same on every phone. -->
+            <svg class="undo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5 4 10l5 5" />
+                <path d="M4 10h10a5 5 0 0 1 0 10h-3" />
+            </svg>
         </button>
     }
 }

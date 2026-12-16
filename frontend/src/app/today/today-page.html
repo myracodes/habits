@@ -31,10 +31,11 @@
 @if (store.overview(); as overview) {
     @if (overview.habits.length > 0) {
         <app-level-card [experience]="overview.experience" [badges]="badgeCount()" />
-        <ul class="habit-list">
+        <!-- One card for every habit: a thin line between them takes less room than gaps. -->
+        <ul class="card habit-list">
             @for (habit of overview.habits; track habit.id) {
                 <li>
-                    <app-habit-card
+                    <app-habit-row
                         [habit]="habit"
                         [editing]="editing()"
                         (checkIn)="store.checkIn(habit.id)"

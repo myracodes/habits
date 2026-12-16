@@ -5,13 +5,13 @@ import { Auth } from "../auth/auth";
 import { badgeCount } from "../habits/badges";
 import { HabitStore } from "../habits/habit-store";
 import { formatFrenchDate } from "../shared/locale";
-import { HabitCard } from "./habit-card";
+import { HabitRow } from "./habit-row";
 import { LevelCard } from "./level-card";
 
 /** The home screen: the user's level, and today's habits with their progress, to check them in. */
 @Component({
     selector: "app-today-page",
-    imports: [HabitCard, LevelCard, RouterLink],
+    imports: [HabitRow, LevelCard, RouterLink],
     templateUrl: "./today-page.html",
     styleUrl: "./today-page.scss",
     host: {

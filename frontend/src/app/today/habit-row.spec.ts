@@ -1,56 +1,67 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { HabitProgress } from "../habits/habit";
-import { dailyHabit } from "../habits/testing";
-import { HabitCard } from "./habit-card";
+import { dailyHabit, TEST_DAY, weeklyHabit } from "../habits/testing";
+import { HabitRow } from "./habit-row";
 
-describe("HabitCard", () => {
+describe("HabitRow", () => {
     beforeEach(() => {
         TestBed.configureTestingModule({ providers: [provideRouter([])] });
     });
 
-    async function renderCard(habit: HabitProgress, editing = false) {
-        const fixture = TestBed.createComponent(HabitCard);
+    async function renderRow(habit: HabitProgress, editing = false) {
+        const fixture = TestBed.createComponent(HabitRow);
         fixture.componentRef.setInput("habit", habit);
         fixture.componentRef.setInput("editing", editing);
         await fixture.whenStable();
         return fixture;
     }
 
-    function element(fixture: ComponentFixture<HabitCard>): HTMLElement {
+    function element(fixture: ComponentFixture<HabitRow>): HTMLElement {
         return fixture.nativeElement;
     }
 
-    it("shows the name, the frequency and the progress", async () => {
-        const card = element(await renderCard(dailyHabit("Drink water", 2, 3)));
+    it("shows the name and the progress, said in words to screen readers", async () => {
+        const row = element(await renderRow(dailyHabit("Drink water", 2, 3)));
 
-        expect(card.querySelector(".name")?.textContent).toBe("Drink water");
-        expect(card.querySelector(".details")?.textContent).toBe(
-            "3 fois par jour\u00a0· 2/3 aujourd'hui",
-        );
+        expect(row.querySelector(".name")?.textContent).toBe("Drink water");
+        expect(row.querySelector(".count")?.textContent).toBe("2/3");
+        expect(row.querySelector(".count")?.getAttribute("aria-hidden")).toBe("true");
+        expect(row.querySelector("button.main")?.textContent).toContain("2 sur 3 aujourd'hui");
+        // A daily habit is about today, as the whole page.
+        expect(row.querySelector(".period")).toBeNull();
+    });
+
+    it("says which period the progress of a weekly habit is about", async () => {
+        const row = element(await renderRow(weeklyHabit("Sing", 2, TEST_DAY)));
+
+        expect(row.querySelector(".count")?.textContent).toBe("1/2");
+        expect(row.querySelector(".period")?.textContent).toBe("cette semaine");
+        expect(row.querySelector("button.main")?.textContent).toContain("1 sur 2 cette semaine");
     });
 
     it("shows the streak, if there is one", async () => {
-        const card = element(await renderCard({ ...dailyHabit("Piano", 0, 1), streak: 5 }));
+        const row = element(await renderRow({ ...dailyHabit("Piano", 0, 1), streak: 5 }));
 
-        expect(card.querySelector(".streak")?.textContent).toContain("🔥 5");
-        expect(card.querySelector(".streak")?.textContent).toContain("5 jours d'affilée");
+        expect(row.querySelector(".streak")?.textContent).toBe("🔥5");
+        expect(row.querySelector(".streak")?.getAttribute("aria-hidden")).toBe("true");
+        expect(row.querySelector("button.main")?.textContent).toContain("5 jours d'affilée");
         expect(
-            element(await renderCard(dailyHabit("Piano", 0, 1))).querySelector(".streak"),
+            element(await renderRow(dailyHabit("Piano", 0, 1))).querySelector(".streak"),
         ).toBeNull();
     });
 
     it("looks completed once the target is reached", async () => {
-        expect(element(await renderCard(dailyHabit("Drink water", 2, 3))).classList).not.toContain(
+        expect(element(await renderRow(dailyHabit("Drink water", 2, 3))).classList).not.toContain(
             "completed",
         );
-        expect(element(await renderCard(dailyHabit("Drink water", 3, 3))).classList).toContain(
+        expect(element(await renderRow(dailyHabit("Drink water", 3, 3))).classList).toContain(
             "completed",
         );
     });
 
     it("asks for a check-in when tapped", async () => {
-        const fixture = await renderCard(dailyHabit("Drink water", 0, 3));
+        const fixture = await renderRow(dailyHabit("Drink water", 0, 3));
         const checkIn = vi.fn();
         fixture.componentInstance.checkIn.subscribe(checkIn);
 
@@ -62,14 +73,14 @@ describe("HabitCard", () => {
     });
 
     describe("celebration", () => {
-        function celebration(fixture: ComponentFixture<HabitCard>) {
+        function celebration(fixture: ComponentFixture<HabitRow>) {
             return {
                 confetti: element(fixture).querySelectorAll(".confetti .piece").length,
                 spoken: element(fixture).querySelector("[role=status]")!.textContent!.trim(),
             };
         }
 
-        async function tap(fixture: ComponentFixture<HabitCard>): Promise<void> {
+        async function tap(fixture: ComponentFixture<HabitRow>): Promise<void> {
             element(fixture).querySelector<HTMLButtonElement>("button.main")!.click();
             await fixture.whenStable();
         }
@@ -79,7 +90,7 @@ describe("HabitCard", () => {
         });
 
         it("throws confetti, and says so, when a tap completes the period", async () => {
-            const fixture = await renderCard(dailyHabit("Drink water", 2, 3));
+            const fixture = await renderRow(dailyHabit("Drink water", 2, 3));
             const checkIn = vi.fn();
             fixture.componentInstance.checkIn.subscribe(checkIn);
 
@@ -97,7 +108,7 @@ describe("HabitCard", () => {
         });
 
         it("does not celebrate a check-in short of the target", async () => {
-            const fixture = await renderCard(dailyHabit("Drink water", 1, 3));
+            const fixture = await renderRow(dailyHabit("Drink water", 1, 3));
 
             await tap(fixture);
 
@@ -105,7 +116,7 @@ describe("HabitCard", () => {
         });
 
         it("does not celebrate a check-in beyond the target: the period is celebrated once", async () => {
-            const fixture = await renderCard(dailyHabit("Drink water", 3, 3));
+            const fixture = await renderRow(dailyHabit("Drink water", 3, 3));
 
             await tap(fixture);
 
@@ -113,7 +124,7 @@ describe("HabitCard", () => {
         });
 
         it("does not celebrate a period completed before, e.g. loaded from the server", async () => {
-            const fixture = await renderCard(dailyHabit("Drink water", 2, 3));
+            const fixture = await renderRow(dailyHabit("Drink water", 2, 3));
 
             fixture.componentRef.setInput("habit", dailyHabit("Drink water", 3, 3));
             await fixture.whenStable();
@@ -122,8 +133,8 @@ describe("HabitCard", () => {
         });
 
         it("stops after a second", async () => {
-            const fixture = await renderCard(dailyHabit("Drink water", 2, 3));
-            // Faked once the card is shown: Angular waits on real timers to render it.
+            const fixture = await renderRow(dailyHabit("Drink water", 2, 3));
+            // Faked once the row is shown: Angular waits on real timers to render it.
             vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
             element(fixture).querySelector<HTMLButtonElement>("button.main")!.click();
 
@@ -139,26 +150,28 @@ describe("HabitCard", () => {
 
     it("offers to undo only when there is a check-in to undo", async () => {
         expect(
-            element(await renderCard(dailyHabit("Drink water", 0, 3))).querySelector(".undo"),
+            element(await renderRow(dailyHabit("Drink water", 0, 3))).querySelector(".undo"),
         ).toBeNull();
 
-        const fixture = await renderCard(dailyHabit("Drink water", 1, 3));
+        const fixture = await renderRow(dailyHabit("Drink water", 1, 3));
         const undo = vi.fn();
         fixture.componentInstance.undo.subscribe(undo);
         const button = element(fixture).querySelector<HTMLButtonElement>(".undo")!;
         button.click();
 
         expect(undo).toHaveBeenCalledOnce();
+        // An arrow for the eyes, words for screen readers.
+        expect(button.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
         expect(button.getAttribute("aria-label")).toBe("Annuler la dernière fois de Drink water");
     });
 
     it("links to the habit's form while editing, instead of checking in", async () => {
         const habit = dailyHabit("Drink water", 1, 3);
-        const card = element(await renderCard(habit, true));
+        const row = element(await renderRow(habit, true));
 
-        const link = card.querySelector("a")!;
+        const link = row.querySelector("a")!;
         expect(link.getAttribute("href")).toBe(`/habits/${habit.id}`);
         expect(link.getAttribute("aria-label")).toBe("Modifier Drink water");
-        expect(card.querySelector("button")).toBeNull();
+        expect(row.querySelector("button")).toBeNull();
     });
 });

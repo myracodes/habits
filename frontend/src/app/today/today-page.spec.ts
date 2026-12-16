@@ -107,7 +107,7 @@ describe("TodayPage", () => {
             const items = fixture.nativeElement.querySelectorAll("li");
             expect(items.length).toBe(2);
             expect(items[0].textContent).toContain("Drink water");
-            expect(items[0].textContent).toContain("2/3 aujourd'hui");
+            expect(items[0].textContent).toContain("2/3");
             expect(items[1].textContent).toContain("Stretch");
         });
 
@@ -160,10 +160,10 @@ describe("TodayPage", () => {
             );
 
             const fixture = await renderPage();
-            expect(text(fixture)).toContain("1/3 aujourd'hui");
+            expect(text(fixture)).toContain("1/3");
 
             await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
-            expect(text(fixture)).toContain("2/3 aujourd'hui");
+            expect(text(fixture)).toContain("2/3");
         });
 
         it("says it shows the saved habits when the server cannot be reached", async () => {
@@ -176,7 +176,7 @@ describe("TodayPage", () => {
             cannotReachServer();
             await update(fixture);
 
-            expect(text(fixture)).toContain("1/3 aujourd'hui");
+            expect(text(fixture)).toContain("1/3");
             expect(status(fixture)).toBe("Hors ligne · données enregistrées sur ce téléphone");
         });
 
@@ -188,7 +188,7 @@ describe("TodayPage", () => {
             await answer(fixture, dayOverview("2026-12-13", [dailyHabit("Drink water", 0, 3)]));
 
             expect(text(fixture)).toContain("dimanche 13 décembre");
-            expect(text(fixture)).toContain("0/3 aujourd'hui");
+            expect(text(fixture)).toContain("0/3");
         });
 
         it("reloads the day when the phone gets its network back", async () => {
@@ -197,7 +197,7 @@ describe("TodayPage", () => {
             window.dispatchEvent(new Event("online"));
             await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
 
-            expect(text(fixture)).toContain("2/3 aujourd'hui");
+            expect(text(fixture)).toContain("2/3");
         });
 
         it("reloads the day when the app comes back on screen the same day", async () => {
@@ -207,7 +207,7 @@ describe("TodayPage", () => {
             document.dispatchEvent(new Event("visibilitychange"));
             await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
 
-            expect(text(fixture)).toContain("2/3 aujourd'hui");
+            expect(text(fixture)).toContain("2/3");
         });
     });
 
@@ -217,7 +217,7 @@ describe("TodayPage", () => {
 
             click(fixture, "button.main");
 
-            expect(text(fixture)).toContain("2/3 aujourd'hui");
+            expect(text(fixture)).toContain("2/3");
             expect(fixture.nativeElement.querySelector(".points").textContent).toBe("20 XP");
             await settle();
             backend.expectOne({ method: "PUT" });
@@ -257,7 +257,7 @@ describe("TodayPage", () => {
             backend.expectOne({ method: "PUT" }).error(new ProgressEvent("error"));
             await update(fixture);
 
-            expect(text(fixture)).toContain("2/3 aujourd'hui");
+            expect(text(fixture)).toContain("2/3");
             expect(status(fixture)).toBe("Hors ligne · 1 modification à envoyer");
         });
 
@@ -272,7 +272,7 @@ describe("TodayPage", () => {
             });
             await update(fixture);
 
-            expect(text(fixture)).toContain("1/3 aujourd'hui");
+            expect(text(fixture)).toContain("1/3");
             expect(fixture.nativeElement.querySelector("[role=alert]").textContent).toContain(
                 "Une modification n'a pas pu être enregistrée\u00a0: elle a été annulée.",
             );
@@ -292,7 +292,7 @@ describe("TodayPage", () => {
 
             click(fixture, "button.undo");
 
-            expect(text(fixture)).toContain("1/3 aujourd'hui");
+            expect(text(fixture)).toContain("1/3");
             await settle();
             const lastCheckIn = habit.progress.checkIns[1];
             backend.expectOne({ method: "DELETE", url: `/api/check-ins/${lastCheckIn.id}` });
