@@ -1,0 +1,33 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+.account {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    padding: var(--space-m);
+}
+
+dl {
+    margin: 0;
+}
+
+dt {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+// An address has no spaces to break at: it may break anywhere rather than overflow.
+dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.note {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}

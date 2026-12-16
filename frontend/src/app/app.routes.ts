@@ -44,6 +44,10 @@ export const routes: Routes = [
                 path: "badges",
                 loadComponent: () => import("./badges/badges-page").then((m) => m.BadgesPage),
             },
+            {
+                path: "account",
+                loadComponent: () => import("./account/account-page").then((m) => m.AccountPage),
+            },
             { path: "habits/new", loadComponent: habitFormPage },
             // The :habitId parameter is given to the page's habitId input (withComponentInputBinding).
             { path: "habits/:habitId", loadComponent: habitFormPage },

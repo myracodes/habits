@@ -1,7 +1,6 @@
 import { DOCUMENT } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { Auth } from "../auth/auth";
 import { HabitStore } from "../habits/habit-store";
 import { formatFrenchDate } from "../shared/locale";
 import { HabitRow } from "./habit-row";
@@ -20,7 +19,6 @@ import { HabitRow } from "./habit-row";
 })
 export class TodayPage {
     private readonly document = inject(DOCUMENT);
-    private readonly auth = inject(Auth);
     protected readonly store = inject(HabitStore);
 
     /** "mercredi 16 déc.", "mardi 1er déc.": short, next to the buttons. */
@@ -44,22 +42,6 @@ export class TodayPage {
 
     constructor() {
         void this.store.refresh();
-    }
-
-    /**
-     * Signing out forgets the data kept on the phone, including the changes not sent yet:
-     * if there are some, the user decides. The app then opens the sign-in page.
-     */
-    protected async signOut(): Promise<void> {
-        const pending = this.store.pendingCount();
-        const lost =
-            pending === 1
-                ? "1 modification pas encore envoyée sera perdue"
-                : `${pending} modifications pas encore envoyées seront perdues`;
-        if (pending > 0 && !confirm(`${lost}. Se déconnecter quand même\u00a0?`)) {
-            return;
-        }
-        await this.auth.signOut();
     }
 
     protected dismissRefused(): void {

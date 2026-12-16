@@ -9,7 +9,7 @@
     flex-direction: column;
     gap: var(--space-xs);
 
-    // Room for the longest day, "mercredi 30 sept.", next to the buttons.
+    // Room for the longest day, "mercredi 30 sept.", next to the four buttons.
     .title-row {
         gap: var(--space-s);
         align-items: center;
@@ -74,11 +74,4 @@ h1 {
     padding: var(--space-xl) 0;
     color: var(--color-text-muted);
     text-align: center;
-}
-
-// Out of the way, at the end of the page: signing out is rare.
-.footer {
-    display: flex;
-    justify-content: center;
-    padding-top: var(--space-l);
 }

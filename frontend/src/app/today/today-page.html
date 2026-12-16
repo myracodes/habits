@@ -40,6 +40,14 @@
                     <path d="M12 5v14M5 12h14" />
                 </svg>
             </a>
+            <!-- Signing out is rare: on a page of its own, with the user's e-mail. -->
+            <a class="button icon account" routerLink="/account" aria-label="Compte">
+                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <!-- A head and shoulders. -->
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21a8 8 0 0 1 16 0" />
+                </svg>
+            </a>
         </div>
     </div>
     <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
@@ -87,7 +95,3 @@
 } @else {
     <p class="message appear-late" role="status">Chargement…</p>
 }
-
-<footer class="footer">
-    <button class="text-button" type="button" (click)="signOut()">Se déconnecter</button>
-</footer>

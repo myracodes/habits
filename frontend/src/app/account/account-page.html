@@ -1,0 +1,19 @@
+<header class="page-header">
+    <a class="text-button" routerLink="/">Retour</a>
+    <div class="title-row">
+        <h1>Compte</h1>
+    </div>
+</header>
+
+<section class="card account">
+    @if (auth.email(); as email) {
+        <dl>
+            <dt>E-mail</dt>
+            <dd>{{ email }}</dd>
+        </dl>
+    }
+    <button class="button sign-out" type="button" (click)="signOut()">Se déconnecter</button>
+    <p class="note">
+        Tes habitudes restent sur le serveur&nbsp;: tu les retrouveras en te reconnectant.
+    </p>
+</section>

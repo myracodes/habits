@@ -117,6 +117,14 @@ describe("TodayPage", () => {
             expect(trophy.getAttribute("aria-label")).toBe("Niveau et badges");
         });
 
+        it("opens the account, even without habits", async () => {
+            const fixture = await renderPageWith();
+
+            const link = fixture.nativeElement.querySelector("header a.account");
+            expect(link.getAttribute("href")).toBe("/account");
+            expect(link.getAttribute("aria-label")).toBe("Compte");
+        });
+
         it("offers to create the first habit when there is none", async () => {
             const fixture = await renderPageWith();
 
@@ -312,48 +320,6 @@ describe("TodayPage", () => {
             const link = fixture.nativeElement.querySelector("header a.new-habit");
             expect(link.getAttribute("href")).toBe("/habits/new");
             expect(link.getAttribute("aria-label")).toBe("Nouvelle habitude");
-        });
-    });
-
-    describe("signing out", () => {
-        it("signs out at once when every change is sent", async () => {
-            vi.spyOn(window, "confirm");
-            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
-
-            click(fixture, "footer button");
-            await update(fixture);
-
-            expect(window.confirm).not.toHaveBeenCalled();
-            expect(TestBed.inject(Auth).signedIn()).toBe(false);
-        });
-
-        it("asks first when changes are not sent yet, and stays signed in if not confirmed", async () => {
-            vi.spyOn(window, "confirm").mockReturnValue(false);
-            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
-            click(fixture, "button.main");
-            await settle();
-            backend.expectOne({ method: "PUT" }).error(new ProgressEvent("error"));
-
-            click(fixture, "footer button");
-            await update(fixture);
-
-            expect(window.confirm).toHaveBeenCalledWith(
-                "1 modification pas encore envoyée sera perdue. Se déconnecter quand même\u00a0?",
-            );
-            expect(TestBed.inject(Auth).signedIn()).toBe(true);
-        });
-
-        it("signs out when the loss of the changes is confirmed", async () => {
-            vi.spyOn(window, "confirm").mockReturnValue(true);
-            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
-            click(fixture, "button.main");
-            await settle();
-            backend.expectOne({ method: "PUT" }).error(new ProgressEvent("error"));
-
-            click(fixture, "footer button");
-            await update(fixture);
-
-            expect(TestBed.inject(Auth).signedIn()).toBe(false);
         });
     });
 });
