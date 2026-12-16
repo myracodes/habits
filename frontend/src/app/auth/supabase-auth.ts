@@ -32,8 +32,10 @@ export const SESSION_KEY = "habits.auth";
 export class SupabaseAuth extends Auth {
     private readonly client: GoTrueClient;
     private readonly hasSession = signal(false);
+    private readonly userEmail = signal<string | undefined>(undefined);
 
     readonly signedIn = this.hasSession.asReadonly();
+    readonly email = this.userEmail.asReadonly();
 
     constructor({ project, storage, autoRefreshToken, fetch }: SupabaseAuthOptions) {
         super();
@@ -49,21 +51,31 @@ export class SupabaseAuth extends Auth {
             fetch,
         });
         // Read at once, without network: offline, the app opens on the data saved on the phone.
-        this.hasSession.set(storage.getItem(SESSION_KEY) !== null);
+        const keptSession = storage.getItem(SESSION_KEY);
+        this.hasSession.set(keptSession !== null);
+        this.userEmail.set(emailOf(keptSession));
         // Also told when the service refuses the kept session for good, or another tab signs out.
-        this.client.onAuthStateChange((event) => {
+        this.client.onAuthStateChange((event, session) => {
+            if (event === "SIGNED_OUT") {
+                this.hasSession.set(false);
+                this.userEmail.set(undefined);
+                return;
+            }
             if (event === "SIGNED_IN") {
                 this.hasSession.set(true);
-            } else if (event === "SIGNED_OUT") {
-                this.hasSession.set(false);
+            }
+            // Offline, the client may have no session to give while the kept one waits to be renewed.
+            if (session?.user.email !== undefined) {
+                this.userEmail.set(session.user.email);
             }
         });
     }
 
     async signIn(email: string, password: string): Promise<SignInResult> {
-        const { error } = await this.client.signInWithPassword({ email, password });
+        const { data, error } = await this.client.signInWithPassword({ email, password });
         if (error === null) {
             this.hasSession.set(true);
+            this.userEmail.set(data.user.email);
             return "signedIn";
         }
         if (isAuthRetryableFetchError(error)) {
@@ -78,6 +90,7 @@ export class SupabaseAuth extends Auth {
         // "local": this phone only. The session is forgotten before the service is told, so it works offline.
         await this.client.signOut({ scope: "local" });
         this.hasSession.set(false);
+        this.userEmail.set(undefined);
     }
 
     /**
@@ -88,5 +101,16 @@ export class SupabaseAuth extends Auth {
     async accessToken(): Promise<string | undefined> {
         const { data } = await this.client.getSession();
         return data.session?.access_token;
+    }
+}
+
+/** The e-mail of a session kept by the client, which keeps it as JSON with its user. */
+function emailOf(keptSession: string | null): string | undefined {
+    try {
+        const email: unknown = JSON.parse(keptSession ?? "null")?.user?.email;
+        return typeof email === "string" ? email : undefined;
+    } catch {
+        // Not written by the client: no e-mail to show, the client will replace it.
+        return undefined;
     }
 }

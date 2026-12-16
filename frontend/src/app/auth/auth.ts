@@ -16,6 +16,9 @@ export type SignInResult = "signedIn" | "wrongCredentials" | "unreachable" | "fa
 export abstract class Auth {
     abstract readonly signedIn: Signal<boolean>;
 
+    /** The e-mail of the signed-in user, kept with the session: known offline too. */
+    abstract readonly email: Signal<string | undefined>;
+
     /** Checks the email and password with the sign-in service, then keeps the session on the phone. */
     abstract signIn(email: string, password: string): Promise<SignInResult>;
 

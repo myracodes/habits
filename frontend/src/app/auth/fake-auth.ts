@@ -1,4 +1,4 @@
-import { signal } from "@angular/core";
+import { computed, signal } from "@angular/core";
 import { Auth, SignInResult } from "./auth";
 
 /**
@@ -12,6 +12,7 @@ export class FakeAuth extends Auth {
 
     private readonly session = signal(true);
     readonly signedIn = this.session.asReadonly();
+    readonly email = computed(() => (this.signedIn() ? FakeAuth.email : undefined));
 
     /** What the next sign-in answers when the email and password are right, e.g. "unreachable". */
     nextSignIn: SignInResult = "signedIn";

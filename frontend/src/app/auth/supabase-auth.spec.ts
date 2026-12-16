@@ -62,10 +62,13 @@ describe("SupabaseAuth", () => {
 
     describe("when the app opens", () => {
         it("is signed out when no session is kept on the phone", () => {
-            expect(createAuth().signedIn()).toBe(false);
+            const auth = createAuth();
+
+            expect(auth.signedIn()).toBe(false);
+            expect(auth.email()).toBeUndefined();
         });
 
-        it("is signed in at once from the session kept on the phone, even expired and offline", async () => {
+        it("is signed in at once, with the user's e-mail, from the session kept on the phone, even expired and offline", async () => {
             // The client tries to renew the token for about 25 seconds: the fake clock skips them.
             vi.useFakeTimers();
             keepSessionOnThePhone("expired-token", -60);
@@ -73,11 +76,13 @@ describe("SupabaseAuth", () => {
 
             const auth = createAuth();
             expect(auth.signedIn()).toBe(true);
+            expect(auth.email()).toBe(email);
 
             const token = auth.accessToken();
             await vi.advanceTimersByTimeAsync(30_000);
             expect(await token).toBeUndefined();
             expect(auth.signedIn()).toBe(true);
+            expect(auth.email()).toBe(email);
             expect(localStorage.getItem(SESSION_KEY)).not.toBeNull();
         });
 
@@ -105,6 +110,7 @@ describe("SupabaseAuth", () => {
             await settle();
 
             expect(auth.signedIn()).toBe(false);
+            expect(auth.email()).toBeUndefined();
             expect(localStorage.getItem(SESSION_KEY)).toBeNull();
         });
     });
@@ -117,6 +123,7 @@ describe("SupabaseAuth", () => {
             expect(await auth.signIn(email, "secret")).toBe("signedIn");
 
             expect(auth.signedIn()).toBe(true);
+            expect(auth.email()).toBe(email);
             expect(await auth.accessToken()).toBe("access-token");
             expect(localStorage.getItem(SESSION_KEY)).not.toBeNull();
             const [url, request] = network.mock.calls.at(-1)!;
@@ -169,6 +176,7 @@ describe("SupabaseAuth", () => {
             await auth.signOut();
 
             expect(auth.signedIn()).toBe(false);
+            expect(auth.email()).toBeUndefined();
             expect(localStorage.getItem(SESSION_KEY)).toBeNull();
             expect(await auth.accessToken()).toBeUndefined();
         });
