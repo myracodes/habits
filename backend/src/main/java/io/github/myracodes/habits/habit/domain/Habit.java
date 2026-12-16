@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Something a user wants to do regularly, e.g. "Piano" once a day.
@@ -71,19 +72,22 @@ public class Habit {
 
     /**
      * Progress over the period (day, week or month) that contains the given day.
-     * Check-ins of other habits, or outside that period, are ignored.
+     * Check-ins of other habits, outside that period, or on a day the habit is not due, are ignored:
+     * on such a day, nothing is done, and nothing is to do.
      */
     public Progress progressOn(LocalDate day, Collection<CheckIn> checkIns) {
         DateRange period = frequency.cadence().periodContaining(day);
         List<CheckIn> checkInsInPeriod = checkIns.stream()
                 .filter(checkIn -> checkIn.habitId().equals(id))
                 .filter(checkIn -> period.contains(checkIn.date()))
+                .filter(checkIn -> frequency.isDueOn(checkIn.date()))
                 .toList();
         return new Progress(period, checkInsInPeriod, frequency.times());
     }
 
     /**
      * Number of periods in a row where the target was reached, up to the period of {@code current}.
+     * Days the habit is not due are skipped: they neither count nor break the streak.
      *
      * <p>That period only counts once completed. Until then, it does not break the streak: there is
      * still time to reach the target. Earlier periods are read from {@code checkInsPerDay}, and judged
@@ -94,11 +98,11 @@ public class Habit {
     public int streak(Progress current, Collection<CheckInCount> checkInsPerDay) {
         Map<DateRange, Integer> donePerPeriod = donePerPeriod(checkInsPerDay);
         int streak = current.isCompleted() ? 1 : 0;
-        DateRange period = frequency.cadence().periodBefore(current.period());
+        DateRange period = frequency.periodBefore(current.period());
         // Stops at the first missed period. There always is one: the period before the first check-in.
         while (donePerPeriod.getOrDefault(period, 0) >= frequency.times()) {
             streak++;
-            period = frequency.cadence().periodBefore(period);
+            period = frequency.periodBefore(period);
         }
         return streak;
     }
@@ -132,11 +136,11 @@ public class Habit {
         int streak = current.isCompleted() ? 1 : 0;
         int best = streak;
         // Back in time, one period after the other, down to the first check-in.
-        DateRange period = frequency.cadence().periodBefore(current.period());
+        DateRange period = frequency.periodBefore(current.period());
         while (!period.end().isBefore(firstDay)) {
             streak = donePerPeriod.getOrDefault(period, 0) >= frequency.times() ? streak + 1 : 0;
             best = Math.max(best, streak);
-            period = frequency.cadence().periodBefore(period);
+            period = frequency.periodBefore(period);
         }
         return best;
     }
@@ -144,8 +148,7 @@ public class Habit {
     /** Number of check-ins of this habit up to the period of {@code current}, read as for {@link #points}. */
     public int totalCheckIns(Progress current, Collection<CheckInCount> checkInsPerDay) {
         LocalDate currentStart = current.period().start();
-        int earlierCheckIns = checkInsPerDay.stream()
-                .filter(count -> count.habitId().equals(id))
+        int earlierCheckIns = countedCheckIns(checkInsPerDay)
                 .filter(count -> count.date().isBefore(currentStart))
                 .mapToInt(CheckInCount::count)
                 .sum();
@@ -171,12 +174,10 @@ public class Habit {
      * {@link #streak}.
      *
      * <p>Periods before the one of the first check-in are left out: the habit was not followed yet,
-     * rather than missed.
+     * rather than missed. So are the days the habit is not due, with their check-ins.
      */
     public History historyDuring(DateRange range, Collection<CheckInCount> checkInsPerDay) {
-        List<CheckInCount> ownCheckIns = checkInsPerDay.stream()
-                .filter(count -> count.habitId().equals(id))
-                .toList();
+        List<CheckInCount> ownCheckIns = countedCheckIns(checkInsPerDay).toList();
         // Empty without check-ins, like undefined in TypeScript, but the type says so.
         Optional<LocalDate> firstCheckIn = ownCheckIns.stream()
                 .map(CheckInCount::date)
@@ -189,7 +190,7 @@ public class Habit {
                 .sorted(Comparator.comparing(CheckInCount::date))
                 .toList();
         Map<DateRange, Integer> donePerPeriod = donePerPeriod(checkInsPerDay);
-        List<PeriodSummary> periods = frequency.cadence().periodsOverlapping(range).stream()
+        List<PeriodSummary> periods = frequency.periodsOverlapping(range).stream()
                 .filter(period -> !period.end().isBefore(firstCheckIn.get()))
                 .map(period -> new PeriodSummary(
                         period, donePerPeriod.getOrDefault(period, 0), frequency.times()))
@@ -199,11 +200,20 @@ public class Habit {
 
     /** A map from each period to the number of check-ins of this habit, like a "group by" in SQL. */
     private Map<DateRange, Integer> donePerPeriod(Collection<CheckInCount> checkInsPerDay) {
-        return checkInsPerDay.stream()
-                .filter(count -> count.habitId().equals(id))
+        return countedCheckIns(checkInsPerDay)
                 .collect(Collectors.groupingBy(
                         count -> frequency.cadence().periodContaining(count.date()),
                         Collectors.summingInt(CheckInCount::count)));
+    }
+
+    /**
+     * The check-ins of this habit that count: those on a day it is due. The others stay stored, and
+     * count again if the days change back.
+     */
+    private Stream<CheckInCount> countedCheckIns(Collection<CheckInCount> checkInsPerDay) {
+        return checkInsPerDay.stream()
+                .filter(count -> count.habitId().equals(id))
+                .filter(count -> frequency.isDueOn(count.date()));
     }
 
     private static String validName(String name) {

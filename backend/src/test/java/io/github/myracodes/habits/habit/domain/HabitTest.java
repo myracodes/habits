@@ -6,8 +6,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import io.github.myracodes.habits.user.domain.UserId;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -21,6 +24,8 @@ class HabitTest {
     private static final LocalDate SATURDAY = LocalDate.of(2026, DECEMBER, 12);
     private static final LocalDate PREVIOUS_SUNDAY = LocalDate.of(2026, DECEMBER, 6);
     private static final DateRange WEEK = new DateRange(MONDAY, MONDAY.plusDays(6));
+    private static final Set<DayOfWeek> SUNDAY_ONLY = Set.of(DayOfWeek.SUNDAY);
+    private static final Set<DayOfWeek> WEEKDAYS = EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY);
 
     private final UserId owner = new UserId(UUID.randomUUID());
 
@@ -393,6 +398,77 @@ class HabitTest {
         assertThat(singing.historyDuring(WEEK, checkIns).periods())
                 .extracting(PeriodSummary::isCompleted)
                 .containsExactly(true);
+    }
+
+    @Test
+    void streakCountsTheDaysInARowThatTheHabitIsDue() {
+        Habit vitamins = Habit.create(owner, "Vitamins", Frequency.daily(1, SUNDAY_ONLY));
+        List<CheckInCount> history = List.of(
+                count(vitamins, PREVIOUS_SUNDAY.minusWeeks(2), 1),
+                count(vitamins, PREVIOUS_SUNDAY.minusWeeks(1), 1),
+                count(vitamins, PREVIOUS_SUNDAY, 1));
+
+        // Saturday: the days since Sunday are not due, so they do not break the streak.
+        assertThat(vitamins.streak(notStartedOn(vitamins, SATURDAY), history)).isEqualTo(3);
+        assertThat(vitamins.streak(completedOn(vitamins, SATURDAY.plusDays(1)), history)).isEqualTo(4);
+    }
+
+    @Test
+    void aMissedDueDayBreaksTheStreak() {
+        Habit vitamins = Habit.create(owner, "Vitamins", Frequency.daily(1, SUNDAY_ONLY));
+        List<CheckInCount> history = List.of(count(vitamins, PREVIOUS_SUNDAY.minusWeeks(1), 1));
+
+        assertThat(vitamins.streak(notStartedOn(vitamins, SATURDAY), history)).isZero();
+    }
+
+    @Test
+    void bestStreakSkipsTheDaysTheHabitIsNotDue() {
+        Habit vitamins = Habit.create(owner, "Vitamins", Frequency.daily(1, SUNDAY_ONLY));
+        // Three Sundays in a row, then the last one missed.
+        List<CheckInCount> history = Stream.of(4, 3, 2)
+                .map(weeksAgo -> count(vitamins, PREVIOUS_SUNDAY.minusWeeks(weeksAgo), 1))
+                .toList();
+
+        assertThat(vitamins.bestStreak(notStartedOn(vitamins, SATURDAY), history)).isEqualTo(3);
+    }
+
+    @Test
+    void checkInsOnADayTheHabitIsNotDueDoNotCount() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1, WEEKDAYS));
+        LocalDate friday = SATURDAY.minusDays(1);
+        List<CheckInCount> history = List.of(count(piano, friday, 1), count(piano, SATURDAY.minusWeeks(1), 1));
+
+        Progress saturday = piano.progressOn(SATURDAY, List.of(checkIn(piano, SATURDAY)));
+
+        assertThat(saturday.done()).isZero();
+        // Friday only: 10 points for the check-in, 20 for the completed day.
+        assertThat(piano.points(saturday, history)).isEqualTo(30);
+        assertThat(piano.totalCheckIns(saturday, history)).isEqualTo(1);
+    }
+
+    @Test
+    void historyLeavesOutTheDaysTheHabitIsNotDue() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1, WEEKDAYS));
+
+        History history = piano.historyDuring(WEEK, List.of(count(piano, MONDAY, 1), count(piano, SATURDAY, 1)));
+
+        assertThat(history.days()).containsExactly(count(piano, MONDAY, 1));
+        assertThat(history.periods())
+                .extracting(summary -> summary.period().start())
+                .containsExactlyElementsOf(MONDAY.datesUntil(SATURDAY).toList());
+    }
+
+    @Test
+    void changingTheDaysChangesWhatCounted() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1, WEEKDAYS));
+        List<CheckInCount> checkIns = List.of(count(piano, SATURDAY, 1));
+
+        assertThat(piano.historyDuring(WEEK, checkIns).days()).isEmpty();
+
+        // The check-in was kept: it counts again.
+        piano.changeFrequency(Frequency.daily(1));
+
+        assertThat(piano.historyDuring(WEEK, checkIns).days()).containsExactly(count(piano, SATURDAY, 1));
     }
 
     @Test
