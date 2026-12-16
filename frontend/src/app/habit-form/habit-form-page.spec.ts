@@ -6,6 +6,7 @@ import { provideRouter, Router } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
 import { DayOverview, HabitProgress } from "../habits/habit";
+import { EVERY_DAY } from "../habits/frequency";
 import { HabitStore } from "../habits/habit-store";
 import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
@@ -100,6 +101,25 @@ describe("HabitFormPage", () => {
         fixture.detectChanges();
     }
 
+    /** The day buttons: their letter, their name for screen readers, and whether they are ticked. */
+    function days(fixture: ComponentFixture<HabitFormPage>) {
+        return [...fixture.nativeElement.querySelectorAll("label.day")].map((day: HTMLElement) => ({
+            letter: day.querySelector("[aria-hidden=true]")!.textContent,
+            name: day.querySelector(".visually-hidden:not(input)")!.textContent,
+            checked: day.querySelector("input")!.checked,
+        }));
+    }
+
+    /** Taps the buttons of these days. */
+    async function untick(fixture: ComponentFixture<HabitFormPage>, ...names: string[]) {
+        for (const day of fixture.nativeElement.querySelectorAll("label.day")) {
+            if (names.includes(day.querySelector(".visually-hidden:not(input)").textContent)) {
+                day.querySelector("input").click();
+            }
+        }
+        await fixture.whenStable();
+    }
+
     function text(fixture: ComponentFixture<HabitFormPage>): string {
         return fixture.nativeElement.textContent;
     }
@@ -143,7 +163,7 @@ describe("HabitFormPage", () => {
             expect(request.request.url.split("/").at(-1)).toMatch(UUID);
             expect(request.request.body).toEqual({
                 name: "Sing",
-                frequency: { times: 2, cadence: "WEEKLY" },
+                frequency: { times: 2, cadence: "WEEKLY", days: EVERY_DAY },
             });
         });
 
@@ -158,6 +178,68 @@ describe("HabitFormPage", () => {
             expect(text(fixture)).toContain("Saisis un nombre entier, 1 ou plus.");
             expect(field(fixture, "#habit-name").getAttribute("aria-invalid")).toBe("true");
             backend.expectNone(() => true);
+        });
+
+        it("offers the days of the week, every day ticked, named in words for screen readers", async () => {
+            const fixture = await renderNewHabitForm();
+
+            expect(days(fixture).map(({ letter }) => letter)).toEqual([
+                "L",
+                "M",
+                "M",
+                "J",
+                "V",
+                "S",
+                "D",
+            ]);
+            expect(days(fixture).map(({ name }) => name)).toEqual([
+                "lundi",
+                "mardi",
+                "mercredi",
+                "jeudi",
+                "vendredi",
+                "samedi",
+                "dimanche",
+            ]);
+            expect(days(fixture).every(({ checked }) => checked)).toBe(true);
+        });
+
+        it("saves the days chosen for a daily habit", async () => {
+            const fixture = await renderNewHabitForm();
+            type(fixture, "#habit-name", "Vitamins");
+            await untick(fixture, "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi");
+
+            await submit(fixture);
+
+            const request = backend.expectOne({ method: "PUT" });
+            expect(request.request.body.frequency).toEqual({
+                times: 1,
+                cadence: "DAILY",
+                days: ["SUNDAY"],
+            });
+        });
+
+        it("asks for one day at least", async () => {
+            const fixture = await renderNewHabitForm();
+            type(fixture, "#habit-name", "Vitamins");
+            await untick(fixture, ...days(fixture).map(({ name }) => name));
+
+            expect(text(fixture)).toContain("Choisis au moins un jour.");
+            await submit(fixture);
+            backend.expectNone(() => true);
+        });
+
+        it("has no days for a weekly habit, which is due every day", async () => {
+            const fixture = await renderNewHabitForm();
+            type(fixture, "#habit-name", "Sing");
+            await untick(fixture, "dimanche");
+            type(fixture, "select", "WEEKLY");
+            fixture.detectChanges();
+
+            expect(days(fixture)).toEqual([]);
+            await submit(fixture);
+            const request = backend.expectOne({ method: "PUT" });
+            expect(request.request.body.frequency.days).toEqual(EVERY_DAY);
         });
 
         it("rejects a name longer than 100 characters", async () => {
@@ -180,6 +262,19 @@ describe("HabitFormPage", () => {
             expect(field<HTMLSelectElement>(fixture, "select").value).toBe("DAILY");
         });
 
+        it("ticks the days the habit is due", async () => {
+            const fixture = await renderFormOf({
+                ...water,
+                frequency: { ...water.frequency, days: ["SATURDAY", "SUNDAY"] },
+            });
+
+            expect(
+                days(fixture)
+                    .filter(({ checked }) => checked)
+                    .map(({ name }) => name),
+            ).toEqual(["samedi", "dimanche"]);
+        });
+
         it("saves the changes on the same habit", async () => {
             const fixture = await renderFormOf(water);
             type(fixture, ".times", "8");
@@ -189,7 +284,7 @@ describe("HabitFormPage", () => {
             const request = backend.expectOne({ method: "PUT", url: `/api/habits/${water.id}` });
             expect(request.request.body).toEqual({
                 name: "Drink water",
-                frequency: { times: 8, cadence: "DAILY" },
+                frequency: { times: 8, cadence: "DAILY", days: EVERY_DAY },
             });
         });
 

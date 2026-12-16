@@ -19,6 +19,49 @@ h1 {
     width: 5rem;
 }
 
+// Seven buttons side by side, without a gap: each stays 44px wide on a 375px screen.
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.day {
+    // Keeps the hidden checkbox inside its button.
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: var(--control-height);
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+
+    // Two neighbours share one line between them.
+    & + & {
+        margin-left: -1px;
+    }
+
+    // Ticked: like the main buttons, with a line of the card's colour between two of them.
+    &:has(input:checked) {
+        color: var(--color-on-pastel);
+        background: var(--gradient-candy);
+        border-color: var(--color-surface);
+    }
+
+    // The line of a day not ticked stays above the one of its ticked neighbour.
+    &:not(:has(input:checked)) {
+        z-index: 1;
+    }
+
+    &:has(input:focus-visible) {
+        // Above its neighbours, which would hide part of the outline.
+        z-index: 2;
+        outline: 3px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+}
+
 .actions {
     display: flex;
     flex-direction: column;

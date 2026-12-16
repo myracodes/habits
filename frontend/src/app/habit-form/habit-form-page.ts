@@ -1,7 +1,17 @@
 import { Component, computed, inject, input, linkedSignal, OnInit } from "@angular/core";
-import { form, FormField, FormRoot, maxLength, min, validate } from "@angular/forms/signals";
+import {
+    form,
+    FormField,
+    FormRoot,
+    hidden,
+    maxLength,
+    min,
+    validate,
+} from "@angular/forms/signals";
 import { Router, RouterLink } from "@angular/router";
-import { Cadence, Habit } from "../habits/habit";
+import { daysOf, EVERY_DAY } from "../habits/frequency";
+import { Cadence, DayOfWeek, Habit } from "../habits/habit";
+import { DAY_NAMES } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
 
 /** What the form edits: a habit's fields, before they are saved. */
@@ -9,9 +19,11 @@ interface HabitFormModel {
     name: string;
     times: number;
     cadence: Cadence;
+    /** The days a daily habit is due, from Monday to Sunday. */
+    days: readonly DayOfWeek[];
 }
 
-const NEW_HABIT: HabitFormModel = { name: "", times: 1, cadence: "DAILY" };
+const NEW_HABIT: HabitFormModel = { name: "", times: 1, cadence: "DAILY", days: EVERY_DAY };
 
 /** The same limit as the backend (Habit.MAX_NAME_LENGTH). */
 const MAX_NAME_LENGTH = 100;
@@ -27,6 +39,9 @@ const WHOLE_NUMBER = "Saisis un nombre entier, 1 ou plus.";
 export class HabitFormPage implements OnInit {
     protected readonly store = inject(HabitStore);
     private readonly router = inject(Router);
+
+    protected readonly weekDays = EVERY_DAY;
+    protected readonly dayNames = DAY_NAMES;
 
     /** The id in the address, given by the router. Undefined for a new habit. */
     readonly habitId = input<string>();
@@ -81,6 +96,13 @@ export class HabitFormPage implements OnInit {
                     ? undefined
                     : { kind: "wholeNumber", message: WHOLE_NUMBER },
             );
+            // Only a daily habit has days of its own. A hidden field is not validated.
+            hidden(habit.days, { when: ({ valueOf }) => valueOf(habit.cadence) !== "DAILY" });
+            validate(habit.days, ({ value }) =>
+                value().length === 0
+                    ? { kind: "noDay", message: "Choisis au moins un jour." }
+                    : undefined,
+            );
         },
         // Called by [formRoot] on submit, only when the form is valid.
         { submission: { action: () => this.save() } },
@@ -91,6 +113,18 @@ export class HabitFormPage implements OnInit {
         if (this.view() !== "form") {
             void this.store.refresh();
         }
+    }
+
+    /** Ticks or unticks a day, keeping the days from Monday to Sunday. */
+    protected toggleDay(day: DayOfWeek): void {
+        const days = this.habitForm.days();
+        days.value.update((chosen) =>
+            EVERY_DAY.filter((each) =>
+                each === day ? !chosen.includes(day) : chosen.includes(each),
+            ),
+        );
+        // Says at once that no day is left, without waiting for the form to be sent.
+        days.markAsTouched();
     }
 
     protected async delete(): Promise<void> {
@@ -108,16 +142,17 @@ export class HabitFormPage implements OnInit {
 
     /** Saved on the phone and shown at once; the outbox sends it to the server. */
     private async save(): Promise<void> {
-        const { name, times, cadence } = this.model();
+        const { name, times, cadence, days } = this.model();
         this.store.saveHabit({
             id: this.habitId() ?? this.newHabitId,
             name: name.trim(),
-            frequency: { times, cadence },
+            // A weekly or monthly habit is due every day: the days chosen before no longer apply.
+            frequency: { times, cadence, days: cadence === "DAILY" ? days : EVERY_DAY },
         });
         await this.router.navigateByUrl("/");
     }
 }
 
 function toFormModel({ name, frequency }: Habit): HabitFormModel {
-    return { name, times: frequency.times, cadence: frequency.cadence };
+    return { name, times: frequency.times, cadence: frequency.cadence, days: daysOf(frequency) };
 }

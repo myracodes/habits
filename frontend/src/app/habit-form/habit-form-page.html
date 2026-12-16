@@ -61,6 +61,35 @@
             }
         </fieldset>
 
+        @if (!habitForm.days().hidden()) {
+            @let daysErrors = habitForm.days().touched() ? habitForm.days().errors() : [];
+            <fieldset
+                class="field"
+                [attr.aria-describedby]="daysErrors.length > 0 ? 'habit-days-error' : null"
+            >
+                <!-- "L M M J V S D" under "1 fois par jour" says what it is on screen. -->
+                <legend class="visually-hidden">Jours</legend>
+                <div class="days">
+                    @for (day of weekDays; track day) {
+                        <!-- A checkbox, drawn as a button: the letter for the eyes, the day in words for screen readers. -->
+                        <label class="day">
+                            <input
+                                class="visually-hidden"
+                                type="checkbox"
+                                [checked]="habitForm.days().value().includes(day)"
+                                (change)="toggleDay(day)"
+                            />
+                            <span aria-hidden="true">{{ dayNames[day].letter }}</span>
+                            <span class="visually-hidden">{{ dayNames[day].long }}</span>
+                        </label>
+                    }
+                </div>
+                @if (daysErrors.length > 0) {
+                    <p class="field-error" id="habit-days-error">{{ daysErrors[0].message }}</p>
+                }
+            </fieldset>
+        }
+
         <div class="actions">
             <button class="button primary" type="submit" [disabled]="habitForm().submitting()">
                 {{ habitForm().submitting() ? "Enregistrement…" : "Enregistrer" }}
