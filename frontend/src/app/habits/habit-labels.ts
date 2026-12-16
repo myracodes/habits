@@ -7,6 +7,7 @@ import {
     PeriodRow,
     PeriodRowSummary,
 } from "./calendar";
+import { daysLeftIn } from "./period";
 import { WeekDay, WeekSummary } from "./week";
 import { LOCALE } from "../shared/locale";
 
@@ -32,6 +33,7 @@ const CURRENT_PERIOD: Record<Cadence, string> = {
     MONTHLY: "ce mois-ci",
 };
 const TIME: Word = { one: "fois", many: "fois" };
+const LAST_DAY = "dernier jour";
 const DAY = PERIOD.DAILY;
 const DAILY_HABIT_DONE: Word = {
     one: "habitude quotidienne faite",
@@ -59,19 +61,41 @@ export function completedLabel({ name, frequency }: HabitProgress): string {
 
 /**
  * A habit of the day, for screen readers, which hear it after its name: "2 sur 3 aujourd'hui,
- * 5 jours d'affilée".
+ * 5 jours d'affilée", "1 sur 2 cette semaine, 5 jours restants".
  */
-export function progressLabel({ frequency, progress, streak }: HabitProgress): string {
-    const done = `${progress.done} sur ${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`;
-    return streak > 0 ? `${done}, ${inARow(streak, frequency.cadence)}` : done;
+export function progressLabel(habit: HabitProgress, today: string): string {
+    const { frequency, progress, streak } = habit;
+    const left = daysLeft(habit, today);
+    return [
+        `${progress.done} sur ${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`,
+        ...(left === undefined ? [] : [left === 1 ? LAST_DAY : `${left} jours restants`]),
+        ...(streak > 0 ? [inARow(streak, frequency.cadence)] : []),
+    ].join(", ");
 }
 
 /**
- * Under a weekly or monthly habit, the period its count is about: "cette semaine". A daily
- * habit has none: its count is about today, as the whole page.
+ * Under a weekly or monthly habit, the period its count is about, and the days left to complete
+ * it: "cette semaine · 5 j restants", "ce mois-ci · dernier jour", "cette semaine" once done.
+ * A daily habit has none: its count is about today, as the whole page.
  */
-export function currentPeriodLabel({ frequency }: HabitProgress): string | undefined {
-    return frequency.cadence === "DAILY" ? undefined : CURRENT_PERIOD[frequency.cadence];
+export function currentPeriodLabel(habit: HabitProgress, today: string): string | undefined {
+    const { cadence } = habit.frequency;
+    if (cadence === "DAILY") {
+        return undefined;
+    }
+    const left = daysLeft(habit, today);
+    if (left === undefined) {
+        return CURRENT_PERIOD[cadence];
+    }
+    return `${CURRENT_PERIOD[cadence]} · ${left === 1 ? LAST_DAY : `${left} j restants`}`;
+}
+
+/** The days left to complete a weekly or monthly habit, today included. None once it is done. */
+function daysLeft({ frequency, progress }: HabitProgress, today: string): number | undefined {
+    if (frequency.cadence === "DAILY" || progress.completed) {
+        return undefined;
+    }
+    return daysLeftIn({ start: progress.periodStart, end: progress.periodEnd }, today);
 }
 
 /** What a day of the week dashboard shows, for screen readers: "2 sur 3", "fait une fois"... */

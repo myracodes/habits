@@ -28,13 +28,15 @@ const CONFETTI_PIECES = 12;
 })
 export class HabitRow {
     readonly habit = input.required<HabitProgress>();
+    /** The phone's day, to count the days left in the week or the month. */
+    readonly today = input.required<string>();
     readonly editing = input(false);
 
     readonly checkIn = output();
     readonly undo = output();
 
-    protected readonly period = computed(() => currentPeriodLabel(this.habit()));
-    protected readonly progress = computed(() => progressLabel(this.habit()));
+    protected readonly period = computed(() => currentPeriodLabel(this.habit(), this.today()));
+    protected readonly progress = computed(() => progressLabel(this.habit(), this.today()));
     protected readonly completed = computed(() => completedLabel(this.habit()));
 
     protected readonly celebrating = signal(false);

@@ -12,6 +12,7 @@ describe("HabitRow", () => {
     async function renderRow(habit: HabitProgress, editing = false) {
         const fixture = TestBed.createComponent(HabitRow);
         fixture.componentRef.setInput("habit", habit);
+        fixture.componentRef.setInput("today", TEST_DAY);
         fixture.componentRef.setInput("editing", editing);
         await fixture.whenStable();
         return fixture;
@@ -32,12 +33,15 @@ describe("HabitRow", () => {
         expect(row.querySelector(".period")).toBeNull();
     });
 
-    it("says which period the progress of a weekly habit is about", async () => {
+    it("says which period a weekly habit is about, and the days left to complete it", async () => {
+        // TEST_DAY is a Saturday: Saturday and Sunday are left.
         const row = element(await renderRow(weeklyHabit("Sing", 2, TEST_DAY)));
 
         expect(row.querySelector(".count")?.textContent).toBe("1/2");
-        expect(row.querySelector(".period")?.textContent).toBe("cette semaine");
-        expect(row.querySelector("button.main")?.textContent).toContain("1 sur 2 cette semaine");
+        expect(row.querySelector(".period")?.textContent).toBe("cette semaine · 2 j restants");
+        expect(row.querySelector("button.main")?.textContent).toContain(
+            "1 sur 2 cette semaine, 2 jours restants",
+        );
     });
 
     it("shows the streak, if there is one", async () => {

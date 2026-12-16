@@ -37,6 +37,7 @@
                 <li>
                     <app-habit-row
                         [habit]="habit"
+                        [today]="store.day()"
                         [editing]="editing()"
                         (checkIn)="store.checkIn(habit.id)"
                         (undo)="store.undo(habit)"

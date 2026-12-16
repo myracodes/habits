@@ -36,37 +36,64 @@ function habit(done: number, target: number, cadence: Cadence, streak = 0): Habi
 }
 
 describe("progressLabel", () => {
+    // A Wednesday: 5 days left in the week of the test habits, Wednesday to Sunday.
+    const today = "2026-12-09";
+
     it("says the check-ins of the current period in words", () => {
-        expect(progressLabel(habit(2, 3, "DAILY"))).toBe("2 sur 3 aujourd'hui");
-        expect(progressLabel(habit(0, 1, "WEEKLY"))).toBe("0 sur 1 cette semaine");
-        expect(progressLabel(habit(1, 4, "MONTHLY"))).toBe("1 sur 4 ce mois-ci");
+        expect(progressLabel(habit(2, 3, "DAILY"), today)).toBe("2 sur 3 aujourd'hui");
+        expect(progressLabel(habit(1, 1, "WEEKLY"), today)).toBe("1 sur 1 cette semaine");
     });
 
     it("says check-ins beyond the target", () => {
-        expect(progressLabel(habit(4, 3, "DAILY"))).toBe("4 sur 3 aujourd'hui");
+        expect(progressLabel(habit(4, 3, "DAILY"), today)).toBe("4 sur 3 aujourd'hui");
+    });
+
+    it("adds the days left to complete a weekly or monthly habit", () => {
+        expect(progressLabel(habit(0, 1, "WEEKLY"), today)).toBe(
+            "0 sur 1 cette semaine, 5 jours restants",
+        );
+        expect(progressLabel(habit(0, 1, "WEEKLY"), "2026-12-13")).toBe(
+            "0 sur 1 cette semaine, dernier jour",
+        );
     });
 
     it("adds the streak, if there is one", () => {
-        expect(progressLabel(habit(1, 1, "DAILY", 5))).toBe(
+        expect(progressLabel(habit(1, 1, "DAILY", 5), today)).toBe(
             "1 sur 1 aujourd'hui, 5 jours d'affilée",
         );
-        expect(progressLabel(habit(0, 1, "WEEKLY", 1))).toBe(
-            "0 sur 1 cette semaine, 1 semaine d'affilée",
-        );
-        expect(progressLabel(habit(0, 2, "MONTHLY", 2))).toBe(
-            "0 sur 2 ce mois-ci, 2 mois d'affilée",
+        expect(progressLabel(habit(0, 2, "WEEKLY", 2), today)).toBe(
+            "0 sur 2 cette semaine, 5 jours restants, 2 semaines d'affilée",
         );
     });
 });
 
 describe("currentPeriodLabel", () => {
-    it("names the current week or month", () => {
-        expect(currentPeriodLabel(habit(1, 2, "WEEKLY"))).toBe("cette semaine");
-        expect(currentPeriodLabel(habit(1, 2, "MONTHLY"))).toBe("ce mois-ci");
+    const today = "2026-12-09";
+
+    it("names the current week or month, with the days left to complete it", () => {
+        expect(currentPeriodLabel(habit(1, 2, "WEEKLY"), today)).toBe(
+            "cette semaine · 5 j restants",
+        );
+        const december = habit(1, 4, "MONTHLY");
+        const monthly = {
+            ...december,
+            progress: { ...december.progress, periodStart: "2026-12-01", periodEnd: "2026-12-31" },
+        };
+        expect(currentPeriodLabel(monthly, "2026-12-16")).toBe("ce mois-ci · 16 j restants");
+    });
+
+    it("says when it is the last day", () => {
+        expect(currentPeriodLabel(habit(1, 2, "WEEKLY"), "2026-12-13")).toBe(
+            "cette semaine · dernier jour",
+        );
+    });
+
+    it("leaves the days left out once the habit is done", () => {
+        expect(currentPeriodLabel(habit(2, 2, "WEEKLY"), today)).toBe("cette semaine");
     });
 
     it("says nothing for a daily habit", () => {
-        expect(currentPeriodLabel(habit(1, 2, "DAILY"))).toBeUndefined();
+        expect(currentPeriodLabel(habit(1, 2, "DAILY"), today)).toBeUndefined();
     });
 });
 

@@ -2,6 +2,7 @@ import { Cadence } from "./habit";
 import {
     contains,
     daysIn,
+    daysLeftIn,
     overlaps,
     periodAfter,
     periodBefore,
@@ -171,6 +172,20 @@ describe("overlaps", () => {
     it("is false when one ends before the other starts", () => {
         expect(overlaps(week, { start: "2026-12-14", end: "2026-12-20" })).toBe(false);
         expect(overlaps(week, { start: "2026-11-30", end: "2026-12-06" })).toBe(false);
+    });
+});
+
+describe("daysLeftIn", () => {
+    const week = { start: "2026-12-14", end: "2026-12-20" };
+
+    it("counts the days left in the period, the day included", () => {
+        expect(daysLeftIn(week, "2026-12-14")).toBe(7);
+        expect(daysLeftIn(week, "2026-12-16")).toBe(5);
+        expect(daysLeftIn({ start: "2026-12-01", end: "2026-12-31" }, "2026-12-16")).toBe(16);
+    });
+
+    it("counts one on the last day", () => {
+        expect(daysLeftIn(week, "2026-12-20")).toBe(1);
     });
 });
 

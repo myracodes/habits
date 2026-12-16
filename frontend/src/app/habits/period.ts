@@ -77,6 +77,11 @@ export function daysIn({ start, end }: Period): string[] {
     return days;
 }
 
+/** The days left in the period from the day, the day included: 5 from a Wednesday to its Sunday. */
+export function daysLeftIn({ end }: Period, day: string): number {
+    return daysIn({ start: day, end }).length;
+}
+
 /** The year of the day: 2026 for "2026-12-12". */
 export function yearOf(day: string): number {
     return Number(day.slice(0, 4));
