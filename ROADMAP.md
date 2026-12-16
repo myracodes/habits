@@ -29,7 +29,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 8a | Installable app (PWA): manifest, icons, app files kept on the phone by a service worker, new versions | ✅ |
 | 8b | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API | ✅ |
 | 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ✅ |
-| 9 | Continuous integration: tests on every push, the API deployed only when they pass | 🚧 |
+| 9 | Continuous integration: tests on every push, the API deployed only when they pass | ✅ |
 | 10a | French interface: texts, dates, screen readers, manifest | ⬜ |
 | 10b | Compact Today page: smaller date, level and badges on one line, lower habit rows, "+" button, days left in the week or month | ⬜ |
 | 10c | Habits on chosen weekdays: shown only on those days, which alone count for streaks, points, history and dashboards | ⬜ |
@@ -124,7 +124,7 @@ The app never waits for the server: the server may be asleep (a minute or two to
 ### CV showcase
 
 - [ ] README with screenshots, architecture diagram and design decisions
-- [ ] Continuous integration: GitHub Actions runs the tests on every push
+- [x] Continuous integration: GitHub Actions runs the tests on every push, and Render deploys the API only once they pass
 - [ ] API documentation (OpenAPI)
 - [x] Architecture tests (ArchUnit)
 - [x] Integration tests with a real database (Testcontainers)
