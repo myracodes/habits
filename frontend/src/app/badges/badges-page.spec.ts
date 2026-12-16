@@ -76,7 +76,10 @@ describe("BadgesPage", () => {
     it("shows the user's level above the badges", async () => {
         const fixture = await renderPageWith(piano());
 
-        expect(fixture.nativeElement.querySelector("h1").textContent).toBe("Niveau et badges");
+        // No title shown: the level card says what the page is. Screen readers still get one.
+        const title = fixture.nativeElement.querySelector("h1");
+        expect(title.textContent).toBe("Niveau et badges");
+        expect(title.classList).toContain("visually-hidden");
         const level = fixture.nativeElement.querySelector("app-level-card");
         // Done today: 10 points for the check-in, 20 for the day completed.
         expect(level.textContent).toContain("Niveau 1");
@@ -122,14 +125,6 @@ describe("BadgesPage", () => {
 
         // French groups the thousands with a narrow no-break space.
         expect(shownTiles(fixture).at(-1)).toBe("⭐ 1\u202f000 fois 623/1\u202f000");
-    });
-
-    it("tells how many badges were earned", async () => {
-        const fixture = await renderPageWith(piano(), dailyHabit("Read", 1, 1));
-
-        expect(fixture.nativeElement.querySelector(".summary").textContent).toContain(
-            "5 badges gagnés",
-        );
     });
 
     it("shows the earned badges differently from the ones to earn", async () => {

@@ -1,8 +1,7 @@
 <header class="page-header">
     <a class="text-button" routerLink="/">Retour</a>
-    <div class="title-row">
-        <h1>Niveau et badges</h1>
-    </div>
+    <!-- The level card says what the page is: the title is only for screen readers, to find their way. -->
+    <h1 class="visually-hidden">Niveau et badges</h1>
 </header>
 
 @if (habits(); as habits) {
@@ -10,9 +9,6 @@
         @if (experience(); as experience) {
             <app-level-card [experience]="experience" />
         }
-        <p class="summary">
-            {{ earnedCount() === 1 ? "1 badge gagné" : earnedCount() + " badges gagnés" }}
-        </p>
         @for (habit of habits; track habit.id) {
             <section class="card habit" [attr.aria-labelledby]="'badges-of-' + habit.id">
                 <h2 [id]="'badges-of-' + habit.id">{{ habit.name }}</h2>

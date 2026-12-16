@@ -1,4 +1,4 @@
-import { badgeCount, earnedBadges, nextBadges } from "./badges";
+import { earnedBadges, nextBadges } from "./badges";
 import { dailyHabit } from "./testing";
 
 // The same cases as the backend's BadgeTest.
@@ -74,12 +74,5 @@ describe("nextBadges", () => {
         expect(nextBadges(habit)).toEqual([
             { badge: { kind: "CHECK_INS", goal: 500 }, reached: 400 },
         ]);
-    });
-});
-
-describe("badgeCount", () => {
-    it("adds up the badges of the habits", () => {
-        // A completed day: the first check-in badge.
-        expect(badgeCount([dailyHabit("Piano", 1, 1), dailyHabit("Read", 0, 1)])).toBe(1);
     });
 });

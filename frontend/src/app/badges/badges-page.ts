@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { badgeCount, nextBadges } from "../habits/badges";
+import { nextBadges } from "../habits/badges";
 import { Badge, HabitProgress } from "../habits/habit";
 import { badgeLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
@@ -40,9 +40,6 @@ export class BadgesPage implements OnInit {
         })),
     );
     protected readonly experience = computed(() => this.store.overview()?.experience);
-    protected readonly earnedCount = computed(() =>
-        badgeCount(this.store.overview()?.habits ?? []),
-    );
 
     ngOnInit(): void {
         // Opened from its address (e.g. a bookmark): the habits may not be known on the phone yet.

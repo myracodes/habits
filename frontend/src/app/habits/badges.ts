@@ -29,11 +29,6 @@ export function earnedBadges(cadence: Cadence, bestStreak: number, totalCheckIns
     ];
 }
 
-/** The number of badges of all these habits. */
-export function badgeCount(habits: readonly HabitProgress[]): number {
-    return habits.reduce((count, habit) => count + habit.badges.length, 0);
-}
-
 /**
  * The next badge of each kind, if any is left. A streak badge needs a streak that long: how far the
  * habit is from it is its current streak, not its best one.
