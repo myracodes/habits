@@ -84,9 +84,9 @@ export class YearPage {
         return state === "followed" ? completionLevel(done, target) : state;
     }
 
-    /** For screen readers: "January: all daily habits done on 20 of 31 days". */
+    /** For screen readers: "janvier : toutes les habitudes quotidiennes faites 20 jours sur 31". */
     protected monthLabel(month: CalendarMonth): string {
-        return `${this.format(month.start, "MMMM")}: ${calendarMonthLabel(month)}`;
+        return `${this.format(month.start, "MMMM")}\u00a0: ${calendarMonthLabel(month)}`;
     }
 
     protected summaryLabel(summary: CalendarSummary): string {
@@ -97,15 +97,15 @@ export class YearPage {
         return periodRowSummaryLabel(row, summary);
     }
 
-    /** For screen readers: "Week of 5 January: 1 of 2", "January: 2 of 4". */
+    /** For screen readers: "Semaine du 5 janvier : 1 sur 2", "janvier : 2 sur 4". */
     protected periodLabel(cadence: Cadence, period: PeriodCell): string {
         // The first week may start in the year before: then its year is said too.
         const dayFormat = yearOf(period.start) === this.year() ? "d MMMM" : "d MMMM y";
         const name =
             cadence === "WEEKLY"
-                ? `Week of ${this.format(period.start, dayFormat)}`
+                ? `Semaine du ${this.format(period.start, dayFormat)}`
                 : this.format(period.start, "MMMM");
-        return `${name}: ${periodCellLabel(period)}`;
+        return `${name}\u00a0: ${periodCellLabel(period)}`;
     }
 
     private format(day: string, format: string): string {

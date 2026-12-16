@@ -9,9 +9,9 @@ interface Credentials {
 }
 
 const FAILURE_MESSAGES: Record<Exclude<SignInResult, "signedIn">, string> = {
-    wrongCredentials: "Wrong email or password.",
-    unreachable: "No connection to the sign-in service. Try again once online.",
-    failed: "The sign-in did not work. Try again in a few minutes.",
+    wrongCredentials: "E-mail ou mot de passe incorrect.",
+    unreachable: "Le service de connexion est injoignable. Réessaie une fois en ligne.",
+    failed: "La connexion n'a pas fonctionné. Réessaie dans quelques minutes.",
 };
 
 /**
@@ -41,9 +41,11 @@ export class SignInPage {
     protected readonly signInForm = form(
         this.credentials,
         (credentials) => {
-            required(credentials.email, { message: "Enter your email." });
-            email(credentials.email, { message: "Enter a valid email, e.g. me@example.com." });
-            required(credentials.password, { message: "Enter your password." });
+            required(credentials.email, { message: "Saisis ton e-mail." });
+            email(credentials.email, {
+                message: "Saisis un e-mail valide, par exemple moi@exemple.fr.",
+            });
+            required(credentials.password, { message: "Saisis ton mot de passe." });
         },
         // Called by [formRoot] on submit, only when the form is valid.
         { submission: { action: () => this.signIn() } },

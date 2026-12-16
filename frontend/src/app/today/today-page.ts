@@ -31,13 +31,13 @@ export class TodayPage {
     protected readonly syncMessage = computed(() => {
         const pending = this.store.pendingCount();
         if (this.store.syncState() === "waiting") {
-            return `Offline · ${pending === 1 ? "1 change" : `${pending} changes`} to send`;
+            return `Hors ligne · ${pending === 1 ? "1 modification" : `${pending} modifications`} à envoyer`;
         }
         if (pending > 0) {
-            return "Saving…";
+            return "Enregistrement…";
         }
         if (this.store.refreshState() === "failed") {
-            return "Offline · showing the data saved on this phone";
+            return "Hors ligne · données enregistrées sur ce téléphone";
         }
         return undefined;
     });
@@ -52,8 +52,11 @@ export class TodayPage {
      */
     protected async signOut(): Promise<void> {
         const pending = this.store.pendingCount();
-        const changes = pending === 1 ? "1 change" : `${pending} changes`;
-        if (pending > 0 && !confirm(`${changes} not sent yet will be lost. Sign out anyway?`)) {
+        const lost =
+            pending === 1
+                ? "1 modification pas encore envoyée sera perdue"
+                : `${pending} modifications pas encore envoyées seront perdues`;
+        if (pending > 0 && !confirm(`${lost}. Se déconnecter quand même\u00a0?`)) {
             return;
         }
         await this.auth.signOut();

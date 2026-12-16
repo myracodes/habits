@@ -17,12 +17,12 @@ import { CalendarDay, CalendarMonth, PeriodCell, PeriodRow } from "./calendar";
 
 describe("frequencyLabel", () => {
     it.each([
-        [1, "DAILY", "Every day"],
-        [1, "WEEKLY", "Every week"],
-        [1, "MONTHLY", "Every month"],
-        [2, "WEEKLY", "Twice a week"],
-        [3, "DAILY", "3 times a day"],
-        [10, "MONTHLY", "10 times a month"],
+        [1, "DAILY", "Chaque jour"],
+        [1, "WEEKLY", "Chaque semaine"],
+        [1, "MONTHLY", "Chaque mois"],
+        [2, "WEEKLY", "2 fois par semaine"],
+        [3, "DAILY", "3 fois par jour"],
+        [10, "MONTHLY", "10 fois par mois"],
     ] as const)("describes %i time(s) per %s as %j", (times, cadence, label) => {
         expect(frequencyLabel({ times, cadence })).toBe(label);
     });
@@ -51,42 +51,49 @@ function habit(done: number, target: number, cadence: Cadence, streak = 0): Habi
 
 describe("progressLabel", () => {
     it("counts the check-ins of the current period", () => {
-        expect(progressLabel(habit(2, 3, "DAILY"))).toBe("2 of 3 today");
-        expect(progressLabel(habit(0, 1, "WEEKLY"))).toBe("0 of 1 this week");
-        expect(progressLabel(habit(1, 4, "MONTHLY"))).toBe("1 of 4 this month");
+        expect(progressLabel(habit(2, 3, "DAILY"))).toBe("2/3 aujourd'hui");
+        expect(progressLabel(habit(0, 1, "WEEKLY"))).toBe("0/1 cette semaine");
+        expect(progressLabel(habit(1, 4, "MONTHLY"))).toBe("1/4 ce mois-ci");
     });
 
     it("shows check-ins beyond the target", () => {
-        expect(progressLabel(habit(4, 3, "DAILY"))).toBe("4 of 3 today");
+        expect(progressLabel(habit(4, 3, "DAILY"))).toBe("4/3 aujourd'hui");
     });
 });
 
 describe("completedLabel", () => {
     it("names the habit and the period completed", () => {
-        expect(completedLabel(habit(3, 3, "DAILY"))).toBe("Drink water: done today!");
-        expect(completedLabel(habit(2, 2, "WEEKLY"))).toBe("Drink water: done this week!");
-        expect(completedLabel(habit(1, 1, "MONTHLY"))).toBe("Drink water: done this month!");
+        expect(completedLabel(habit(3, 3, "DAILY"))).toBe(
+            "Drink water\u00a0: fait aujourd'hui\u00a0!",
+        );
+        expect(completedLabel(habit(2, 2, "WEEKLY"))).toBe(
+            "Drink water\u00a0: fait cette semaine\u00a0!",
+        );
+        expect(completedLabel(habit(1, 1, "MONTHLY"))).toBe(
+            "Drink water\u00a0: fait ce mois-ci\u00a0!",
+        );
     });
 });
 
 describe("streakLabel", () => {
     it("counts the periods in a row", () => {
-        expect(streakLabel(habit(1, 1, "DAILY", 5))).toBe("5 days in a row");
-        expect(streakLabel(habit(0, 1, "WEEKLY", 1))).toBe("1 week in a row");
-        expect(streakLabel(habit(0, 2, "MONTHLY", 2))).toBe("2 months in a row");
+        expect(streakLabel(habit(1, 1, "DAILY", 5))).toBe("5 jours d'affilée");
+        expect(streakLabel(habit(0, 1, "WEEKLY", 1))).toBe("1 semaine d'affilée");
+        expect(streakLabel(habit(0, 2, "MONTHLY", 2))).toBe("2 mois d'affilée");
     });
 });
 
 describe("badgeLabel", () => {
     it("names streak badges after the periods of the habit", () => {
-        expect(badgeLabel({ kind: "STREAK", goal: 7 }, "DAILY")).toBe("7 days in a row");
-        expect(badgeLabel({ kind: "STREAK", goal: 52 }, "WEEKLY")).toBe("52 weeks in a row");
+        expect(badgeLabel({ kind: "STREAK", goal: 7 }, "DAILY")).toBe("7 jours d'affilée");
+        expect(badgeLabel({ kind: "STREAK", goal: 52 }, "WEEKLY")).toBe("52 semaines d'affilée");
     });
 
     it("names check-in badges after their number", () => {
-        expect(badgeLabel({ kind: "CHECK_INS", goal: 1 }, "DAILY")).toBe("First check-in");
-        expect(badgeLabel({ kind: "CHECK_INS", goal: 100 }, "MONTHLY")).toBe("100 times");
-        expect(badgeLabel({ kind: "CHECK_INS", goal: 1000 }, "DAILY")).toBe("1,000 times");
+        expect(badgeLabel({ kind: "CHECK_INS", goal: 1 }, "DAILY")).toBe("Première fois");
+        expect(badgeLabel({ kind: "CHECK_INS", goal: 100 }, "MONTHLY")).toBe("100 fois");
+        // French groups the thousands with a narrow no-break space.
+        expect(badgeLabel({ kind: "CHECK_INS", goal: 1000 }, "DAILY")).toBe("1\u202f000 fois");
     });
 });
 
@@ -94,42 +101,44 @@ describe("weekDayLabel", () => {
     const day = { date: "2026-12-12", target: 3 };
 
     it("says whether the day is to come or was not followed yet", () => {
-        expect(weekDayLabel("DAILY", { ...day, state: "future", done: 0 })).toBe("to come");
+        expect(weekDayLabel("DAILY", { ...day, state: "future", done: 0 })).toBe("à venir");
         expect(weekDayLabel("DAILY", { ...day, state: "untracked", done: 0 })).toBe(
-            "not followed yet",
+            "pas encore suivie",
         );
     });
 
     it("gives the progress of a daily habit's day", () => {
-        expect(weekDayLabel("DAILY", { ...day, state: "followed", done: 2 })).toBe("2 of 3");
+        expect(weekDayLabel("DAILY", { ...day, state: "followed", done: 2 })).toBe("2 sur 3");
     });
 
     it("gives the check-ins of a weekly or monthly habit's day", () => {
         const followed = { ...day, state: "followed", target: 1 } as const;
 
-        expect(weekDayLabel("WEEKLY", { ...followed, done: 0 })).toBe("no check-in");
-        expect(weekDayLabel("WEEKLY", { ...followed, done: 1 })).toBe("checked in once");
-        expect(weekDayLabel("MONTHLY", { ...followed, done: 2 })).toBe("checked in twice");
-        expect(weekDayLabel("WEEKLY", { ...followed, done: 3 })).toBe("checked in 3 times");
+        expect(weekDayLabel("WEEKLY", { ...followed, done: 0 })).toBe("pas fait");
+        expect(weekDayLabel("WEEKLY", { ...followed, done: 1 })).toBe("fait une fois");
+        expect(weekDayLabel("MONTHLY", { ...followed, done: 2 })).toBe("fait 2 fois");
     });
 });
 
 describe("weekSummaryLabel", () => {
-    it("counts days for a daily habit, check-ins for a weekly one", () => {
+    it("counts days for a daily habit, times for a weekly one", () => {
         expect(weekSummaryLabel("DAILY", { done: 4, target: 6, completed: false })).toBe(
-            "4 of 6 days",
+            "4/6\u00a0jours",
         );
-        expect(weekSummaryLabel("WEEKLY", { done: 1, target: 2, completed: false })).toBe(
-            "1 of 2 times",
+        expect(weekSummaryLabel("WEEKLY", { done: 3, target: 4, completed: false })).toBe(
+            "3/4\u00a0fois",
         );
     });
 
-    it("writes a single day or time without plural", () => {
+    it("puts the word in the plural from a total of 2, as French does", () => {
         expect(weekSummaryLabel("DAILY", { done: 0, target: 1, completed: false })).toBe(
-            "0 of 1 day",
+            "0/1\u00a0jour",
         );
-        expect(weekSummaryLabel("WEEKLY", { done: 1, target: 1, completed: true })).toBe(
-            "1 of 1 time",
+        expect(weekSummaryLabel("DAILY", { done: 1, target: 1, completed: true })).toBe(
+            "1/1\u00a0jour",
+        );
+        expect(weekSummaryLabel("DAILY", { done: 0, target: 2, completed: false })).toBe(
+            "0/2\u00a0jours",
         );
     });
 });
@@ -147,23 +156,28 @@ describe("calendarDayLabel", () => {
     });
 
     it("tells how many daily habits were done, among those followed", () => {
-        expect(calendarDayLabel(day("followed", 2, 3))).toBe("2 of 3 daily habits done");
-        expect(calendarDayLabel(day("followed", 1, 1))).toBe("1 of 1 daily habit done");
+        expect(calendarDayLabel(day("followed", 2, 3))).toBe(
+            "2 habitudes quotidiennes faites sur 3",
+        );
+        expect(calendarDayLabel(day("followed", 1, 1))).toBe("1 habitude quotidienne faite sur 1");
+        expect(calendarDayLabel(day("followed", 0, 2))).toBe("0 habitude quotidienne faite sur 2");
     });
 
     it("tells a day to come, or before any daily habit was followed", () => {
-        expect(calendarDayLabel(day("future", 0, 2))).toBe("to come");
-        expect(calendarDayLabel(day("untracked", 0, 0))).toBe("no daily habit followed yet");
+        expect(calendarDayLabel(day("future", 0, 2))).toBe("à venir");
+        expect(calendarDayLabel(day("untracked", 0, 0))).toBe(
+            "aucune habitude quotidienne suivie pour l'instant",
+        );
     });
 });
 
 describe("calendarSummaryLabel", () => {
     it("tells on how many days every daily habit was done", () => {
         expect(calendarSummaryLabel({ done: 5, followed: 12 })).toBe(
-            "All daily habits done on 5 of 12 days",
+            "Toutes les habitudes quotidiennes faites 5/12\u00a0jours",
         );
         expect(calendarSummaryLabel({ done: 1, followed: 1 })).toBe(
-            "All daily habits done on 1 of 1 day",
+            "Toutes les habitudes quotidiennes faites 1/1\u00a0jour",
         );
     });
 });
@@ -184,16 +198,18 @@ describe("calendarMonthLabel", () => {
 
     it("tells on how many of the followed days every daily habit was done", () => {
         expect(calendarMonthLabel(month("followed", 5, 12))).toBe(
-            "all daily habits done on 5 of 12 days",
+            "toutes les habitudes quotidiennes faites 5 jours sur 12",
         );
         expect(calendarMonthLabel(month("followed", 0, 1))).toBe(
-            "all daily habits done on 0 of 1 day",
+            "toutes les habitudes quotidiennes faites 0 jour sur 1",
         );
     });
 
     it("tells a month to come, or before any daily habit was followed", () => {
-        expect(calendarMonthLabel(month("future", 0, 0))).toBe("to come");
-        expect(calendarMonthLabel(month("untracked", 0, 0))).toBe("no daily habit followed yet");
+        expect(calendarMonthLabel(month("future", 0, 0))).toBe("à venir");
+        expect(calendarMonthLabel(month("untracked", 0, 0))).toBe(
+            "aucune habitude quotidienne suivie pour l'instant",
+        );
     });
 });
 
@@ -208,9 +224,9 @@ describe("periodCellLabel", () => {
     });
 
     it("tells the check-ins of a period followed, or why there are none", () => {
-        expect(periodCellLabel(cell("followed"))).toBe("1 of 2");
-        expect(periodCellLabel(cell("future"))).toBe("to come");
-        expect(periodCellLabel(cell("untracked"))).toBe("not followed yet");
+        expect(periodCellLabel(cell("followed"))).toBe("1 sur 2");
+        expect(periodCellLabel(cell("future"))).toBe("à venir");
+        expect(periodCellLabel(cell("untracked"))).toBe("pas encore suivie");
     });
 });
 
@@ -236,18 +252,24 @@ describe("periodRowSummaryLabel", () => {
     it("counts the weeks completed for a weekly habit", () => {
         expect(
             periodRowSummaryLabel(row("WEEKLY", 5), { done: 1, target: 2, completed: false }),
-        ).toBe("1 of 2 weeks");
+        ).toBe("1/2\u00a0semaines");
         expect(
-            periodRowSummaryLabel(row("WEEKLY", 5), { done: 1, target: 1, completed: true }),
-        ).toBe("1 of 1 week");
+            periodRowSummaryLabel(row("WEEKLY", 5), { done: 2, target: 3, completed: false }),
+        ).toBe("2/3\u00a0semaines");
     });
 
     it("counts the check-ins of a monthly habit over its month", () => {
         expect(
             periodRowSummaryLabel(row("MONTHLY", 1), { done: 2, target: 4, completed: false }),
-        ).toBe("2 of 4 times");
+        ).toBe("2/4\u00a0fois");
         expect(
             periodRowSummaryLabel(row("MONTHLY", 1), { done: 1, target: 1, completed: true }),
-        ).toBe("1 of 1 time");
+        ).toBe("1/1\u00a0fois");
+    });
+
+    it("counts the months completed of a monthly habit over several months", () => {
+        expect(
+            periodRowSummaryLabel(row("MONTHLY", 12), { done: 3, target: 5, completed: false }),
+        ).toBe("3/5\u00a0mois");
     });
 });

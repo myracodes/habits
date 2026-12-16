@@ -83,9 +83,9 @@ export class MonthPage {
         return day.state === "followed" ? completionLevel(day.completed, day.followed) : day.state;
     }
 
-    /** For screen readers: "Tuesday 1 December: 2 of 3 daily habits done". */
+    /** For screen readers: "mardi 1 décembre : 2 habitudes quotidiennes faites sur 3". */
     protected dayLabel(day: CalendarDay): string {
-        return `${this.format(day.date, "EEEE d MMMM")}: ${calendarDayLabel(day)}`;
+        return `${this.format(day.date, "EEEE d MMMM")}\u00a0: ${calendarDayLabel(day)}`;
     }
 
     protected summaryLabel(summary: CalendarSummary): string {
@@ -96,18 +96,18 @@ export class MonthPage {
         return periodRowSummaryLabel(row, summary);
     }
 
-    /** Under a period: "30 Nov" for a week, "December" for a month. */
+    /** Under a period: "30 nov." for a week, "décembre" for a month. */
     protected periodName(cadence: Cadence, { start }: PeriodCell): string {
         return this.format(start, cadence === "WEEKLY" ? "d MMM" : "MMMM");
     }
 
-    /** For screen readers: "Week of 30 November: 1 of 2", "December: 2 of 4". */
+    /** For screen readers: "Semaine du 30 novembre : 1 sur 2", "décembre : 2 sur 4". */
     protected periodLabel(cadence: Cadence, period: PeriodCell): string {
         const name =
             cadence === "WEEKLY"
-                ? `Week of ${this.format(period.start, "d MMMM")}`
+                ? `Semaine du ${this.format(period.start, "d MMMM")}`
                 : this.format(period.start, "MMMM");
-        return `${name}: ${periodCellLabel(period)}`;
+        return `${name}\u00a0: ${periodCellLabel(period)}`;
     }
 
     private format(day: string, format: string): string {

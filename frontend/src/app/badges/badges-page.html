@@ -1,5 +1,5 @@
 <header class="page-header">
-    <a class="text-button" routerLink="/">Back</a>
+    <a class="text-button" routerLink="/">Retour</a>
     <div class="title-row">
         <h1>Badges</h1>
     </div>
@@ -8,7 +8,7 @@
 @if (habits(); as habits) {
     @if (habits.length > 0) {
         <p class="summary">
-            {{ earnedCount() === 1 ? "1 badge earned" : earnedCount() + " badges earned" }}
+            {{ earnedCount() === 1 ? "1 badge gagné" : earnedCount() + " badges gagnés" }}
         </p>
         @for (habit of habits; track habit.id) {
             <section class="card habit" [attr.aria-labelledby]="'badges-of-' + habit.id">
@@ -31,15 +31,15 @@
         }
     } @else {
         <div class="message">
-            <p>No habits yet.</p>
-            <a class="button" routerLink="/habits/new">Create your first habit</a>
+            <p>Aucune habitude pour l'instant.</p>
+            <a class="button" routerLink="/habits/new">Créer ta première habitude</a>
         </div>
     }
 } @else if (store.refreshState() === "failed") {
     <div class="message" role="alert">
-        <p>The server cannot be reached.</p>
-        <button class="button" type="button" (click)="store.refresh()">Try again</button>
+        <p>Le serveur est injoignable.</p>
+        <button class="button" type="button" (click)="store.refresh()">Réessayer</button>
     </div>
 } @else {
-    <p class="message appear-late" role="status">Loading…</p>
+    <p class="message appear-late" role="status">Chargement…</p>
 }

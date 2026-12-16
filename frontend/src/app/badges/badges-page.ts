@@ -4,6 +4,7 @@ import { badgeCount, nextBadges } from "../habits/badges";
 import { Badge, HabitProgress } from "../habits/habit";
 import { badgeLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
+import { LOCALE } from "../shared/locale";
 
 /** A badge as the page shows it: earned, or the next one to earn with how far the habit is. */
 interface BadgeTile {
@@ -12,7 +13,7 @@ interface BadgeTile {
     readonly label: string;
     /** Small, in a corner: a check once earned, or how far the habit is, e.g. "12/30". */
     readonly mark: string;
-    /** What the mark means, for screen readers: "Earned", or "12 of 30". */
+    /** What the mark means, for screen readers: "Gagné", or "12 sur 30". */
     readonly status: string;
     readonly earned: boolean;
 }
@@ -64,19 +65,19 @@ function tilesOf(habit: HabitProgress): BadgeTile[] {
             .map((badge): BadgeTile => ({
                 ...named(badge),
                 mark: "✓",
-                status: "Earned",
+                status: "Gagné",
                 earned: true,
             })),
         ...next
             .filter(({ badge }) => badge.kind === kind)
             .map(({ badge, reached }): BadgeTile => {
                 const [done, goal] = [reached, badge.goal].map((count) =>
-                    count.toLocaleString("en-US"),
+                    count.toLocaleString(LOCALE),
                 );
                 return {
                     ...named(badge),
                     mark: `${done}/${goal}`,
-                    status: `${done} of ${goal}`,
+                    status: `${done} sur ${goal}`,
                     earned: false,
                 };
             }),

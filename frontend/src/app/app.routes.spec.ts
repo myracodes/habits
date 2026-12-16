@@ -83,19 +83,19 @@ describe("routes", () => {
 
         it("shows the tab bar with Today, Week, Month and Year, and marks the page shown", async () => {
             for (const [url, current] of [
-                ["/", "Today"],
-                ["/week", "Week"],
-                ["/month", "Month"],
-                ["/year", "Year"],
+                ["/", "Aujourd'hui"],
+                ["/week", "Semaine"],
+                ["/month", "Mois"],
+                ["/year", "Année"],
             ]) {
                 await harness.navigateByUrl(url);
                 const tabs = [...tabBar()!.querySelectorAll("a")];
 
                 expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
-                    "Today",
-                    "Week",
-                    "Month",
-                    "Year",
+                    "Aujourd'hui",
+                    "Semaine",
+                    "Mois",
+                    "Année",
                 ]);
                 expect(tabs.map((tab) => tab.getAttribute("href"))).toEqual([
                     "/",

@@ -1,22 +1,22 @@
 <router-outlet />
 
-<nav class="tab-bar" aria-label="Views">
-    <!-- exact: every address starts with "/", but only "/" is Today. -->
+<nav class="tab-bar" aria-label="Vues">
+    <!-- exact: every address starts with "/", but only "/" is Today ("Aujourd'hui"). -->
     <a
         class="tab"
         routerLink="/"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
-        >Today</a
+        >Aujourd'hui</a
     >
     <a class="tab" routerLink="/week" routerLinkActive="active" ariaCurrentWhenActive="page"
-        >Week</a
+        >Semaine</a
     >
     <a class="tab" routerLink="/month" routerLinkActive="active" ariaCurrentWhenActive="page"
-        >Month</a
+        >Mois</a
     >
     <a class="tab" routerLink="/year" routerLinkActive="active" ariaCurrentWhenActive="page"
-        >Year</a
+        >Année</a
     >
 </nav>

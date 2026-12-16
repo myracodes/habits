@@ -20,10 +20,12 @@ import { authInterceptor } from "./auth/auth-interceptor";
 import { SupabaseAuth } from "./auth/supabase-auth";
 import { supabaseProject } from "./auth/supabase-project";
 import { IndexedDbStore, LocalStore } from "./shared/local-store";
+import { provideFrenchLocale } from "./shared/locale";
 
 export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
+        provideFrenchLocale(),
         provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
         provideHttpClient(withInterceptors([authInterceptor])),
         // The app's files are kept on the phone (ngsw-config.json): it opens without network.

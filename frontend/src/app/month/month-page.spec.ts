@@ -122,15 +122,15 @@ describe("MonthPage", () => {
             monthHistory(serverPiano, serverWater),
         );
 
-        expect(element(fixture).querySelector("h1")?.textContent).toBe("Month");
+        expect(element(fixture).querySelector("h1")?.textContent).toBe("Mois");
         expect(days(fixture)).toHaveLength(31);
         expect(dayLabels(fixture).slice(7, 13)).toEqual([
-            "Tuesday 8 December: no daily habit followed yet",
-            "Wednesday 9 December: 1 of 1 daily habit done",
-            "Thursday 10 December: 1 of 2 daily habits done",
-            "Friday 11 December: 0 of 2 daily habits done",
-            "Saturday 12 December: 1 of 2 daily habits done",
-            "Sunday 13 December: to come",
+            "mardi 8 décembre\u00a0: aucune habitude quotidienne suivie pour l'instant",
+            "mercredi 9 décembre\u00a0: 1 habitude quotidienne faite sur 1",
+            "jeudi 10 décembre\u00a0: 1 habitude quotidienne faite sur 2",
+            "vendredi 11 décembre\u00a0: 0 habitude quotidienne faite sur 2",
+            "samedi 12 décembre\u00a0: 1 habitude quotidienne faite sur 2",
+            "dimanche 13 décembre\u00a0: à venir",
         ]);
         const levels = ["untracked", "all", "most", "none", "most", "future"];
         days(fixture)
@@ -141,7 +141,7 @@ describe("MonthPage", () => {
     it("puts the first day under its weekday: 1 December 2026 is a Tuesday", async () => {
         const fixture = await renderPageWith([water], monthHistory(serverWater));
 
-        expect(textOf(fixture, ".weekdays span")).toEqual(["M", "T", "W", "T", "F", "S", "S"]);
+        expect(textOf(fixture, ".weekdays span")).toEqual(["L", "M", "M", "J", "V", "S", "D"]);
         expect(element(fixture).querySelector(".calendar-days")?.classList).toContain(
             "starts-on-2",
         );
@@ -154,7 +154,7 @@ describe("MonthPage", () => {
         );
 
         expect(textOf(fixture, ".calendar .summary")).toEqual([
-            "All daily habits done on 1 of 4 days",
+            "Toutes les habitudes quotidiennes faites 1/4\u00a0jours",
         ]);
     });
 
@@ -167,10 +167,12 @@ describe("MonthPage", () => {
         TestBed.inject(HabitStore).checkIn(water.id);
         await update(fixture);
 
-        expect(dayLabels(fixture)[11]).toBe("Saturday 12 December: 2 of 2 daily habits done");
+        expect(dayLabels(fixture)[11]).toBe(
+            "samedi 12 décembre\u00a0: 2 habitudes quotidiennes faites sur 2",
+        );
         expect(days(fixture)[11].classList).toContain("all");
         expect(textOf(fixture, ".calendar .summary")).toEqual([
-            "All daily habits done on 2 of 4 days",
+            "Toutes les habitudes quotidiennes faites 2/4\u00a0jours",
         ]);
         backend.expectOne({ method: "PUT" }).flush({});
     });
@@ -194,22 +196,22 @@ describe("MonthPage", () => {
         // No calendar without a daily habit.
         expect(element(fixture).querySelector(".calendar")).toBeNull();
         expect(textOf(fixture, ".habit h2")).toEqual(["Call grandma", "Sing"]);
-        expect(textOf(fixture, ".habit .summary")).toEqual(["1 of 4 times", "2 of 2 weeks"]);
+        expect(textOf(fixture, ".habit .summary")).toEqual(["1/4\u00a0fois", "2/2\u00a0semaines"]);
         expect(textOf(fixture, ".habit .period .visually-hidden")).toEqual([
-            "December: 1 of 4",
-            "Week of 30 November: 2 of 2",
-            "Week of 7 December: 2 of 2",
-            "Week of 14 December: to come",
-            "Week of 21 December: to come",
-            "Week of 28 December: to come",
+            "décembre\u00a0: 1 sur 4",
+            "Semaine du 30 novembre\u00a0: 2 sur 2",
+            "Semaine du 7 décembre\u00a0: 2 sur 2",
+            "Semaine du 14 décembre\u00a0: à venir",
+            "Semaine du 21 décembre\u00a0: à venir",
+            "Semaine du 28 décembre\u00a0: à venir",
         ]);
         expect(textOf(fixture, ".habit .period-name")).toEqual([
-            "December",
-            "30 Nov",
-            "7 Dec",
-            "14 Dec",
-            "21 Dec",
-            "28 Dec",
+            "décembre",
+            "30 nov.",
+            "7 déc.",
+            "14 déc.",
+            "21 déc.",
+            "28 déc.",
         ]);
         // A ring for each period followed: the month, and the two weeks so far.
         expect(element(fixture).querySelectorAll(".period app-progress-ring")).toHaveLength(3);
@@ -222,42 +224,46 @@ describe("MonthPage", () => {
         const fixture = await renderPageWith([water], monthHistory(serverWater));
         const title = () => element(fixture).querySelector(".range")?.textContent;
         const next = () =>
-            element(fixture).querySelector<HTMLButtonElement>('button[aria-label="Next month"]')!;
-        expect(title()).toBe("December 2026");
+            element(fixture).querySelector<HTMLButtonElement>('button[aria-label="Mois suivant"]')!;
+        expect(title()).toBe("décembre 2026");
         expect(next().disabled).toBe(true);
 
-        await click(fixture, "Previous month");
+        await click(fixture, "Mois précédent");
         backend
             .expectOne(urlOf(LAST_MONTH))
             .flush({ from: LAST_MONTH.start, to: LAST_MONTH.end, habits: [] });
         await update(fixture);
 
-        expect(title()).toBe("November 2026");
+        expect(title()).toBe("novembre 2026");
         expect(days(fixture)).toHaveLength(30);
-        expect(dayLabels(fixture)[0]).toBe("Sunday 1 November: no daily habit followed yet");
+        expect(dayLabels(fixture)[0]).toBe(
+            "dimanche 1 novembre\u00a0: aucune habitude quotidienne suivie pour l'instant",
+        );
         expect(element(fixture).querySelector(".calendar-days")?.classList).toContain(
             "starts-on-7",
         );
         expect(next().disabled).toBe(false);
 
-        await click(fixture, "Next month");
+        await click(fixture, "Mois suivant");
         backend.expectOne(urlOf(TEST_MONTH)).flush(monthHistory(serverWater));
         await update(fixture);
 
-        expect(title()).toBe("December 2026");
+        expect(title()).toBe("décembre 2026");
     });
 
     it("keeps showing a month already seen when the server cannot be reached", async () => {
         const fixture = await renderPageWith([water], monthHistory(serverWater));
-        await click(fixture, "Previous month");
+        await click(fixture, "Mois précédent");
         backend.expectOne(urlOf(LAST_MONTH)).error(new ProgressEvent("error"));
-        await click(fixture, "Next month");
+        await click(fixture, "Mois suivant");
         backend.expectOne(urlOf(TEST_MONTH)).error(new ProgressEvent("error"));
         await update(fixture);
 
-        expect(dayLabels(fixture)[8]).toBe("Wednesday 9 December: 1 of 1 daily habit done");
+        expect(dayLabels(fixture)[8]).toBe(
+            "mercredi 9 décembre\u00a0: 1 habitude quotidienne faite sur 1",
+        );
         expect(element(fixture).querySelector("header [role=status]")?.textContent).toContain(
-            "Offline · showing the data saved on this phone",
+            "Hors ligne · données enregistrées sur ce téléphone",
         );
     });
 
@@ -267,7 +273,7 @@ describe("MonthPage", () => {
         backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, [water]));
         backend.expectOne(urlOf(TEST_MONTH)).error(new ProgressEvent("error"));
         await update(fixture);
-        expect(element(fixture).textContent).toContain("The server cannot be reached.");
+        expect(element(fixture).textContent).toContain("Le serveur est injoignable.");
         // Nothing saved on the phone: there is no data to say it is offline about.
         expect(element(fixture).querySelector("header [role=status]")?.textContent?.trim()).toBe(
             "",
@@ -287,7 +293,7 @@ describe("MonthPage", () => {
         backend.expectOne(`/api/days/${TEST_DAY}`).error(new ProgressEvent("error"));
         backend.expectOne(urlOf(TEST_MONTH)).flush(monthHistory(serverWater));
         await update(fixture);
-        expect(element(fixture).textContent).toContain("The server cannot be reached.");
+        expect(element(fixture).textContent).toContain("Le serveur est injoignable.");
 
         element(fixture).querySelector<HTMLButtonElement>(".message button")!.click();
         await update(fixture);
@@ -301,6 +307,6 @@ describe("MonthPage", () => {
     it("offers to create the first habit when there is none", async () => {
         const fixture = await renderPageWith([], monthHistory());
 
-        expect(element(fixture).textContent).toContain("No habits yet.");
+        expect(element(fixture).textContent).toContain("Aucune habitude pour l'instant.");
     });
 });

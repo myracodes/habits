@@ -13,8 +13,8 @@
     <span class="text">
         <span class="name">{{ habit().name }}</span>
         <span class="details"
-            ><span class="detail">{{ frequency() }}</span> ·
-            <span class="detail">{{ progress() }}</span></span
+            ><span class="detail">{{ frequency() }}</span
+            >&nbsp;· <span class="detail">{{ progress() }}</span></span
         >
     </span>
     @if (habit().streak > 0) {
@@ -29,24 +29,24 @@
     <a
         class="main"
         [routerLink]="['/habits', habit().id]"
-        [attr.aria-label]="'Edit ' + habit().name"
+        [attr.aria-label]="'Modifier ' + habit().name"
     >
         <ng-container [ngTemplateOutlet]="summary" />
         <span class="chevron" aria-hidden="true">›</span>
     </a>
 } @else {
     <button class="main" type="button" (click)="tap()">
-        <span class="visually-hidden">Check in:</span>
+        <span class="visually-hidden">Marquer comme fait&nbsp;:</span>
         <ng-container [ngTemplateOutlet]="summary" />
     </button>
     @if (habit().progress.done > 0) {
         <button
             class="text-button undo"
             type="button"
-            [attr.aria-label]="'Undo the last check-in of ' + habit().name"
+            [attr.aria-label]="'Annuler la dernière fois de ' + habit().name"
             (click)="undo.emit()"
         >
-            Undo
+            Annuler
         </button>
     }
 }

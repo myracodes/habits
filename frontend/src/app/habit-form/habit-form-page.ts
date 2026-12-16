@@ -15,6 +15,7 @@ const NEW_HABIT: HabitFormModel = { name: "", times: 1, cadence: "DAILY" };
 
 /** The same limit as the backend (Habit.MAX_NAME_LENGTH). */
 const MAX_NAME_LENGTH = 100;
+const WHOLE_NUMBER = "Saisis un nombre entier, 1 ou plus.";
 
 /** Creates a habit (/habits/new), or edits or deletes one (/habits/{habitId}). */
 @Component({
@@ -67,18 +68,18 @@ export class HabitFormPage implements OnInit {
         (habit) => {
             validate(habit.name, ({ value }) =>
                 value().trim() === ""
-                    ? { kind: "blank", message: "Give your habit a name." }
+                    ? { kind: "blank", message: "Donne un nom à ton habitude." }
                     : undefined,
             );
             maxLength(habit.name, MAX_NAME_LENGTH, {
-                message: `${MAX_NAME_LENGTH} characters at most.`,
+                message: `${MAX_NAME_LENGTH} caractères au maximum.`,
             });
             // min() also sets the input's min attribute.
-            min(habit.times, 1, { message: "Enter a whole number, 1 or more." });
+            min(habit.times, 1, { message: WHOLE_NUMBER });
             validate(habit.times, ({ value }) =>
                 Number.isInteger(value())
                     ? undefined
-                    : { kind: "wholeNumber", message: "Enter a whole number, 1 or more." },
+                    : { kind: "wholeNumber", message: WHOLE_NUMBER },
             );
         },
         // Called by [formRoot] on submit, only when the form is valid.
@@ -96,11 +97,11 @@ export class HabitFormPage implements OnInit {
         const habitId = this.habitId();
         if (
             habitId === undefined ||
-            !confirm(`Delete “${this.model().name}” and all its check-ins?`)
+            !confirm(`Supprimer «\u00a0${this.model().name}\u00a0» et tout son historique\u00a0?`)
         ) {
             return;
         }
-        // Leaves the page first: without its habit, it would say "could not be loaded" for a moment.
+        // Leaves the page first: without its habit, it would say it could not be loaded for a moment.
         await this.router.navigateByUrl("/");
         this.store.deleteHabit(habitId);
     }

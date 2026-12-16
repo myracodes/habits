@@ -118,20 +118,20 @@ describe("YearPage", () => {
     it("shows a small calendar per month, each day coloured by how much of the daily habits was done", async () => {
         const fixture = await renderPageWith([piano, water], yearHistory(serverPiano, serverWater));
 
-        expect(element(fixture).querySelector("h1")?.textContent).toBe("Year");
+        expect(element(fixture).querySelector("h1")?.textContent).toBe("Année");
         expect(textOf(fixture, ".month-name")).toEqual([
-            "Jan",
-            "Feb",
-            "Mar",
-            "Apr",
-            "May",
-            "Jun",
-            "Jul",
-            "Aug",
-            "Sep",
-            "Oct",
-            "Nov",
-            "Dec",
+            "janv.",
+            "févr.",
+            "mars",
+            "avr.",
+            "mai",
+            "juin",
+            "juil.",
+            "août",
+            "sept.",
+            "oct.",
+            "nov.",
+            "déc.",
         ]);
         expect(element(fixture).querySelectorAll(".month .day")).toHaveLength(365);
         const december = daysOf(months(fixture)[11]);
@@ -148,8 +148,10 @@ describe("YearPage", () => {
 
         const labels = textOf(fixture, ".month > .visually-hidden");
         expect(labels).toHaveLength(12);
-        expect(labels[0]).toBe("January: no daily habit followed yet");
-        expect(labels[11]).toBe("December: all daily habits done on 1 of 4 days");
+        expect(labels[0]).toBe("janvier\u00a0: aucune habitude quotidienne suivie pour l'instant");
+        expect(labels[11]).toBe(
+            "décembre\u00a0: toutes les habitudes quotidiennes faites 1 jour sur 4",
+        );
         expect(months(fixture)[0].querySelector(".month-days")?.getAttribute("aria-hidden")).toBe(
             "true",
         );
@@ -179,7 +181,7 @@ describe("YearPage", () => {
         );
 
         expect(textOf(fixture, ".calendar .summary")).toEqual([
-            "All daily habits done on 2 of 5 days",
+            "Toutes les habitudes quotidiennes faites 2/5\u00a0jours",
         ]);
     });
 
@@ -191,10 +193,10 @@ describe("YearPage", () => {
 
         expect(daysOf(months(fixture)[11])[11].classList).toContain("all");
         expect(textOf(fixture, ".month > .visually-hidden")[11]).toBe(
-            "December: all daily habits done on 2 of 4 days",
+            "décembre\u00a0: toutes les habitudes quotidiennes faites 2 jours sur 4",
         );
         expect(textOf(fixture, ".calendar .summary")).toEqual([
-            "All daily habits done on 2 of 4 days",
+            "Toutes les habitudes quotidiennes faites 2/4\u00a0jours",
         ]);
         backend.expectOne({ method: "PUT" }).flush({});
     });
@@ -219,7 +221,7 @@ describe("YearPage", () => {
         // No calendar without a daily habit.
         expect(element(fixture).querySelector(".calendar")).toBeNull();
         expect(textOf(fixture, ".habit h2")).toEqual(["Call grandma", "Sing"]);
-        expect(textOf(fixture, ".habit .summary")).toEqual(["1 of 2 months", "2 of 2 weeks"]);
+        expect(textOf(fixture, ".habit .summary")).toEqual(["1/2\u00a0mois", "2/2\u00a0semaines"]);
         const [months, weeks] = [...element(fixture).querySelectorAll(".habit")].map((card) =>
             [...card.querySelectorAll(".period")].map((period) => ({
                 label: period.querySelector(".visually-hidden")!.textContent!.trim(),
@@ -229,9 +231,9 @@ describe("YearPage", () => {
 
         expect(months).toHaveLength(12);
         expect(months.slice(9).map(({ label }) => label)).toEqual([
-            "October: not followed yet",
-            "November: 4 of 4",
-            "December: 1 of 4",
+            "octobre\u00a0: pas encore suivie",
+            "novembre\u00a0: 4 sur 4",
+            "décembre\u00a0: 1 sur 4",
         ]);
         expect(months.slice(9).map(({ level }) => level)).toEqual([
             "square untracked",
@@ -242,13 +244,13 @@ describe("YearPage", () => {
 
         // A year has days in 53 weeks: the first one starts in December 2025.
         expect(weeks).toHaveLength(53);
-        expect(weeks[0].label).toBe("Week of 29 December 2025: not followed yet");
+        expect(weeks[0].label).toBe("Semaine du 29 décembre 2025\u00a0: pas encore suivie");
         expect(weeks.slice(48).map(({ label }) => label)).toEqual([
-            "Week of 30 November: 2 of 2",
-            "Week of 7 December: 2 of 2",
-            "Week of 14 December: to come",
-            "Week of 21 December: to come",
-            "Week of 28 December: to come",
+            "Semaine du 30 novembre\u00a0: 2 sur 2",
+            "Semaine du 7 décembre\u00a0: 2 sur 2",
+            "Semaine du 14 décembre\u00a0: à venir",
+            "Semaine du 21 décembre\u00a0: à venir",
+            "Semaine du 28 décembre\u00a0: à venir",
         ]);
         expect(weeks.slice(47, 51).map(({ level }) => level)).toEqual([
             "square untracked",
@@ -265,11 +267,13 @@ describe("YearPage", () => {
         const fixture = await renderPageWith([water], yearHistory(serverWater));
         const title = () => element(fixture).querySelector(".range")?.textContent;
         const next = () =>
-            element(fixture).querySelector<HTMLButtonElement>('button[aria-label="Next year"]')!;
+            element(fixture).querySelector<HTMLButtonElement>(
+                'button[aria-label="Année suivante"]',
+            )!;
         expect(title()).toBe("2026");
         expect(next().disabled).toBe(true);
 
-        await click(fixture, "Previous year");
+        await click(fixture, "Année précédente");
         backend
             .expectOne(urlOf(LAST_YEAR))
             .flush({ from: LAST_YEAR.start, to: LAST_YEAR.end, habits: [] });
@@ -277,13 +281,13 @@ describe("YearPage", () => {
 
         expect(title()).toBe("2025");
         expect(textOf(fixture, ".month > .visually-hidden")[0]).toBe(
-            "January: no daily habit followed yet",
+            "janvier\u00a0: aucune habitude quotidienne suivie pour l'instant",
         );
         // 1 January 2025 is a Wednesday.
         expect(months(fixture)[0].querySelector(".month-days")?.className).toContain("starts-on-3");
         expect(next().disabled).toBe(false);
 
-        await click(fixture, "Next year");
+        await click(fixture, "Année suivante");
         backend.expectOne(urlOf(TEST_YEAR)).flush(yearHistory(serverWater));
         await update(fixture);
 
@@ -293,17 +297,17 @@ describe("YearPage", () => {
 
     it("keeps showing a year already seen when the server cannot be reached", async () => {
         const fixture = await renderPageWith([water], yearHistory(serverWater));
-        await click(fixture, "Previous year");
+        await click(fixture, "Année précédente");
         backend.expectOne(urlOf(LAST_YEAR)).error(new ProgressEvent("error"));
-        await click(fixture, "Next year");
+        await click(fixture, "Année suivante");
         backend.expectOne(urlOf(TEST_YEAR)).error(new ProgressEvent("error"));
         await update(fixture);
 
         expect(textOf(fixture, ".month > .visually-hidden")[11]).toBe(
-            "December: all daily habits done on 1 of 4 days",
+            "décembre\u00a0: toutes les habitudes quotidiennes faites 1 jour sur 4",
         );
         expect(element(fixture).querySelector("header [role=status]")?.textContent).toContain(
-            "Offline · showing the data saved on this phone",
+            "Hors ligne · données enregistrées sur ce téléphone",
         );
     });
 
@@ -313,7 +317,7 @@ describe("YearPage", () => {
         backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, [water]));
         backend.expectOne(urlOf(TEST_YEAR)).error(new ProgressEvent("error"));
         await update(fixture);
-        expect(element(fixture).textContent).toContain("The server cannot be reached.");
+        expect(element(fixture).textContent).toContain("Le serveur est injoignable.");
         // Nothing saved on the phone: there is no data to say it is offline about.
         expect(element(fixture).querySelector("header [role=status]")?.textContent?.trim()).toBe(
             "",
@@ -330,6 +334,6 @@ describe("YearPage", () => {
     it("offers to create the first habit when there is none", async () => {
         const fixture = await renderPageWith([], yearHistory());
 
-        expect(element(fixture).textContent).toContain("No habits yet.");
+        expect(element(fixture).textContent).toContain("Aucune habitude pour l'instant.");
     });
 });

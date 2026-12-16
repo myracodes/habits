@@ -85,7 +85,7 @@ describe("TodayPage", () => {
         it("shows the phone's current day", async () => {
             const fixture = await renderPageWith();
 
-            expect(text(fixture)).toContain("Saturday 12 December");
+            expect(text(fixture)).toContain("samedi 12 décembre");
         });
 
         it("shows each habit with its progress, in the order sent by the server", async () => {
@@ -97,7 +97,7 @@ describe("TodayPage", () => {
             const items = fixture.nativeElement.querySelectorAll("li");
             expect(items.length).toBe(2);
             expect(items[0].textContent).toContain("Drink water");
-            expect(items[0].textContent).toContain("2 of 3 today");
+            expect(items[0].textContent).toContain("2/3 aujourd'hui");
             expect(items[1].textContent).toContain("Stretch");
         });
 
@@ -108,7 +108,7 @@ describe("TodayPage", () => {
             );
 
             const level = fixture.nativeElement.querySelector("app-level-card");
-            expect(level.textContent).toContain("Level 1");
+            expect(level.textContent).toContain("Niveau 1");
             expect(level.textContent).toContain("80 XP");
             // The first check-in of each habit.
             expect(level.textContent).toContain("2 badges");
@@ -118,16 +118,16 @@ describe("TodayPage", () => {
             const fixture = await renderPageWith();
 
             expect(fixture.nativeElement.querySelector("app-level-card")).toBeNull();
-            expect(text(fixture)).toContain("No habits yet.");
+            expect(text(fixture)).toContain("Aucune habitude pour l'instant.");
             const link = fixture.nativeElement.querySelector("a.button");
-            expect(link.textContent).toContain("Create your first habit");
+            expect(link.textContent).toContain("Créer ta première habitude");
             expect(link.getAttribute("href")).toBe("/habits/new");
         });
 
         it("says it is loading until the server answers", async () => {
             const fixture = await renderPage();
 
-            expect(text(fixture)).toContain("Loading…");
+            expect(text(fixture)).toContain("Chargement…");
             backend.expectOne(`/api/days/${TEST_DAY}`);
         });
 
@@ -135,7 +135,7 @@ describe("TodayPage", () => {
             const fixture = await renderPage();
             cannotReachServer();
             await update(fixture);
-            expect(text(fixture)).toContain("The server cannot be reached.");
+            expect(text(fixture)).toContain("Le serveur est injoignable.");
 
             click(fixture, "button");
             await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 0, 3)]));
@@ -150,10 +150,10 @@ describe("TodayPage", () => {
             );
 
             const fixture = await renderPage();
-            expect(text(fixture)).toContain("1 of 3 today");
+            expect(text(fixture)).toContain("1/3 aujourd'hui");
 
             await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
-            expect(text(fixture)).toContain("2 of 3 today");
+            expect(text(fixture)).toContain("2/3 aujourd'hui");
         });
 
         it("says it shows the saved habits when the server cannot be reached", async () => {
@@ -166,8 +166,8 @@ describe("TodayPage", () => {
             cannotReachServer();
             await update(fixture);
 
-            expect(text(fixture)).toContain("1 of 3 today");
-            expect(status(fixture)).toBe("Offline · showing the data saved on this phone");
+            expect(text(fixture)).toContain("1/3 aujourd'hui");
+            expect(status(fixture)).toBe("Hors ligne · données enregistrées sur ce téléphone");
         });
 
         it("shows the new day when the app comes back on screen the next morning", async () => {
@@ -177,8 +177,8 @@ describe("TodayPage", () => {
             document.dispatchEvent(new Event("visibilitychange"));
             await answer(fixture, dayOverview("2026-12-13", [dailyHabit("Drink water", 0, 3)]));
 
-            expect(text(fixture)).toContain("Sunday 13 December");
-            expect(text(fixture)).toContain("0 of 3 today");
+            expect(text(fixture)).toContain("dimanche 13 décembre");
+            expect(text(fixture)).toContain("0/3 aujourd'hui");
         });
 
         it("reloads the day when the phone gets its network back", async () => {
@@ -187,7 +187,7 @@ describe("TodayPage", () => {
             window.dispatchEvent(new Event("online"));
             await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
 
-            expect(text(fixture)).toContain("2 of 3 today");
+            expect(text(fixture)).toContain("2/3 aujourd'hui");
         });
 
         it("reloads the day when the app comes back on screen the same day", async () => {
@@ -197,7 +197,7 @@ describe("TodayPage", () => {
             document.dispatchEvent(new Event("visibilitychange"));
             await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
 
-            expect(text(fixture)).toContain("2 of 3 today");
+            expect(text(fixture)).toContain("2/3 aujourd'hui");
         });
     });
 
@@ -207,7 +207,7 @@ describe("TodayPage", () => {
 
             click(fixture, "button.main");
 
-            expect(text(fixture)).toContain("2 of 3 today");
+            expect(text(fixture)).toContain("2/3 aujourd'hui");
             expect(fixture.nativeElement.querySelector(".points").textContent).toBe("20 XP");
             await settle();
             backend.expectOne({ method: "PUT" });
@@ -231,7 +231,7 @@ describe("TodayPage", () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
             click(fixture, "button.main");
-            expect(status(fixture)).toBe("Saving…");
+            expect(status(fixture)).toBe("Enregistrement…");
 
             await settle();
             backend.expectOne({ method: "PUT" }).flush({});
@@ -247,8 +247,8 @@ describe("TodayPage", () => {
             backend.expectOne({ method: "PUT" }).error(new ProgressEvent("error"));
             await update(fixture);
 
-            expect(text(fixture)).toContain("2 of 3 today");
-            expect(status(fixture)).toBe("Offline · 1 change to send");
+            expect(text(fixture)).toContain("2/3 aujourd'hui");
+            expect(status(fixture)).toBe("Hors ligne · 1 modification à envoyer");
         });
 
         it("takes the check-in back and says so when the server refuses it", async () => {
@@ -262,16 +262,16 @@ describe("TodayPage", () => {
             });
             await update(fixture);
 
-            expect(text(fixture)).toContain("1 of 3 today");
+            expect(text(fixture)).toContain("1/3 aujourd'hui");
             expect(fixture.nativeElement.querySelector("[role=alert]").textContent).toContain(
-                "A change could not be saved, so it was taken back.",
+                "Une modification n'a pas pu être enregistrée\u00a0: elle a été annulée.",
             );
 
             // Dismissing asks the server for the day again: the phone's data may be outdated.
             click(fixture, "[role=alert] button");
             await answer(fixture, dayOverview(TEST_DAY, []));
             expect(fixture.nativeElement.querySelector("[role=alert]")).toBeNull();
-            expect(text(fixture)).toContain("No habits yet.");
+            expect(text(fixture)).toContain("Aucune habitude pour l'instant.");
         });
     });
 
@@ -282,7 +282,7 @@ describe("TodayPage", () => {
 
             click(fixture, "button.undo");
 
-            expect(text(fixture)).toContain("1 of 3 today");
+            expect(text(fixture)).toContain("1/3 aujourd'hui");
             await settle();
             const lastCheckIn = habit.progress.checkIns[1];
             backend.expectOne({ method: "DELETE", url: `/api/check-ins/${lastCheckIn.id}` });
@@ -300,7 +300,7 @@ describe("TodayPage", () => {
                 `/habits/${habit.id}`,
             );
             expect(fixture.nativeElement.querySelector("header button").textContent).toContain(
-                "Done",
+                "OK",
             );
         });
 
@@ -335,7 +335,7 @@ describe("TodayPage", () => {
             await update(fixture);
 
             expect(window.confirm).toHaveBeenCalledWith(
-                "1 change not sent yet will be lost. Sign out anyway?",
+                "1 modification pas encore envoyée sera perdue. Se déconnecter quand même\u00a0?",
             );
             expect(TestBed.inject(Auth).signedIn()).toBe(true);
         });

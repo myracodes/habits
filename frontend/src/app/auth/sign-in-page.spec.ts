@@ -71,7 +71,7 @@ describe("SignInPage", () => {
         await signIn(fixture, FakeAuth.email, "wrong password");
 
         expect(fixture.nativeElement.querySelector("[role=alert]").textContent).toContain(
-            "Wrong email or password.",
+            "E-mail ou mot de passe incorrect.",
         );
         expect(auth.signedIn()).toBe(false);
         expect(router.navigateByUrl).not.toHaveBeenCalled();
@@ -83,7 +83,7 @@ describe("SignInPage", () => {
 
         await signIn(fixture, FakeAuth.email, FakeAuth.password);
 
-        expect(text(fixture)).toContain("No connection to the sign-in service.");
+        expect(text(fixture)).toContain("Le service de connexion est injoignable.");
     });
 
     it("says when the sign-in is refused for another reason", async () => {
@@ -92,7 +92,7 @@ describe("SignInPage", () => {
 
         await signIn(fixture, FakeAuth.email, FakeAuth.password);
 
-        expect(text(fixture)).toContain("The sign-in did not work.");
+        expect(text(fixture)).toContain("La connexion n'a pas fonctionné.");
     });
 
     it("asks for the email and the password before trying", async () => {
@@ -101,8 +101,8 @@ describe("SignInPage", () => {
 
         await signIn(fixture, "", "");
 
-        expect(text(fixture)).toContain("Enter your email.");
-        expect(text(fixture)).toContain("Enter your password.");
+        expect(text(fixture)).toContain("Saisis ton e-mail.");
+        expect(text(fixture)).toContain("Saisis ton mot de passe.");
         expect(signInSpy).not.toHaveBeenCalled();
     });
 
@@ -111,7 +111,7 @@ describe("SignInPage", () => {
 
         await signIn(fixture, "me", FakeAuth.password);
 
-        expect(text(fixture)).toContain("Enter a valid email");
+        expect(text(fixture)).toContain("Saisis un e-mail valide");
     });
 
     it("lets the phone's password manager fill in the account", async () => {

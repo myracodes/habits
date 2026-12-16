@@ -2,14 +2,14 @@
     <div class="title-row">
         <h1>Habits</h1>
     </div>
-    <p class="intro">Sign in to see your habits.</p>
+    <p class="intro">Connecte-toi pour voir tes habitudes.</p>
 </header>
 
 <!-- [formRoot] sends the form on submit, after marking every field as touched. -->
 <form class="card form" [formRoot]="signInForm">
     @let emailErrors = signInForm.email().touched() ? signInForm.email().errors() : [];
     <div class="field">
-        <label for="email">Email</label>
+        <label for="email">E-mail</label>
         <!-- "username": what the iPhone's password manager looks for, to fill in the account. -->
         <input
             id="email"
@@ -28,7 +28,7 @@
 
     @let passwordErrors = signInForm.password().touched() ? signInForm.password().errors() : [];
     <div class="field">
-        <label for="password">Password</label>
+        <label for="password">Mot de passe</label>
         <input
             id="password"
             type="password"
@@ -47,6 +47,6 @@
     }
 
     <button class="button primary" type="submit" [disabled]="signInForm().submitting()">
-        {{ signInForm().submitting() ? "Signing in…" : "Sign in" }}
+        {{ signInForm().submitting() ? "Connexion…" : "Se connecter" }}
     </button>
 </form>

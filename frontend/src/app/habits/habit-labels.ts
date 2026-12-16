@@ -8,139 +8,159 @@ import {
     PeriodRowSummary,
 } from "./calendar";
 import { WeekDay, WeekSummary } from "./week";
+import { LOCALE } from "../shared/locale";
 
-// A Record over the Cadence type: adding a cadence without its label does not compile.
-const PERIOD: Record<Cadence, string> = { DAILY: "day", WEEKLY: "week", MONTHLY: "month" };
-const CURRENT_PERIOD: Record<Cadence, string> = {
-    DAILY: "today",
-    WEEKLY: "this week",
-    MONTHLY: "this month",
-};
+// The texts are French, with its typography: a no-break space (\u00a0) before ":" and "!", so
+// that they never start a line. What is shown says "2/3 jours", shorter; what only screen readers
+// say keeps "2 jours sur 3".
 
-/** How often a habit should be done: "Every day", "Twice a week", "3 times a day". */
-export function frequencyLabel({ times, cadence }: Frequency): string {
-    const period = PERIOD[cadence];
-    switch (times) {
-        case 1:
-            return `Every ${period}`;
-        case 2:
-            return `Twice a ${period}`;
-        default:
-            return `${times} times a ${period}`;
-    }
+/** A word with its plural. French takes the singular up to 1: "0 jour", "1 jour", "2 jours". */
+interface Word {
+    readonly one: string;
+    readonly many: string;
 }
 
-/** The streak: "5 days in a row", "1 week in a row". */
+// A Record over the Cadence type: adding a cadence without its label does not compile.
+const PERIOD: Record<Cadence, Word> = {
+    DAILY: { one: "jour", many: "jours" },
+    WEEKLY: { one: "semaine", many: "semaines" },
+    MONTHLY: { one: "mois", many: "mois" },
+};
+const CURRENT_PERIOD: Record<Cadence, string> = {
+    DAILY: "aujourd'hui",
+    WEEKLY: "cette semaine",
+    MONTHLY: "ce mois-ci",
+};
+const TIME: Word = { one: "fois", many: "fois" };
+const DAY = PERIOD.DAILY;
+const DAILY_HABIT_DONE: Word = {
+    one: "habitude quotidienne faite",
+    many: "habitudes quotidiennes faites",
+};
+
+/** How often a habit should be done: "Chaque jour", "2 fois par semaine", "3 fois par jour". */
+export function frequencyLabel({ times, cadence }: Frequency): string {
+    const period = PERIOD[cadence].one;
+    return times === 1 ? `Chaque ${period}` : `${number(times)} fois par ${period}`;
+}
+
+/** The streak: "5 jours d'affilée", "1 semaine d'affilée". */
 export function streakLabel({ frequency, streak }: HabitProgress): string {
     return inARow(streak, frequency.cadence);
 }
 
-/** A badge: "7 days in a row", "First check-in", "100 times". */
+/** A badge: "7 jours d'affilée", "Première fois", "100 fois". */
 export function badgeLabel({ kind, goal }: Badge, cadence: Cadence): string {
     switch (kind) {
         case "STREAK":
             return inARow(goal, cadence);
         case "CHECK_INS":
-            return goal === 1 ? "First check-in" : `${goal.toLocaleString("en-US")} times`;
+            return goal === 1 ? "Première fois" : count(goal, TIME);
     }
 }
 
-function inARow(count: number, cadence: Cadence): string {
-    const period = PERIOD[cadence];
-    return `${count} ${count === 1 ? period : `${period}s`} in a row`;
+function inARow(streak: number, cadence: Cadence): string {
+    return `${count(streak, PERIOD[cadence])} d'affilée`;
 }
 
-/** Said when a check-in completes the current period: "Drink water: done today!". */
+/** Said when a tap completes the current period: "Boire de l'eau : fait aujourd'hui !". */
 export function completedLabel({ name, frequency }: HabitProgress): string {
-    return `${name}: done ${CURRENT_PERIOD[frequency.cadence]}!`;
+    return `${name}\u00a0: fait ${CURRENT_PERIOD[frequency.cadence]}\u00a0!`;
 }
 
-/** Progress over the current period: "2 of 3 today", "1 of 1 this week". */
+/** Progress over the current period: "2/3 aujourd'hui", "1/1 cette semaine". */
 export function progressLabel({ frequency, progress }: HabitProgress): string {
-    return `${progress.done} of ${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`;
+    return `${progress.done}/${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`;
 }
 
-/** What a day of the week dashboard shows, for screen readers: "2 of 3", "checked in twice"... */
+/** What a day of the week dashboard shows, for screen readers: "2 sur 3", "fait une fois"... */
 export function weekDayLabel(cadence: Cadence, { state, done, target }: WeekDay): string {
     switch (state) {
         case "future":
-            return "to come";
+            return "à venir";
         case "untracked":
-            return "not followed yet";
+            return "pas encore suivie";
         case "followed":
             if (cadence === "DAILY") {
-                return `${done} of ${target}`;
+                return `${done} sur ${target}`;
             }
-            return done === 0 ? "no check-in" : `checked in ${timesLabel(done)}`;
+            return done === 0 ? "pas fait" : `fait ${done === 1 ? "une fois" : count(done, TIME)}`;
     }
 }
 
-/** How the week went: "4 of 6 days" for a daily habit, "1 of 2 times" for a weekly one. */
+/** How the week went: "4/6 jours" for a daily habit, "1/2 fois" for a weekly one. */
 export function weekSummaryLabel(cadence: Cadence, { done, target }: WeekSummary): string {
-    return outOf(done, target, cadence === "DAILY" ? "day" : "time");
+    return fraction(done, target, cadence === "DAILY" ? DAY : TIME);
 }
 
-/** A day of the month dashboard, for screen readers: "2 of 3 daily habits done", "to come"... */
+/** A day of the month dashboard, for screen readers: "2 habitudes quotidiennes faites sur 3"... */
 export function calendarDayLabel({ state, completed, followed }: CalendarDay): string {
     switch (state) {
         case "future":
-            return "to come";
+            return "à venir";
         case "untracked":
-            return "no daily habit followed yet";
+            return "aucune habitude quotidienne suivie pour l'instant";
         case "followed":
-            return `${outOf(completed, followed, "daily habit")} done`;
+            return outOf(completed, followed, DAILY_HABIT_DONE);
     }
 }
 
-/** How the daily habits went: "All daily habits done on 5 of 12 days". */
+/** How the daily habits went: "Toutes les habitudes quotidiennes faites 5/12 jours". */
 export function calendarSummaryLabel({ done, followed }: CalendarSummary): string {
-    return `All daily habits done on ${outOf(done, followed, "day")}`;
+    return `Toutes les habitudes quotidiennes faites ${fraction(done, followed, DAY)}`;
 }
 
-/** A month of the year dashboard, for screen readers: "all daily habits done on 5 of 12 days"... */
+/** A month of the year dashboard, for screen readers: "toutes les [...] faites 5 jours sur 12". */
 export function calendarMonthLabel({ state, done, followed }: CalendarMonth): string {
     switch (state) {
         case "future":
-            return "to come";
+            return "à venir";
         case "untracked":
-            return "no daily habit followed yet";
+            return "aucune habitude quotidienne suivie pour l'instant";
         case "followed":
-            return `all daily habits done on ${outOf(done, followed, "day")}`;
+            return `toutes les habitudes quotidiennes faites ${outOf(done, followed, DAY)}`;
     }
 }
 
-/** A week or a month of a habit, for screen readers: "1 of 2", "not followed yet"... */
+/** A week or a month of a habit, for screen readers: "1 sur 2", "pas encore suivie"... */
 export function periodCellLabel({ state, done, target }: PeriodCell): string {
     switch (state) {
         case "future":
-            return "to come";
+            return "à venir";
         case "untracked":
-            return "not followed yet";
+            return "pas encore suivie";
         case "followed":
-            return `${done} of ${target}`;
+            return `${done} sur ${target}`;
     }
 }
 
-/** How a weekly or monthly habit went: "2 of 3 weeks", or "2 of 4 times" over its single month. */
+/** How a weekly or monthly habit went: "2/3 semaines", or "2/4 fois" over a single month. */
 export function periodRowSummaryLabel(
     { cadence, periods }: PeriodRow,
     { done, target }: PeriodRowSummary,
 ): string {
-    return outOf(done, target, periods.length === 1 ? "time" : PERIOD[cadence]);
+    return fraction(done, target, periods.length === 1 ? TIME : PERIOD[cadence]);
 }
 
-/** "2 of 3 days", "0 of 1 day": the unit follows the total. */
-function outOf(done: number, total: number, unit: string): string {
-    return `${done} of ${total} ${total === 1 ? unit : `${unit}s`}`;
+/** Shown, short: "2/3 jours", "0/1 jour". The word follows the total, on the same line. */
+function fraction(done: number, total: number, word: Word): string {
+    return `${number(done)}/${number(total)}\u00a0${total < 2 ? word.one : word.many}`;
 }
 
-function timesLabel(count: number): string {
-    switch (count) {
-        case 1:
-            return "once";
-        case 2:
-            return "twice";
-        default:
-            return `${count} times`;
-    }
+/**
+ * Spoken by screen readers, which could read "2/3" as a fraction or a date: "2 jours sur 3",
+ * "0 jour sur 1". The word follows the first number.
+ */
+function outOf(done: number, total: number, word: Word): string {
+    return `${count(done, word)} sur ${number(total)}`;
+}
+
+/** "1 jour", "2 jours", "1 000 jours". */
+function count(value: number, word: Word): string {
+    return `${number(value)} ${value < 2 ? word.one : word.many}`;
+}
+
+/** "1 000": French groups the thousands with a narrow no-break space. */
+function number(value: number): string {
+    return value.toLocaleString(LOCALE);
 }

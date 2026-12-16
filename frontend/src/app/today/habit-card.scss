@@ -61,7 +61,8 @@
     color: var(--color-text-muted);
 }
 
-// On a narrow card, the line breaks between its two parts, never inside one.
+// On a narrow card, the line breaks between its two parts, never inside one. The no-break space
+// before the "·" keeps it at the end of the first line.
 .detail {
     white-space: nowrap;
 }

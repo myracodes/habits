@@ -108,11 +108,11 @@ describe("HabitFormPage", () => {
         it("starts empty, once a day", async () => {
             const fixture = await renderNewHabitForm();
 
-            expect(text(fixture)).toContain("New habit");
+            expect(text(fixture)).toContain("Nouvelle habitude");
             expect(field<HTMLInputElement>(fixture, "#habit-name").value).toBe("");
             expect(field<HTMLInputElement>(fixture, ".times").value).toBe("1");
             expect(field<HTMLSelectElement>(fixture, "select").value).toBe("DAILY");
-            expect(text(fixture)).not.toContain("Delete habit");
+            expect(text(fixture)).not.toContain("Supprimer l'habitude");
         });
 
         it("saves the habit with an id made on the phone, then goes back to today", async () => {
@@ -142,8 +142,8 @@ describe("HabitFormPage", () => {
 
             await submit(fixture);
 
-            expect(text(fixture)).toContain("Give your habit a name.");
-            expect(text(fixture)).toContain("Enter a whole number, 1 or more.");
+            expect(text(fixture)).toContain("Donne un nom à ton habitude.");
+            expect(text(fixture)).toContain("Saisis un nombre entier, 1 ou plus.");
             expect(field(fixture, "#habit-name").getAttribute("aria-invalid")).toBe("true");
             backend.expectNone(() => true);
         });
@@ -154,7 +154,7 @@ describe("HabitFormPage", () => {
 
             await submit(fixture);
 
-            expect(text(fixture)).toContain("100 characters at most.");
+            expect(text(fixture)).toContain("100 caractères au maximum.");
         });
     });
 
@@ -162,7 +162,7 @@ describe("HabitFormPage", () => {
         it("fills the form with the habit", async () => {
             const fixture = await renderFormOf(water);
 
-            expect(text(fixture)).toContain("Edit habit");
+            expect(text(fixture)).toContain("Modifier l'habitude");
             expect(field<HTMLInputElement>(fixture, "#habit-name").value).toBe("Drink water");
             expect(field<HTMLInputElement>(fixture, ".times").value).toBe("3");
             expect(field<HTMLSelectElement>(fixture, "select").value).toBe("DAILY");
@@ -189,7 +189,7 @@ describe("HabitFormPage", () => {
             await settle();
 
             expect(window.confirm).toHaveBeenCalledWith(
-                "Delete “Drink water” and all its check-ins?",
+                "Supprimer «\u00a0Drink water\u00a0» et tout son historique\u00a0?",
             );
             expect(router.navigateByUrl).toHaveBeenCalledWith("/");
             backend.expectOne({ method: "DELETE", url: `/api/habits/${water.id}` });
@@ -230,12 +230,12 @@ describe("HabitFormPage", () => {
 
         it("says so when the habit cannot be loaded", async () => {
             const fixture = await openFormOf(water.id);
-            expect(text(fixture)).toContain("Loading…");
+            expect(text(fixture)).toContain("Chargement…");
 
             backend.expectOne(dayUrl).error(new ProgressEvent("error"));
             await update(fixture);
 
-            expect(text(fixture)).toContain("This habit could not be loaded.");
+            expect(text(fixture)).toContain("Cette habitude n'a pas pu être chargée.");
             expect(fixture.nativeElement.querySelector("form")).toBeNull();
         });
 
@@ -244,7 +244,7 @@ describe("HabitFormPage", () => {
 
             await answer(fixture, dayOverview(TEST_DAY, []));
 
-            expect(text(fixture)).toContain("This habit could not be loaded.");
+            expect(text(fixture)).toContain("Cette habitude n'a pas pu être chargée.");
         });
     });
 });

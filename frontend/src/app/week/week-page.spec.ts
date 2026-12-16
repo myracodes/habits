@@ -101,16 +101,16 @@ describe("WeekPage", () => {
     it("shows each habit's week, day by day", async () => {
         const fixture = await renderPageWith([water], weekHistory(waterWeek));
 
-        expect(element(fixture).querySelector("h1")?.textContent).toBe("Week");
+        expect(element(fixture).querySelector("h1")?.textContent).toBe("Semaine");
         expect(element(fixture).querySelector("h2")?.textContent).toBe("Drink water");
         expect(days(fixture)).toEqual([
-            "Monday 7 December: not followed yet",
-            "Tuesday 8 December: not followed yet",
-            "Wednesday 9 December: 3 of 3",
-            "Thursday 10 December: 0 of 3",
-            "Friday 11 December: 1 of 3",
-            "Saturday 12 December: 2 of 3",
-            "Sunday 13 December: to come",
+            "lundi 7 décembre\u00a0: pas encore suivie",
+            "mardi 8 décembre\u00a0: pas encore suivie",
+            "mercredi 9 décembre\u00a0: 3 sur 3",
+            "jeudi 10 décembre\u00a0: 0 sur 3",
+            "vendredi 11 décembre\u00a0: 1 sur 3",
+            "samedi 12 décembre\u00a0: 2 sur 3",
+            "dimanche 13 décembre\u00a0: à venir",
         ]);
         expect(element(fixture).querySelectorAll(".day app-progress-ring")).toHaveLength(4);
     });
@@ -118,7 +118,7 @@ describe("WeekPage", () => {
     it("tells how many days were completed so far", async () => {
         const fixture = await renderPageWith([water], weekHistory(waterWeek));
 
-        expect(element(fixture).querySelector(".summary")?.textContent).toBe("1 of 4 days");
+        expect(element(fixture).querySelector(".summary")?.textContent).toBe("1/4\u00a0jours");
         expect(element(fixture).querySelector(".habit")?.classList).not.toContain("completed");
     });
 
@@ -128,8 +128,8 @@ describe("WeekPage", () => {
         TestBed.inject(HabitStore).checkIn(water.id);
         await update(fixture);
 
-        expect(days(fixture)[5]).toBe("Saturday 12 December: 3 of 3");
-        expect(element(fixture).querySelector(".summary")?.textContent).toBe("2 of 4 days");
+        expect(days(fixture)[5]).toBe("samedi 12 décembre\u00a0: 3 sur 3");
+        expect(element(fixture).querySelector(".summary")?.textContent).toBe("2/4\u00a0jours");
         backend.expectOne({ method: "PUT" }).flush({});
     });
 
@@ -142,13 +142,13 @@ describe("WeekPage", () => {
         const fixture = await renderPageWith([singing], weekHistory(singingWeek));
 
         expect(days(fixture).slice(0, 3)).toEqual([
-            "Monday 7 December: no check-in",
-            "Tuesday 8 December: checked in once",
-            "Wednesday 9 December: no check-in",
+            "lundi 7 décembre\u00a0: pas fait",
+            "mardi 8 décembre\u00a0: fait une fois",
+            "mercredi 9 décembre\u00a0: pas fait",
         ]);
         // A ring on the days with a check-in only: Tuesday and today.
         expect(element(fixture).querySelectorAll(".day app-progress-ring")).toHaveLength(2);
-        expect(element(fixture).querySelector(".summary")?.textContent).toBe("2 of 2 times");
+        expect(element(fixture).querySelector(".summary")?.textContent).toBe("2/2\u00a0fois");
         expect(element(fixture).querySelector(".habit")?.classList).toContain("completed");
     });
 
@@ -156,25 +156,27 @@ describe("WeekPage", () => {
         const fixture = await renderPageWith([water], weekHistory(waterWeek));
         const range = () => element(fixture).querySelector(".range")?.textContent;
         const next = () =>
-            element(fixture).querySelector<HTMLButtonElement>('button[aria-label="Next week"]')!;
-        expect(range()).toBe("7 – 13 December");
+            element(fixture).querySelector<HTMLButtonElement>(
+                'button[aria-label="Semaine suivante"]',
+            )!;
+        expect(range()).toBe("7 – 13 décembre");
         expect(next().disabled).toBe(true);
 
-        await click(fixture, "Previous week");
+        await click(fixture, "Semaine précédente");
         backend
             .expectOne(urlOf(LAST_WEEK))
             .flush({ from: "2026-11-30", to: "2026-12-06", habits: [] });
         await update(fixture);
 
-        expect(range()).toBe("30 November – 6 December");
-        expect(days(fixture)[0]).toBe("Monday 30 November: not followed yet");
+        expect(range()).toBe("30 novembre – 6 décembre");
+        expect(days(fixture)[0]).toBe("lundi 30 novembre\u00a0: pas encore suivie");
         expect(next().disabled).toBe(false);
 
-        await click(fixture, "Next week");
+        await click(fixture, "Semaine suivante");
         backend.expectOne(urlOf(TEST_WEEK)).flush(weekHistory(waterWeek));
         await update(fixture);
 
-        expect(range()).toBe("7 – 13 December");
+        expect(range()).toBe("7 – 13 décembre");
     });
 
     it("writes the year of a week in another year", async () => {
@@ -189,30 +191,30 @@ describe("WeekPage", () => {
 
         answer("2027-01-04", "2027-01-10");
         await update(fixture);
-        expect(range()).toBe("4 – 10 January");
+        expect(range()).toBe("4 – 10 janvier");
 
-        await click(fixture, "Previous week");
+        await click(fixture, "Semaine précédente");
         answer("2026-12-28", "2027-01-03");
         await update(fixture);
-        expect(range()).toBe("28 December 2026 – 3 January");
+        expect(range()).toBe("28 décembre 2026 – 3 janvier");
 
-        await click(fixture, "Previous week");
+        await click(fixture, "Semaine précédente");
         answer("2026-12-21", "2026-12-27");
         await update(fixture);
-        expect(range()).toBe("21 – 27 December 2026");
+        expect(range()).toBe("21 – 27 décembre 2026");
     });
 
     it("keeps showing a week already seen when the server cannot be reached", async () => {
         const fixture = await renderPageWith([water], weekHistory(waterWeek));
-        await click(fixture, "Previous week");
+        await click(fixture, "Semaine précédente");
         backend.expectOne(urlOf(LAST_WEEK)).error(new ProgressEvent("error"));
-        await click(fixture, "Next week");
+        await click(fixture, "Semaine suivante");
         backend.expectOne(urlOf(TEST_WEEK)).error(new ProgressEvent("error"));
         await update(fixture);
 
-        expect(days(fixture)[2]).toBe("Wednesday 9 December: 3 of 3");
+        expect(days(fixture)[2]).toBe("mercredi 9 décembre\u00a0: 3 sur 3");
         expect(element(fixture).querySelector("header [role=status]")?.textContent).toContain(
-            "Offline · showing the data saved on this phone",
+            "Hors ligne · données enregistrées sur ce téléphone",
         );
     });
 
@@ -222,7 +224,7 @@ describe("WeekPage", () => {
         backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, [water]));
         backend.expectOne(urlOf(TEST_WEEK)).error(new ProgressEvent("error"));
         await update(fixture);
-        expect(element(fixture).textContent).toContain("The server cannot be reached.");
+        expect(element(fixture).textContent).toContain("Le serveur est injoignable.");
         // Nothing saved on the phone: there is no data to say it is offline about.
         expect(element(fixture).querySelector("header [role=status]")?.textContent?.trim()).toBe(
             "",
@@ -242,7 +244,7 @@ describe("WeekPage", () => {
         backend.expectOne(`/api/days/${TEST_DAY}`).error(new ProgressEvent("error"));
         backend.expectOne(urlOf(TEST_WEEK)).flush(weekHistory(waterWeek));
         await update(fixture);
-        expect(element(fixture).textContent).toContain("The server cannot be reached.");
+        expect(element(fixture).textContent).toContain("Le serveur est injoignable.");
 
         element(fixture).querySelector<HTMLButtonElement>(".message button")!.click();
         await update(fixture);
@@ -256,6 +258,6 @@ describe("WeekPage", () => {
     it("offers to create the first habit when there is none", async () => {
         const fixture = await renderPageWith([], weekHistory());
 
-        expect(element(fixture).textContent).toContain("No habits yet.");
+        expect(element(fixture).textContent).toContain("Aucune habitude pour l'instant.");
     });
 });

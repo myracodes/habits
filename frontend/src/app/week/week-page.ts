@@ -29,7 +29,7 @@ export class WeekPage {
         return history && weekRows(history, this.week(), this.store.day());
     });
 
-    /** "7 – 13 December", "30 November – 6 December", with the year when it is not this one. */
+    /** "7 – 13 décembre", "30 novembre – 6 décembre", with the year when it is not this one. */
     protected readonly title = computed(() => {
         const { start, end } = this.week();
         const year = (day: string) => day.slice(0, 4);
@@ -48,9 +48,9 @@ export class WeekPage {
         this.week.update((week) => periodAfter("WEEKLY", week));
     }
 
-    /** For screen readers: "Monday 7 December: 2 of 3". */
+    /** For screen readers: "lundi 7 décembre : 2 sur 3". */
     protected dayLabel(cadence: Cadence, day: WeekDay): string {
-        return `${this.format(day.date, "EEEE d MMMM")}: ${weekDayLabel(cadence, day)}`;
+        return `${this.format(day.date, "EEEE d MMMM")}\u00a0: ${weekDayLabel(cadence, day)}`;
     }
 
     protected summaryLabel(cadence: Cadence, summary: WeekSummary): string {

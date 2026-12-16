@@ -24,6 +24,11 @@
 
 .range {
     font-weight: 600;
+
+    // French writes the months in lowercase: "décembre 2026" starts with a capital as a title.
+    &::first-letter {
+        text-transform: uppercase;
+    }
 }
 
 // One line is always kept for it: the habits do not move when it appears.

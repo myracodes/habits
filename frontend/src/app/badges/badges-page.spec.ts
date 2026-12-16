@@ -78,12 +78,12 @@ describe("BadgesPage", () => {
 
         expect(fixture.nativeElement.querySelector("h2").textContent).toBe("Piano");
         expect(shownTiles(fixture)).toEqual([
-            "🔥 7 days in a row ✓",
-            "🔥 30 days in a row 12/30",
-            "⭐ First check-in ✓",
-            "⭐ 10 times ✓",
-            "⭐ 50 times ✓",
-            "⭐ 100 times 62/100",
+            "🔥 7 jours d'affilée ✓",
+            "🔥 30 jours d'affilée 12/30",
+            "⭐ Première fois ✓",
+            "⭐ 10 fois ✓",
+            "⭐ 50 fois ✓",
+            "⭐ 100 fois 62/100",
         ]);
     });
 
@@ -91,12 +91,12 @@ describe("BadgesPage", () => {
         const fixture = await renderPageWith(piano());
 
         expect(tiles(fixture, [".label", ".visually-hidden"])).toEqual([
-            "7 days in a row Earned",
-            "30 days in a row 12 of 30",
-            "First check-in Earned",
-            "10 times Earned",
-            "50 times Earned",
-            "100 times 62 of 100",
+            "7 jours d'affilée Gagné",
+            "30 jours d'affilée 12 sur 30",
+            "Première fois Gagné",
+            "10 fois Gagné",
+            "50 fois Gagné",
+            "100 fois 62 sur 100",
         ]);
         for (const hidden of fixture.nativeElement.querySelectorAll(".mark, .icon")) {
             expect(hidden.getAttribute("aria-hidden")).toBe("true");
@@ -110,14 +110,15 @@ describe("BadgesPage", () => {
             badges: earnedBadges("DAILY", 20, 623),
         });
 
-        expect(shownTiles(fixture).at(-1)).toBe("⭐ 1,000 times 623/1,000");
+        // French groups the thousands with a narrow no-break space.
+        expect(shownTiles(fixture).at(-1)).toBe("⭐ 1\u202f000 fois 623/1\u202f000");
     });
 
     it("tells how many badges were earned", async () => {
         const fixture = await renderPageWith(piano(), dailyHabit("Read", 1, 1));
 
         expect(fixture.nativeElement.querySelector(".summary").textContent).toContain(
-            "5 badges earned",
+            "5 badges gagnés",
         );
     });
 
@@ -131,7 +132,7 @@ describe("BadgesPage", () => {
     it("offers to create the first habit when there is none", async () => {
         const fixture = await renderPageWith();
 
-        expect(fixture.nativeElement.textContent).toContain("No habits yet.");
+        expect(fixture.nativeElement.textContent).toContain("Aucune habitude pour l'instant.");
     });
 
     it("does not ask the server when the habits are known on the phone", async () => {
@@ -152,7 +153,7 @@ describe("BadgesPage", () => {
         backend.expectOne(`/api/days/${TEST_DAY}`).error(new ProgressEvent("error"));
         await settle();
         await fixture.whenStable();
-        expect(fixture.nativeElement.textContent).toContain("The server cannot be reached.");
+        expect(fixture.nativeElement.textContent).toContain("Le serveur est injoignable.");
 
         fixture.nativeElement.querySelector("button").click();
         backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, [piano()]));
@@ -166,7 +167,7 @@ describe("BadgesPage", () => {
         const fixture = await renderPageWith(piano());
 
         const back = fixture.nativeElement.querySelector("header a");
-        expect(back.textContent).toBe("Back");
+        expect(back.textContent).toBe("Retour");
         expect(back.getAttribute("href")).toBe("/");
     });
 });

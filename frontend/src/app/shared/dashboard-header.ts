@@ -7,11 +7,15 @@ import { Component, input, output } from "@angular/core";
     styleUrl: "./dashboard-header.scss",
 })
 export class DashboardHeader {
-    /** The page's title: "Week". */
+    /** The page's title: "Semaine". */
     readonly heading = input.required<string>();
-    /** What the arrows move by, for screen readers: "week" gives "Previous week" and "Next week". */
-    readonly unit = input.required<string>();
-    /** The range shown: "7 – 13 December". */
+    /**
+     * What the arrows do, for screen readers: "Semaine précédente", "Mois précédent". Whole
+     * labels, as their words agree with the period in French.
+     */
+    readonly previousLabel = input.required<string>();
+    readonly nextLabel = input.required<string>();
+    /** The range shown: "7 – 13 décembre". */
     readonly range = input.required<string>();
     /** The range shown is the current one: there is nothing after it yet. */
     readonly isCurrent = input.required<boolean>();

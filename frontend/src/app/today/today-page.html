@@ -2,11 +2,11 @@
     <div class="title-row">
         <div>
             <p class="date">{{ store.day() | date: "EEEE d MMMM" }}</p>
-            <h1>Today</h1>
+            <h1>Aujourd'hui</h1>
         </div>
         @if (store.overview()?.habits?.length) {
             <button class="text-button" type="button" (click)="editing.set(!editing())">
-                {{ editing() ? "Done" : "Edit" }}
+                {{ editing() ? "OK" : "Modifier" }}
             </button>
         }
     </div>
@@ -20,8 +20,8 @@
 
 @if (store.refused()) {
     <div class="card error" role="alert">
-        <p>A change could not be saved, so it was taken back.</p>
-        <button class="text-button" type="button" (click)="dismissRefused()">Dismiss</button>
+        <p>Une modification n'a pas pu être enregistrée&nbsp;: elle a été annulée.</p>
+        <button class="text-button" type="button" (click)="dismissRefused()">Fermer</button>
     </div>
 }
 
@@ -40,22 +40,22 @@
                 </li>
             }
         </ul>
-        <a class="button new-habit" routerLink="/habits/new">New habit</a>
+        <a class="button new-habit" routerLink="/habits/new">Nouvelle habitude</a>
     } @else {
         <div class="message">
-            <p>No habits yet.</p>
-            <a class="button" routerLink="/habits/new">Create your first habit</a>
+            <p>Aucune habitude pour l'instant.</p>
+            <a class="button" routerLink="/habits/new">Créer ta première habitude</a>
         </div>
     }
 } @else if (store.refreshState() === "failed") {
     <div class="message" role="alert">
-        <p>The server cannot be reached.</p>
-        <button class="button" type="button" (click)="store.refresh()">Try again</button>
+        <p>Le serveur est injoignable.</p>
+        <button class="button" type="button" (click)="store.refresh()">Réessayer</button>
     </div>
 } @else {
-    <p class="message appear-late" role="status">Loading…</p>
+    <p class="message appear-late" role="status">Chargement…</p>
 }
 
 <footer class="footer">
-    <button class="text-button" type="button" (click)="signOut()">Sign out</button>
+    <button class="text-button" type="button" (click)="signOut()">Se déconnecter</button>
 </footer>

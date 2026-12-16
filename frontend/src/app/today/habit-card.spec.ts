@@ -25,14 +25,16 @@ describe("HabitCard", () => {
         const card = element(await renderCard(dailyHabit("Drink water", 2, 3)));
 
         expect(card.querySelector(".name")?.textContent).toBe("Drink water");
-        expect(card.querySelector(".details")?.textContent).toBe("3 times a day · 2 of 3 today");
+        expect(card.querySelector(".details")?.textContent).toBe(
+            "3 fois par jour\u00a0· 2/3 aujourd'hui",
+        );
     });
 
     it("shows the streak, if there is one", async () => {
         const card = element(await renderCard({ ...dailyHabit("Piano", 0, 1), streak: 5 }));
 
         expect(card.querySelector(".streak")?.textContent).toContain("🔥 5");
-        expect(card.querySelector(".streak")?.textContent).toContain("5 days in a row");
+        expect(card.querySelector(".streak")?.textContent).toContain("5 jours d'affilée");
         expect(
             element(await renderCard(dailyHabit("Piano", 0, 1))).querySelector(".streak"),
         ).toBeNull();
@@ -56,7 +58,7 @@ describe("HabitCard", () => {
         button.click();
 
         expect(checkIn).toHaveBeenCalledOnce();
-        expect(button.textContent).toContain("Check in:");
+        expect(button.textContent).toContain("Marquer comme fait\u00a0:");
     });
 
     describe("celebration", () => {
@@ -86,7 +88,7 @@ describe("HabitCard", () => {
             expect(checkIn).toHaveBeenCalledOnce();
             expect(celebration(fixture)).toEqual({
                 confetti: 12,
-                spoken: "Drink water: done today!",
+                spoken: "Drink water\u00a0: fait aujourd'hui\u00a0!",
             });
             // Screen readers hear the sentence, not twelve empty pieces.
             expect(element(fixture).querySelector(".confetti")!.getAttribute("aria-hidden")).toBe(
@@ -147,7 +149,7 @@ describe("HabitCard", () => {
         button.click();
 
         expect(undo).toHaveBeenCalledOnce();
-        expect(button.getAttribute("aria-label")).toBe("Undo the last check-in of Drink water");
+        expect(button.getAttribute("aria-label")).toBe("Annuler la dernière fois de Drink water");
     });
 
     it("links to the habit's form while editing, instead of checking in", async () => {
@@ -156,7 +158,7 @@ describe("HabitCard", () => {
 
         const link = card.querySelector("a")!;
         expect(link.getAttribute("href")).toBe(`/habits/${habit.id}`);
-        expect(link.getAttribute("aria-label")).toBe("Edit Drink water");
+        expect(link.getAttribute("aria-label")).toBe("Modifier Drink water");
         expect(card.querySelector("button")).toBeNull();
     });
 });

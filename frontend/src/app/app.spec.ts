@@ -34,6 +34,8 @@ describe("App", () => {
         await settle();
 
         expect(router.url).toBe("/sign-in");
-        expect(fixture.nativeElement.textContent).toContain("Sign in to see your habits.");
+        expect(fixture.nativeElement.textContent).toContain(
+            "Connecte-toi pour voir tes habitudes.",
+        );
     });
 });

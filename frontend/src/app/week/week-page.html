@@ -1,6 +1,7 @@
 <app-dashboard-header
-    heading="Week"
-    unit="week"
+    heading="Semaine"
+    previousLabel="Semaine précédente"
+    nextLabel="Semaine suivante"
     [range]="title()"
     [isCurrent]="isThisWeek()"
     [offline]="history.offline()"
@@ -48,15 +49,15 @@
         </ul>
     } @else {
         <div class="message">
-            <p>No habits yet.</p>
-            <a class="button" routerLink="/habits/new">Create your first habit</a>
+            <p>Aucune habitude pour l'instant.</p>
+            <a class="button" routerLink="/habits/new">Créer ta première habitude</a>
         </div>
     }
 } @else if (history.failed()) {
     <div class="message" role="alert">
-        <p>The server cannot be reached.</p>
-        <button class="button" type="button" (click)="history.tryAgain()">Try again</button>
+        <p>Le serveur est injoignable.</p>
+        <button class="button" type="button" (click)="history.tryAgain()">Réessayer</button>
     </div>
 } @else {
-    <p class="message appear-late" role="status">Loading…</p>
+    <p class="message appear-late" role="status">Chargement…</p>
 }

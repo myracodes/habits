@@ -19,19 +19,19 @@ describe("LevelCard", () => {
     it("shows the level and the points", async () => {
         const card = await renderCard(1230);
 
-        expect(card.querySelector(".summary")?.textContent).toContain("Level 5");
-        expect(card.querySelector(".summary")?.textContent).toContain("1,230 XP");
+        expect(card.querySelector(".summary")?.textContent).toContain("Niveau 5");
+        expect(card.querySelector(".summary")?.textContent).toContain("1\u202f230 XP");
     });
 
     it("shows how far the next level is", async () => {
         const card = await renderCard(1230);
         const bar = card.querySelector("progress")!;
 
-        expect(card.querySelector(".next")?.textContent).toBe("270 XP to level 6");
+        expect(card.querySelector(".next")?.textContent).toBe("270 XP avant le niveau 6");
         // Level 5 starts at 1,000 points and level 6 at 1,500.
         expect(bar.value).toBe(230);
         expect(bar.max).toBe(500);
-        expect(bar.getAttribute("aria-label")).toBe("Progress to level 6");
+        expect(bar.getAttribute("aria-label")).toBe("Progression vers le niveau 6");
     });
 
     it("links to the badges, with their number", async () => {

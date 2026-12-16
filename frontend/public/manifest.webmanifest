@@ -1,7 +1,8 @@
 {
     "name": "Habits",
     "short_name": "Habits",
-    "description": "Track your habits, day by day.",
+    "description": "Suivre ses habitudes, jour après jour.",
+    "lang": "fr",
     "id": "./",
     "start_url": "./",
     "scope": "./",
