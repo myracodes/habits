@@ -38,6 +38,7 @@
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
 
+    &.off,
     &.future,
     &.untracked {
         color: var(--color-text-muted);

@@ -1,3 +1,4 @@
+import { isDueOn } from "./frequency";
 import { Cadence, HabitHistory, History } from "./habit";
 import { contains, daysIn, Period, periodsOverlapping } from "./period";
 
@@ -6,13 +7,14 @@ import { contains, daysIn, Period, periodsOverlapping } from "./period";
 
 /**
  * A day of the calendar, for the daily habits together.
+ * - off: no daily habit is due that day, before today or after.
  * - future: still to come.
  * - untracked: no daily habit followed yet that day: before their first check-in.
  * - followed: `completed` of the `followed` daily habits reached their target.
  */
 export interface CalendarDay {
     readonly date: string;
-    readonly state: "future" | "untracked" | "followed";
+    readonly state: "off" | "future" | "untracked" | "followed";
     readonly completed: number;
     readonly followed: number;
 }
@@ -77,16 +79,32 @@ export function hasDailyHabits(history: History): boolean {
  * Weekly and monthly habits are left out: one day does not tell whether their period succeeds.
  */
 export function calendarDays(history: History, range: Period, today: string): CalendarDay[] {
+    const dailyHabits = history.habits.filter(isDaily);
     // The period of a daily habit is a single day: found by its date, a year is quick to compute.
-    const periodsByDate = history.habits
-        .filter(isDaily)
-        .map(({ periods }) => new Map(periods.map((period) => [period.start, period])));
+    const periodsByDate = dailyHabits.map(
+        ({ periods }) => new Map(periods.map((period) => [period.start, period])),
+    );
     return daysIn(range).map((date): CalendarDay => {
         const periods = periodsByDate.flatMap((byDate) => byDate.get(date) ?? []);
         const completed = periods.filter((period) => period.completed).length;
-        const state = date > today ? "future" : periods.length === 0 ? "untracked" : "followed";
+        const state = calendarDayState(dailyHabits, date, today, periods.length);
         return { date, state, completed, followed: periods.length };
     });
+}
+
+function calendarDayState(
+    dailyHabits: readonly HabitHistory[],
+    date: string,
+    today: string,
+    followed: number,
+): CalendarDay["state"] {
+    if (!dailyHabits.some(({ frequency }) => isDueOn(frequency, date))) {
+        return "off";
+    }
+    if (date > today) {
+        return "future";
+    }
+    return followed === 0 ? "untracked" : "followed";
 }
 
 /**

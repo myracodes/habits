@@ -157,7 +157,8 @@ describe("badgeLabel", () => {
 describe("weekDayLabel", () => {
     const day = { date: "2026-12-12", target: 3 };
 
-    it("says whether the day is to come or was not followed yet", () => {
+    it("says whether the day has nothing to do, is to come or was not followed yet", () => {
+        expect(weekDayLabel("DAILY", { ...day, state: "off", done: 0 })).toBe("rien de prévu");
         expect(weekDayLabel("DAILY", { ...day, state: "future", done: 0 })).toBe("à venir");
         expect(weekDayLabel("DAILY", { ...day, state: "untracked", done: 0 })).toBe(
             "pas encore suivie",
@@ -220,7 +221,8 @@ describe("calendarDayLabel", () => {
         expect(calendarDayLabel(day("followed", 0, 2))).toBe("0 habitude quotidienne faite sur 2");
     });
 
-    it("tells a day to come, or before any daily habit was followed", () => {
+    it("tells a day without daily habit, to come, or before any daily habit was followed", () => {
+        expect(calendarDayLabel(day("off", 0, 0))).toBe("aucune habitude quotidienne prévue");
         expect(calendarDayLabel(day("future", 0, 2))).toBe("à venir");
         expect(calendarDayLabel(day("untracked", 0, 0))).toBe(
             "aucune habitude quotidienne suivie pour l'instant",

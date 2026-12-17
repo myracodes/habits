@@ -22,8 +22,9 @@ const MAX_SAVED = 12;
  *
  * What is shown is computed, as for HabitStore: the server's last answer for the range, saved on the
  * phone to be shown at once, even offline, with the current period of each habit taken from
- * HabitStore, changes not sent yet included. Days before the current periods cannot change in the
- * app: the server's answer stays right for them.
+ * HabitStore, changes not sent yet included. Days before the current periods only change in the app
+ * with the days a habit is due: the days no longer due are left out at once, those due again wait
+ * for the server's next answer.
  *
  * Everything belongs to the signed-in user: when they sign out, it is forgotten.
  */

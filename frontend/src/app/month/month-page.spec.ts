@@ -10,6 +10,7 @@ import { HabitStore } from "../habits/habit-store";
 import { Period, periodBefore } from "../habits/period";
 import {
     dailyHabit,
+    dueOn,
     habitHistory,
     monthHistory,
     monthlyHabit,
@@ -136,6 +137,39 @@ describe("MonthPage", () => {
         days(fixture)
             .slice(7, 13)
             .forEach((day, index) => expect(day.classList).toContain(levels[index]));
+    });
+
+    it("tells the days no daily habit is due, and counts only the habits due each day", async () => {
+        // TEST_DAY is a Saturday: Yoga is due, Vitamins is not.
+        const vitamins = dueOn(dailyHabit("Vitamins", 0, 1), "SUNDAY");
+        const yoga = dueOn(dailyHabit("Yoga", 1, 1), "SATURDAY", "SUNDAY");
+        const serverVitamins = habitHistory(vitamins, { "2026-12-06": 1 }, [
+            periodSummary("2026-12-06", "2026-12-06", 1, 1),
+            periodSummary("2026-12-13", "2026-12-13", 0, 1),
+        ]);
+        const serverYoga = habitHistory(yoga, { [TEST_DAY]: 1 }, [
+            periodSummary(TEST_DAY, TEST_DAY, 1, 1),
+            periodSummary("2026-12-13", "2026-12-13", 0, 1),
+        ]);
+
+        const fixture = await renderPageWith(
+            [vitamins, yoga],
+            monthHistory(serverVitamins, serverYoga),
+        );
+
+        expect(dayLabels(fixture).slice(5, 13)).toEqual([
+            "dimanche 6 décembre\u00a0: 1 habitude quotidienne faite sur 1",
+            "lundi 7 décembre\u00a0: aucune habitude quotidienne prévue",
+            "mardi 8 décembre\u00a0: aucune habitude quotidienne prévue",
+            "mercredi 9 décembre\u00a0: aucune habitude quotidienne prévue",
+            "jeudi 10 décembre\u00a0: aucune habitude quotidienne prévue",
+            "vendredi 11 décembre\u00a0: aucune habitude quotidienne prévue",
+            "samedi 12 décembre\u00a0: 1 habitude quotidienne faite sur 1",
+            "dimanche 13 décembre\u00a0: à venir",
+        ]);
+        expect(textOf(fixture, ".calendar .summary")).toEqual([
+            "Toutes les habitudes quotidiennes faites 2/2\u00a0jours",
+        ]);
     });
 
     it("puts the first day under its weekday: 1 December 2026 is a Tuesday", async () => {

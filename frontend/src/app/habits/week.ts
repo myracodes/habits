@@ -1,15 +1,17 @@
+import { isDueOn } from "./frequency";
 import { Cadence, HabitHistory, History } from "./habit";
 import { contains, daysIn, Period } from "./period";
 
 /**
  * One day of a habit's week.
+ * - off: a day the habit is not due: neither done nor missed, before today or after.
  * - future: still to come.
  * - untracked: before the period of the habit's first check-in: not followed yet, rather than missed.
  * - followed: a day to count, with its check-ins.
  */
 export interface WeekDay {
     readonly date: string;
-    readonly state: "future" | "untracked" | "followed";
+    readonly state: "off" | "future" | "untracked" | "followed";
     readonly done: number;
     /** What the day needs to be completed: the target of a daily habit, any check-in otherwise. */
     readonly target: number;
@@ -40,13 +42,21 @@ export function weekRows(history: History, week: Period, today: string): WeekRow
 function weekRow(habit: HabitHistory, week: Period, today: string): WeekRow {
     const { cadence } = habit.frequency;
     const days = daysIn(week).map((date): WeekDay => {
-        const period = habit.periods.find((period) => contains(period, date));
         const done = habit.days.find((day) => day.date === date)?.done ?? 0;
         const target = cadence === "DAILY" ? habit.frequency.times : 1;
-        const state = date > today ? "future" : period === undefined ? "untracked" : "followed";
-        return { date, state, done, target };
+        return { date, state: stateOf(habit, date, today), done, target };
     });
     return { id: habit.id, name: habit.name, cadence, days, summary: summaryOf(habit, days, week) };
+}
+
+function stateOf(habit: HabitHistory, date: string, today: string): WeekDay["state"] {
+    if (!isDueOn(habit.frequency, date)) {
+        return "off";
+    }
+    if (date > today) {
+        return "future";
+    }
+    return habit.periods.some((period) => contains(period, date)) ? "followed" : "untracked";
 }
 
 function summaryOf(

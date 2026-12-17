@@ -5,8 +5,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
-import { DayOfWeek, DayOverview, HabitProgress } from "../habits/habit";
-import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
+import { DayOverview, HabitProgress } from "../habits/habit";
+import { dailyHabit, dueOn, settle, TEST_DAY } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { TodayPage } from "./today-page";
@@ -300,10 +300,6 @@ describe("TodayPage", () => {
     });
 
     describe("habits due on some days only", () => {
-        function dueOn(habit: HabitProgress, ...days: DayOfWeek[]): HabitProgress {
-            return { ...habit, frequency: { ...habit.frequency, days } };
-        }
-
         function names(fixture: ComponentFixture<TodayPage>): string[] {
             return [...fixture.nativeElement.querySelectorAll("li .name")].map(
                 (name: HTMLElement) => name.textContent!,

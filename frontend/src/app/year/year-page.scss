@@ -46,7 +46,8 @@
 
     @include calendar.completion-levels;
 
-    // Nothing to colour yet: a dot keeps the shape of the month.
+    // Nothing to colour, or not yet: a dot keeps the shape of the month.
+    &.off,
     &.future,
     &.untracked {
         display: flex;

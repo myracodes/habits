@@ -4,6 +4,8 @@ import { pointsFor } from "./experience";
 import {
     Cadence,
     CheckIn,
+    DayOfWeek,
+    Frequency,
     Habit,
     HabitHistory,
     HabitProgress,
@@ -91,6 +93,14 @@ function habitOver(
         points: pointsFor(done, target),
         badges: earnedBadges(cadence, completed ? 1 : 0, done),
     };
+}
+
+/** The habit, due on these days only, e.g. dueOn(dailyHabit("Vitamins", 0, 1), "SUNDAY"). */
+export function dueOn<T extends { readonly frequency: Frequency }>(
+    habit: T,
+    ...days: DayOfWeek[]
+): T {
+    return { ...habit, frequency: { ...habit.frequency, days } };
 }
 
 /** A period of the history: `done` check-ins out of `target`. */

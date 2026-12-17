@@ -10,6 +10,7 @@ import { HabitStore } from "../habits/habit-store";
 import { Period, periodBefore } from "../habits/period";
 import {
     dailyHabit,
+    dueOn,
     habitHistory,
     periodSummary,
     settle,
@@ -113,6 +114,30 @@ describe("WeekPage", () => {
             "dimanche 13 décembre\u00a0: à venir",
         ]);
         expect(element(fixture).querySelectorAll(".day app-progress-ring")).toHaveLength(4);
+    });
+
+    it("shows nothing to do on the days a habit is not due, today included", async () => {
+        // TEST_DAY is a Saturday.
+        const yoga = dueOn(dailyHabit("Yoga", 0, 1), "MONDAY", "WEDNESDAY", "SUNDAY");
+        const yogaWeek = habitHistory(yoga, { "2026-12-07": 1 }, [
+            periodSummary("2026-12-07", "2026-12-07", 1, 1),
+            periodSummary("2026-12-09", "2026-12-09", 0, 1),
+            periodSummary("2026-12-13", "2026-12-13", 0, 1),
+        ]);
+
+        const fixture = await renderPageWith([yoga], weekHistory(yogaWeek));
+
+        expect(days(fixture)).toEqual([
+            "lundi 7 décembre\u00a0: 1 sur 1",
+            "mardi 8 décembre\u00a0: rien de prévu",
+            "mercredi 9 décembre\u00a0: 0 sur 1",
+            "jeudi 10 décembre\u00a0: rien de prévu",
+            "vendredi 11 décembre\u00a0: rien de prévu",
+            "samedi 12 décembre\u00a0: rien de prévu",
+            "dimanche 13 décembre\u00a0: à venir",
+        ]);
+        expect(element(fixture).querySelectorAll(".day app-progress-ring")).toHaveLength(2);
+        expect(element(fixture).querySelector(".summary")?.textContent).toBe("1/2\u00a0jours");
     });
 
     it("tells how many days were completed so far", async () => {

@@ -1,5 +1,5 @@
 import { HabitHistory } from "./habit";
-import { habitHistory, periodSummary, TEST_DAY, TEST_WEEK, weekHistory } from "./testing";
+import { dueOn, habitHistory, periodSummary, TEST_DAY, TEST_WEEK, weekHistory } from "./testing";
 import { weekRows } from "./week";
 
 describe("weekRows", () => {
@@ -37,6 +37,30 @@ describe("weekRows", () => {
             ["future", 0],
         ]);
         expect(rowOf(water).days.map(({ target }) => target)).toEqual([3, 3, 3, 3, 3, 3, 3]);
+    });
+
+    it("marks the days a daily habit is not due as off, and counts only the others", () => {
+        // Due on Mondays, Wednesdays and Sundays; followed since Monday.
+        const yoga = habitHistory(
+            dueOn(daily(1), "MONDAY", "WEDNESDAY", "SUNDAY"),
+            { "2026-12-07": 1 },
+            [
+                periodSummary("2026-12-07", "2026-12-07", 1, 1),
+                periodSummary("2026-12-09", "2026-12-09", 0, 1),
+                periodSummary("2026-12-13", "2026-12-13", 0, 1),
+            ],
+        );
+
+        expect(rowOf(yoga).days.map(({ state }) => state)).toEqual([
+            "followed",
+            "off",
+            "followed",
+            "off",
+            "off",
+            "off",
+            "future",
+        ]);
+        expect(rowOf(yoga).summary).toEqual({ done: 1, target: 2, completed: false });
     });
 
     it("counts the completed days among the days followed so far", () => {

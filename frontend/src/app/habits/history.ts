@@ -1,3 +1,4 @@
+import { isDueOn } from "./frequency";
 import { CheckIn, DayCount, DayOverview, History, PeriodSummary } from "./habit";
 import { contains, overlaps, Period } from "./period";
 
@@ -6,6 +7,8 @@ import { contains, overlaps, Period } from "./period";
  * included: the server's answer for the days before, the phone's check-ins for the current period.
  *
  * The habits are the overview's: a habit created, renamed or deleted on the phone shows so at once.
+ * So are its days: the days it is not due are left out, as the server does, today included, even
+ * when the phone changed them after the server's answer.
  * Applying it twice gives the same result as once.
  */
 export function withCurrentPeriods(history: History, overview: DayOverview): History {
@@ -17,6 +20,7 @@ export function withCurrentPeriods(history: History, overview: DayOverview): His
             const { periodStart, periodEnd, checkIns, done, target, completed } = habit.progress;
             const current: Period = { start: periodStart, end: periodEnd };
             const currentPeriod: PeriodSummary = { ...current, done, target, completed };
+            const isDue = (day: string) => isDueOn(habit.frequency, day);
             return {
                 id: habit.id,
                 name: habit.name,
@@ -24,12 +28,16 @@ export function withCurrentPeriods(history: History, overview: DayOverview): His
                 days: [
                     ...(server?.days ?? []).filter(({ date }) => !contains(current, date)),
                     ...countPerDay(checkIns).filter(({ date }) => contains(range, date)),
-                ].sort(byDate),
+                ]
+                    .filter(({ date }) => isDue(date))
+                    .sort(byDate),
                 periods: [
                     // Overlapping rather than equal: the phone may have changed the habit's cadence.
                     ...(server?.periods ?? []).filter((period) => !overlaps(period, current)),
                     ...(overlaps(current, range) ? [currentPeriod] : []),
-                ].sort(byStart),
+                ]
+                    .filter(({ start }) => isDue(start))
+                    .sort(byStart),
             };
         }),
     };

@@ -135,6 +135,8 @@ function daysLeft({ frequency, progress }: HabitProgress, today: string): number
 /** What a day of the week dashboard shows, for screen readers: "2 sur 3", "fait une fois"... */
 export function weekDayLabel(cadence: Cadence, { state, done, target }: WeekDay): string {
     switch (state) {
+        case "off":
+            return "rien de prévu";
         case "future":
             return "à venir";
         case "untracked":
@@ -155,6 +157,8 @@ export function weekSummaryLabel(cadence: Cadence, { done, target }: WeekSummary
 /** A day of the month dashboard, for screen readers: "2 habitudes quotidiennes faites sur 3"... */
 export function calendarDayLabel({ state, completed, followed }: CalendarDay): string {
     switch (state) {
+        case "off":
+            return "aucune habitude quotidienne prévue";
         case "future":
             return "à venir";
         case "untracked":

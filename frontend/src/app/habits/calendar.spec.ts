@@ -9,6 +9,7 @@ import {
     periodRows,
 } from "./calendar";
 import {
+    dueOn,
     habitHistory,
     monthHistory,
     periodSummary,
@@ -59,6 +60,36 @@ describe("calendarDays", () => {
             ["2026-12-11", "followed", 1, 2],
             ["2026-12-12", "followed", 2, 2],
             ["2026-12-13", "future", 0, 2],
+        ]);
+    });
+
+    it("marks the days no daily habit is due as off, before today or after", () => {
+        const vitamins = dueOn(
+            dailyFollowed({ "2026-12-06": true, "2026-12-13": false }),
+            "SUNDAY",
+        );
+        const yoga = dueOn(
+            dailyFollowed({ [TEST_DAY]: true, "2026-12-13": false }),
+            "SATURDAY",
+            "SUNDAY",
+        );
+
+        const days = calendarDays(monthHistory(vitamins, yoga), TEST_MONTH, today);
+
+        expect(
+            days
+                .slice(5, 14)
+                .map(({ date, state, completed, followed }) => [date, state, completed, followed]),
+        ).toEqual([
+            ["2026-12-06", "followed", 1, 1],
+            ["2026-12-07", "off", 0, 0],
+            ["2026-12-08", "off", 0, 0],
+            ["2026-12-09", "off", 0, 0],
+            ["2026-12-10", "off", 0, 0],
+            ["2026-12-11", "off", 0, 0],
+            ["2026-12-12", "followed", 1, 1],
+            ["2026-12-13", "future", 0, 2],
+            ["2026-12-14", "off", 0, 0],
         ]);
     });
 

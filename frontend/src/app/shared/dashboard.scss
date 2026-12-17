@@ -53,6 +53,7 @@ h2 {
 }
 
 // A day or a period without a ring: to come, not followed yet, or without check-in.
+// A day the habit is not due has nothing to show: its place stays empty.
 .dot {
     display: flex;
     align-items: center;
@@ -69,6 +70,10 @@ h2 {
 
     .untracked & {
         opacity: 0.5;
+    }
+
+    .off & {
+        visibility: hidden;
     }
 }
 

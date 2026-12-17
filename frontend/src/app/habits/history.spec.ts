@@ -2,6 +2,7 @@ import { dayOverview } from "./day-overview";
 import { withCurrentPeriods } from "./history";
 import {
     dailyHabit,
+    dueOn,
     habitHistory,
     periodSummary,
     TEST_DAY,
@@ -130,6 +131,34 @@ describe("withCurrentPeriods", () => {
 
         expect(history.habits[0].days).toEqual(serverLastWeek.days);
         expect(history.habits[0].periods).toEqual(serverLastWeek.periods);
+    });
+
+    it("leaves out today when the habit is not due today", () => {
+        // TEST_DAY is a Saturday.
+        const vitamins = dueOn(dailyHabit("Vitamins", 0, 1), "SUNDAY");
+        const sunday = periodSummary("2026-12-13", "2026-12-13", 0, 1);
+
+        const history = withCurrentPeriods(
+            weekHistory(habitHistory(vitamins, {}, [sunday])),
+            dayOverview(TEST_DAY, [vitamins]),
+        );
+
+        expect(history.habits[0].periods).toEqual([sunday]);
+    });
+
+    it("leaves out the days the habit is no longer due, as the server would", () => {
+        // Due every day when the server answered, on Sundays only since a change on the phone.
+        const sundaysOnly = dueOn(water, "SUNDAY");
+
+        const history = withCurrentPeriods(
+            weekHistory(serverWater),
+            dayOverview(TEST_DAY, [sundaysOnly]),
+        );
+
+        expect(history.habits[0].days).toEqual([]);
+        expect(history.habits[0].periods).toEqual([
+            periodSummary("2026-12-13", "2026-12-13", 0, 3),
+        ]);
     });
 
     it("gives the same result when applied twice", () => {
