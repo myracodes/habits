@@ -38,7 +38,10 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10d | Softer, lighter look: rounded corners on buttons, inputs and cards, lower inputs and buttons | ✅ |
 | 10e | Clearer weekday picker in the habit form: the days chosen and not chosen told apart at a glance | ✅ |
 | 10f | Other days on Today: arrows to the days before and after, to check in a forgotten day or in advance | ⬜ |
-| 10g | Categories made by the user, one per habit, habits grouped by category | ⬜ |
+| 10g-1 | Categories in the API: made by the user, with a name, a colour and a place; given with the day overview | ✅ |
+| 10g-2 | The category of a habit, in the API: one at most; deleting a category keeps its habits, in none | ✅ |
+| 10g-3 | Categories in the app: a page to create, rename, recolour, order and delete them | ⬜ |
+| 10g-4 | Categories on Today: chosen in the habit form, a coloured edge on each row, habits grouped by category, a legend | ⬜ |
 | 11 | Backups | ❔ |
 | 12 | Reminders | ⬜ |
 | 13 | CV showcase: final polish | ⬜ |
