@@ -1,5 +1,5 @@
 import { daysOf, EVERY_DAY, isDueEveryDay } from "./frequency";
-import { Badge, Cadence, DayOfWeek, Frequency, HabitProgress } from "./habit";
+import { Badge, Cadence, CategoryColour, DayOfWeek, Frequency, HabitProgress } from "./habit";
 import {
     CalendarDay,
     CalendarMonth,
@@ -44,6 +44,19 @@ export const DAY_NAMES: Record<DayOfWeek, { letter: string; short: string; long:
     SUNDAY: { letter: "D", short: "dim.", long: "dimanche" },
 };
 const TIME: Word = { one: "fois", many: "fois" };
+const HABIT: Word = { one: "habitude", many: "habitudes" };
+
+/** The colours of the categories, in words, for screen readers. */
+export const COLOUR_NAMES: Record<CategoryColour, string> = {
+    LEMON: "jaune",
+    PEACH: "pêche",
+    ROSE: "rose",
+    ORCHID: "orchidée",
+    PERIWINKLE: "pervenche",
+    BLUE: "bleu",
+    SKY: "ciel",
+    MINT: "menthe",
+};
 const LAST_DAY = "dernier jour";
 const DAY = PERIOD.DAILY;
 const DAILY_HABIT_DONE: Word = {
@@ -215,6 +228,11 @@ export function periodRowSummaryLabel(
     { done, target }: PeriodRowSummary,
 ): string {
     return fraction(done, target, periods.length === 1 ? TIME : PERIOD[cadence]);
+}
+
+/** How many habits a category has: "0 habitude", "3 habitudes". */
+export function habitCountLabel(habits: number): string {
+    return count(habits, HABIT);
 }
 
 /** Shown, short: "2/3 jours", "0/1 jour". The word follows the total, on the same line. */

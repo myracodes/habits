@@ -107,6 +107,40 @@
     }
 }
 
+// The colour of a category, given by its name in a data-colour attribute: an element with
+// data-colour="MINT", and what it holds, read it as var(--category-colour).
+[data-colour="LEMON"] {
+    --category-colour: var(--color-lemon-chiffon);
+}
+
+[data-colour="PEACH"] {
+    --category-colour: var(--color-powder-petal);
+}
+
+[data-colour="ROSE"] {
+    --category-colour: var(--color-cotton-rose);
+}
+
+[data-colour="ORCHID"] {
+    --category-colour: var(--color-pink-orchid);
+}
+
+[data-colour="PERIWINKLE"] {
+    --category-colour: var(--color-periwinkle);
+}
+
+[data-colour="BLUE"] {
+    --category-colour: var(--color-baby-blue-ice);
+}
+
+[data-colour="SKY"] {
+    --category-colour: var(--color-sky-blue);
+}
+
+[data-colour="MINT"] {
+    --category-colour: var(--color-celadon);
+}
+
 *,
 *::before,
 *::after {

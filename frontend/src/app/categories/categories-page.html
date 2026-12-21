@@ -1,0 +1,63 @@
+<header class="page-header">
+    <a class="text-button" routerLink="/">Retour</a>
+</header>
+
+<section class="card categories" aria-labelledby="categories-title">
+    <!-- In the card, like the forms: a page this small needs no big title. -->
+    <h1 id="categories-title">Catégories</h1>
+    @switch (view()) {
+        @case ("loading") {
+            <p class="note appear-late" role="status">Chargement…</p>
+        }
+        @case ("failed") {
+            <div class="note" role="alert">
+                <p>Le serveur est injoignable.</p>
+                <button class="text-button" type="button" (click)="store.refresh()">
+                    Réessayer
+                </button>
+            </div>
+        }
+        @default {
+            @if (rows().length > 0) {
+                <ol class="category-list">
+                    @for (row of rows(); track row.category.id; let first = $first, last = $last) {
+                        <li class="category" [attr.data-colour]="row.category.colour">
+                            <a class="open" [routerLink]="['/categories', row.category.id]">
+                                <span class="swatch" aria-hidden="true"></span>
+                                <span class="name">{{ row.category.name }}</span>
+                                <span class="count">{{ row.habits }}</span>
+                            </a>
+                            <button
+                                class="button icon"
+                                type="button"
+                                [disabled]="first"
+                                [attr.aria-label]="'Monter ' + row.category.name"
+                                (click)="move(row.category, -1)"
+                            >
+                                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m6 15 6-6 6 6" />
+                                </svg>
+                            </button>
+                            <button
+                                class="button icon"
+                                type="button"
+                                [disabled]="last"
+                                [attr.aria-label]="'Descendre ' + row.category.name"
+                                (click)="move(row.category, 1)"
+                            >
+                                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </button>
+                        </li>
+                    }
+                </ol>
+            } @else {
+                <p class="note">
+                    Une catégorie regroupe des habitudes, par exemple Santé ou Loisirs.
+                </p>
+            }
+            <a class="button primary" routerLink="/categories/new">Nouvelle catégorie</a>
+        }
+    }
+</section>

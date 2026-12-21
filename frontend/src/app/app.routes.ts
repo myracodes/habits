@@ -5,6 +5,8 @@ import { TodayPage } from "./today/today-page";
 
 // Two routes open the form: to add a habit, and to change one.
 const habitFormPage = () => import("./habit-form/habit-form-page").then((m) => m.HabitFormPage);
+const categoryFormPage = () =>
+    import("./categories/category-form-page").then((m) => m.CategoryFormPage);
 
 // Today, the page opened every day, is in the first download. The other pages are loaded
 // apart (loadComponent), just after the app starts (PreloadAllModules, in app.config.ts):
@@ -51,6 +53,13 @@ export const routes: Routes = [
             { path: "habits/new", loadComponent: habitFormPage },
             // The :habitId parameter is given to the page's habitId input (withComponentInputBinding).
             { path: "habits/:habitId", loadComponent: habitFormPage },
+            {
+                path: "categories",
+                loadComponent: () =>
+                    import("./categories/categories-page").then((m) => m.CategoriesPage),
+            },
+            { path: "categories/new", loadComponent: categoryFormPage },
+            { path: "categories/:categoryId", loadComponent: categoryFormPage },
         ],
     },
     { path: "**", redirectTo: "" },
