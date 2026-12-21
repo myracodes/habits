@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
-import { DayOverview, HabitProgress } from "../habits/habit";
+import { Category, DayOverview, HabitProgress } from "../habits/habit";
 import { dailyHabit, dueOn, settle, TEST_DAY } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
@@ -365,6 +365,113 @@ describe("TodayPage", () => {
             const link = fixture.nativeElement.querySelector("header a.new-habit");
             expect(link.getAttribute("href")).toBe("/habits/new");
             expect(link.getAttribute("aria-label")).toBe("Nouvelle habitude");
+        });
+    });
+
+    describe("categories", () => {
+        const health: Category = {
+            id: crypto.randomUUID(),
+            name: "Health",
+            colour: "MINT",
+            position: 0,
+        };
+        const leisure: Category = {
+            id: crypto.randomUUID(),
+            name: "Leisure",
+            colour: "ROSE",
+            position: 1,
+        };
+        const home: Category = {
+            id: crypto.randomUUID(),
+            name: "Home",
+            colour: "SKY",
+            position: 2,
+        };
+
+        const inCategory = (habit: HabitProgress, { id }: Category) => ({
+            ...habit,
+            categoryId: id,
+        });
+
+        async function renderPageIn(...habits: HabitProgress[]) {
+            const fixture = await renderPage();
+            await answer(fixture, dayOverview(TEST_DAY, habits, [health, leisure, home]));
+            return fixture;
+        }
+
+        function rows(fixture: ComponentFixture<TodayPage>): HTMLElement[] {
+            return [...fixture.nativeElement.querySelectorAll("app-habit-row")];
+        }
+
+        function legend(fixture: ComponentFixture<TodayPage>): string[] {
+            return [...fixture.nativeElement.querySelectorAll(".legend-list li")].map(
+                (item: HTMLElement) => `${item.dataset["colour"]} ${item.textContent!.trim()}`,
+            );
+        }
+
+        it("groups the habits in the order of the categories, those without one last", async () => {
+            const fixture = await renderPageIn(
+                dailyHabit("Read", 0, 1),
+                inCategory(dailyHabit("Piano", 0, 1), leisure),
+                inCategory(dailyHabit("Vitamins", 0, 1), health),
+            );
+
+            expect(rows(fixture).map((row) => row.querySelector(".name")!.textContent)).toEqual([
+                "Vitamins",
+                "Piano",
+                "Read",
+            ]);
+        });
+
+        it("draws each row with the colour of its category, and says its name to screen readers", async () => {
+            const fixture = await renderPageIn(
+                inCategory(dailyHabit("Vitamins", 0, 1), health),
+                dailyHabit("Read", 0, 1),
+            );
+
+            const [vitamins, read] = rows(fixture);
+            expect(vitamins.dataset["colour"]).toBe("MINT");
+            expect(vitamins.querySelector("button .visually-hidden:last-child")!.textContent).toBe(
+                ", 0 sur 1 aujourd'hui, Health",
+            );
+            expect(read.dataset["colour"]).toBeUndefined();
+            expect(read.querySelector("button .visually-hidden:last-child")!.textContent).toBe(
+                ", 0 sur 1 aujourd'hui",
+            );
+        });
+
+        it("names the category in the links to edit the habits", async () => {
+            const fixture = await renderPageIn(inCategory(dailyHabit("Vitamins", 0, 1), health));
+
+            click(fixture, "header button.edit");
+
+            expect(rows(fixture)[0].querySelector("a")!.getAttribute("aria-label")).toBe(
+                "Modifier Vitamins, Health",
+            );
+        });
+
+        it("explains the colours of the habits shown, under them", async () => {
+            const fixture = await renderPageIn(
+                inCategory(dailyHabit("Piano", 0, 1), leisure),
+                inCategory(dailyHabit("Vitamins", 0, 1), health),
+                // Not due today: its category is not shown.
+                inCategory(dueOn(dailyHabit("Clean", 0, 1), "SUNDAY"), home),
+            );
+
+            expect(legend(fixture)).toEqual(["MINT Health", "ROSE Leisure"]);
+            // Screen readers hear the category in each row instead.
+            expect(
+                fixture.nativeElement.querySelector(".legend-list").getAttribute("aria-hidden"),
+            ).toBe("true");
+        });
+
+        it("leads to the categories page, even without categories", async () => {
+            const fixture = await renderPageWith(dailyHabit("Read", 0, 1));
+
+            expect(legend(fixture)).toEqual([]);
+            const link = fixture.nativeElement.querySelector(".legend a");
+            expect(link.textContent).toBe("Gérer les catégories");
+            expect(link.getAttribute("href")).toBe("/categories");
         });
     });
 });

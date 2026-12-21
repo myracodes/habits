@@ -1,5 +1,6 @@
-import { moved, nextPosition } from "./categories";
+import { byCategory, moved, nextPosition } from "./categories";
 import { Category } from "./habit";
+import { dailyHabit } from "./testing";
 
 describe("categories", () => {
     function category(name: string, position: number): Category {
@@ -45,6 +46,45 @@ describe("categories", () => {
             expect(moved([health, leisure], health.id, -1)).toEqual([]);
             expect(moved([health, leisure], leisure.id, 1)).toEqual([]);
             expect(moved([health, leisure], crypto.randomUUID(), 1)).toEqual([]);
+        });
+    });
+
+    describe("byCategory", () => {
+        const inCategory = (name: string, { id }: Category) => ({
+            ...dailyHabit(name, 0, 1),
+            categoryId: id,
+        });
+
+        it("groups the habits in the order of their categories, keeping their order in a group", () => {
+            const habits = [
+                inCategory("Piano", leisure),
+                inCategory("Vitamins", health),
+                inCategory("Sing", leisure),
+                inCategory("Drink water", health),
+            ];
+
+            expect(byCategory(habits, [health, leisure]).map(({ name }) => name)).toEqual([
+                "Vitamins",
+                "Drink water",
+                "Piano",
+                "Sing",
+            ]);
+        });
+
+        it("puts the habits without a category, or with an unknown one, last", () => {
+            const habits = [
+                { ...dailyHabit("Read", 0, 1), categoryId: null },
+                dailyHabit("Walk", 0, 1),
+                inCategory("Clean", home),
+                inCategory("Vitamins", health),
+            ];
+
+            expect(byCategory(habits, [health]).map(({ name }) => name)).toEqual([
+                "Vitamins",
+                "Read",
+                "Walk",
+                "Clean",
+            ]);
         });
     });
 });

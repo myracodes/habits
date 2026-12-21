@@ -3,9 +3,22 @@
 
 // The row, then the undo button in its own column: the counts of all rows stay aligned.
 :host {
+    // Holds the edge of the category.
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--tap-size);
     align-items: center;
+}
+
+// The colour of its category, from its data-colour: a pill along the start of the row.
+:host([data-colour])::before {
+    position: absolute;
+    inset-block: var(--space-s);
+    inset-inline-start: 0;
+    width: 0.3125rem;
+    content: "";
+    background-color: var(--category-colour);
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
 }
 
 // The whole row is the tap target: a big area is easier to hit with a thumb.

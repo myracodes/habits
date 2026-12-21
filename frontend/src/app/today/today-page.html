@@ -70,10 +70,12 @@
         @if (shownHabits().length > 0) {
             <!-- One card for every habit: a thin line between them takes less room than gaps. -->
             <ul class="card habit-list">
-                @for (habit of shownHabits(); track habit.id) {
+                @for (row of rows(); track row.habit.id) {
+                    @let habit = row.habit;
                     <li>
                         <app-habit-row
                             [habit]="habit"
+                            [category]="row.category"
                             [today]="store.day()"
                             [editing]="editing()"
                             (checkIn)="store.checkIn(habit.id)"
@@ -85,6 +87,19 @@
         } @else {
             <p class="message">Rien de prévu aujourd'hui.</p>
         }
+        <footer class="legend">
+            <!-- For the eyes: screen readers hear the category of each habit in its row. -->
+            @if (legend().length > 0) {
+                <ul class="legend-list" aria-hidden="true">
+                    @for (category of legend(); track category.id) {
+                        <li [attr.data-colour]="category.colour">
+                            <span class="swatch"></span>{{ category.name }}
+                        </li>
+                    }
+                </ul>
+            }
+            <a class="text-button" routerLink="/categories">Gérer les catégories</a>
+        </footer>
     } @else {
         <div class="message">
             <p>Aucune habitude pour l'instant.</p>

@@ -1,4 +1,4 @@
-import { Category, CategoryColour } from "./habit";
+import { Category, CategoryColour, Habit } from "./habit";
 
 // The rules of the categories page: their colours, and their order.
 
@@ -42,4 +42,20 @@ export function moved(
             (category) =>
                 category.position !== categories.find(({ id }) => id === category.id)?.position,
         );
+}
+
+/**
+ * The habits grouped by category, in the order of the categories given; the habits without a
+ * category come last. Within a group, the habits keep their order.
+ */
+export function byCategory<T extends Habit>(
+    habits: readonly T[],
+    categories: readonly Category[],
+): T[] {
+    const rank = (habit: T) => {
+        const index = categories.findIndex(({ id }) => id === habit.categoryId);
+        return index === -1 ? categories.length : index;
+    };
+    // Array.prototype.sort is stable: equal ranks stay in their order.
+    return [...habits].sort((first, second) => rank(first) - rank(second));
 }

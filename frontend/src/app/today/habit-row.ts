@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { Component, computed, DestroyRef, inject, input, output, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { HabitProgress } from "../habits/habit";
+import { Category, HabitProgress } from "../habits/habit";
 import {
     completedLabel,
     currentPeriodLabel,
@@ -30,10 +30,13 @@ const CONFETTI_PIECES = 12;
     host: {
         "[class.completed]": "habit().progress.completed",
         "[class.celebrating]": "celebrating()",
+        // Draws the coloured edge of its category (habit-row.scss).
+        "[attr.data-colour]": "category()?.colour",
     },
 })
 export class HabitRow {
     readonly habit = input.required<HabitProgress>();
+    readonly category = input<Category>();
     /** The phone's day, to count the days left in the week or the month. */
     readonly today = input.required<string>();
     readonly editing = input(false);
@@ -49,10 +52,15 @@ export class HabitRow {
     });
     protected readonly editLabel = computed(() => {
         const { name, frequency } = this.habit();
-        const days = spokenDaysLabel(frequency);
-        return days === undefined ? `Modifier ${name}` : `Modifier ${name}, ${days}`;
+        return [`Modifier ${name}`, spokenDaysLabel(frequency), this.category()?.name]
+            .filter((part) => part !== undefined)
+            .join(", ");
     });
-    protected readonly progress = computed(() => progressLabel(this.habit(), this.today()));
+    protected readonly progress = computed(() =>
+        [progressLabel(this.habit(), this.today()), this.category()?.name]
+            .filter((part) => part !== undefined)
+            .join(", "),
+    );
     protected readonly completed = computed(() => completedLabel(this.habit()));
 
     protected readonly celebrating = signal(false);

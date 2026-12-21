@@ -1,6 +1,7 @@
 import { DOCUMENT } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { byCategory } from "../habits/categories";
 import { isDueOn } from "../habits/frequency";
 import { HabitStore } from "../habits/habit-store";
 import { formatFrenchDate } from "../shared/locale";
@@ -31,6 +32,19 @@ export class TodayPage {
         return this.editing()
             ? habits
             : habits.filter(({ frequency }) => isDueOn(frequency, this.store.day()));
+    });
+    /** The habits shown, grouped by category, each with its category. */
+    protected readonly rows = computed(() => {
+        const categories = this.store.categories();
+        return byCategory(this.shownHabits(), categories).map((habit) => ({
+            habit,
+            category: categories.find(({ id }) => id === habit.categoryId),
+        }));
+    });
+    /** The categories of the habits shown, in their order: what the colours of the rows mean. */
+    protected readonly legend = computed(() => {
+        const shown = new Set(this.rows().map(({ category }) => category));
+        return this.store.categories().filter((category) => shown.has(category));
     });
 
     /** A word about the data shown, when they may not be what the server has. */
