@@ -23,6 +23,7 @@
 }
 
 .tab {
+    position: relative;
     display: flex;
     flex: 1;
     align-items: center;
@@ -32,12 +33,20 @@
     font-weight: 600;
     color: var(--color-text-muted);
     text-decoration: none;
-    // The rainbow of the page titles marks the page shown.
-    border-top: 0.25rem solid transparent;
 
     &.active {
         color: var(--color-text);
-        border-image: var(--gradient-rainbow) 1;
+    }
+
+    // The rainbow of the page titles marks the page shown: a short bar, with round ends.
+    &.active::before {
+        position: absolute;
+        top: 0;
+        width: 2.5rem;
+        height: 0.25rem;
+        content: "";
+        background: var(--gradient-rainbow);
+        border-radius: 0 0 var(--radius-pill) var(--radius-pill);
     }
 
     &:focus-visible {

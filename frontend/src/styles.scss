@@ -77,9 +77,11 @@
     // Drawn controls (fields, buttons) are lower: easy to tap, and the page stays light.
     --control-height: 2.25rem;
     --control-height-large: 2.75rem;
-    --radius-control: 0.75rem;
-    --radius-card: 1rem;
     --radius-pill: 999px;
+    // Fields and buttons: round ends, an icon button a circle.
+    --radius-control: var(--radius-pill);
+    --radius-tile: 1rem;
+    --radius-card: 1.5rem;
     --space-xs: 0.25rem;
     --space-s: 0.5rem;
     --space-m: 1rem;
@@ -157,9 +159,19 @@ h1 {
     gap: var(--space-m);
     align-items: flex-end;
     justify-content: space-between;
-    padding-bottom: var(--space-s);
-    border-bottom: 0.4rem solid transparent;
-    border-image: var(--gradient-rainbow) 1;
+    position: relative;
+    // Room for the rainbow.
+    padding-bottom: calc(var(--space-s) + 0.4rem);
+
+    // Drawn rather than a border: a border's image cannot have round ends.
+    &::after {
+        position: absolute;
+        inset: auto 0 0;
+        height: 0.4rem;
+        content: "";
+        background: var(--gradient-rainbow);
+        border-radius: var(--radius-pill);
+    }
 }
 
 // The header of a page opened from another one: a way back ("Cancel", "Back") above the title.
@@ -307,7 +319,8 @@ select {
 input,
 select {
     min-height: var(--control-height);
-    padding: 0 0.75rem;
+    // Clear of the round ends.
+    padding: 0 var(--space-m);
     font: inherit;
     // 16px at least: below that, Safari on iPhone zooms into the field.
     font-size: max(1rem, 16px);
