@@ -1,6 +1,6 @@
-import { dayOverview } from "./day-overview";
+import { categoriesOf, dayOverview } from "./day-overview";
 import { applyChange, Change } from "./changes";
-import { CheckIn, DayOverview, Habit } from "./habit";
+import { Category, CheckIn, DayOverview, Habit } from "./habit";
 import { progressOf } from "./habit-progress";
 
 describe("applyChange", () => {
@@ -11,9 +11,25 @@ describe("applyChange", () => {
         frequency: { times: 3, cadence: "DAILY" },
     };
     const morning: CheckIn = { id: crypto.randomUUID(), habitId: water.id, date: day };
+    const health: Category = {
+        id: crypto.randomUUID(),
+        name: "Health",
+        colour: "MINT",
+        position: 0,
+    };
+    const leisure: Category = {
+        id: crypto.randomUUID(),
+        name: "Leisure",
+        colour: "ROSE",
+        position: 1,
+    };
 
     function overviewWith(...checkIns: CheckIn[]): DayOverview {
         return dayOverview(day, [progressOf(water, day, checkIns)]);
+    }
+
+    function categoryNames(overview: DayOverview): string[] {
+        return categoriesOf(overview).map(({ name }) => name);
     }
 
     function progress(overview: DayOverview): number {
@@ -56,12 +72,82 @@ describe("applyChange", () => {
         ).toEqual([]);
     });
 
+    it("keeps the category of a saved habit", () => {
+        const overview = applyChange(overviewWith(), {
+            type: "saveHabit",
+            habit: { ...water, categoryId: health.id },
+        });
+
+        expect(overview.habits[0].categoryId).toBe(health.id);
+    });
+
+    it("adds a saved category in its place, or moves it", () => {
+        const withLeisure = applyChange(overviewWith(), {
+            type: "saveCategory",
+            category: leisure,
+        });
+        const withBoth = applyChange(withLeisure, { type: "saveCategory", category: health });
+
+        expect(categoryNames(withBoth)).toEqual(["Health", "Leisure"]);
+
+        const moved = applyChange(withBoth, {
+            type: "saveCategory",
+            category: { ...health, position: 2 },
+        });
+        expect(categoryNames(moved)).toEqual(["Leisure", "Health"]);
+    });
+
+    it("sorts the categories in the same place by name, like the server", () => {
+        const overview = [{ ...leisure, position: 0 }, health].reduce<DayOverview>(
+            (current, category) => applyChange(current, { type: "saveCategory", category }),
+            overviewWith(),
+        );
+
+        expect(categoryNames(overview)).toEqual(["Health", "Leisure"]);
+    });
+
+    it("removes a deleted category, and keeps its habits in none", () => {
+        const inHealth = applyChange(
+            applyChange(overviewWith(), { type: "saveCategory", category: health }),
+            { type: "saveHabit", habit: { ...water, categoryId: health.id } },
+        );
+
+        const overview = applyChange(inHealth, { type: "deleteCategory", categoryId: health.id });
+
+        expect(categoriesOf(overview)).toEqual([]);
+        expect(overview.habits.map(({ name, categoryId }) => [name, categoryId])).toEqual([
+            ["Drink water", null],
+        ]);
+    });
+
+    it.each<Change>([
+        { type: "checkIn", checkIn: morning },
+        { type: "undoCheckIn", checkIn: morning },
+        { type: "saveHabit", habit: { ...water, name: "Water" } },
+        { type: "deleteHabit", habitId: water.id },
+    ])("keeps the categories when $type changes the habits", (change) => {
+        const overview = dayOverview(day, [progressOf(water, day, [morning])], [health, leisure]);
+
+        expect(categoriesOf(applyChange(overview, change))).toEqual([health, leisure]);
+    });
+
+    it("reads no category in an overview saved before categories existed", () => {
+        const { categories: _, ...saved } = overviewWith();
+
+        const overview = applyChange(saved, { type: "checkIn", checkIn: morning });
+
+        expect(categoriesOf(saved)).toEqual([]);
+        expect(overview.categories).toEqual([]);
+    });
+
     // The server may already have a change whose answer was lost: applying it again must not count it twice.
     it.each<Change>([
         { type: "checkIn", checkIn: morning },
         { type: "undoCheckIn", checkIn: morning },
         { type: "saveHabit", habit: { ...water, name: "Water" } },
         { type: "deleteHabit", habitId: water.id },
+        { type: "saveCategory", category: health },
+        { type: "deleteCategory", categoryId: health.id },
     ])("gives the same result when $type is applied twice", (change) => {
         const once = applyChange(overviewWith(morning), change);
 

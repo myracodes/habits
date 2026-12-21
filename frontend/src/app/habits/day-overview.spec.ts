@@ -1,5 +1,5 @@
-import { dayOverview, moveToDay, withHabit, withoutHabit } from "./day-overview";
-import { CheckIn, DayOverview, Habit } from "./habit";
+import { categoriesOf, dayOverview, moveToDay, withHabit, withoutHabit } from "./day-overview";
+import { Category, CheckIn, DayOverview, Habit } from "./habit";
 import { progressOf } from "./habit-progress";
 import { earned } from "./testing";
 
@@ -52,6 +52,18 @@ describe("day overview on the phone", () => {
 
             expect(sunday.date).toBe("2026-12-13");
             expect(sunday.habits.map(({ progress }) => progress.done)).toEqual([0, 1]);
+        });
+
+        it("keeps the categories", () => {
+            const health: Category = {
+                id: crypto.randomUUID(),
+                name: "Health",
+                colour: "MINT",
+                position: 0,
+            };
+            const overview = dayOverview("2026-12-12", saturday().habits, [health]);
+
+            expect(categoriesOf(moveToDay(overview, "2026-12-13"))).toEqual([health]);
         });
 
         it("starts the new week with no check-in", () => {

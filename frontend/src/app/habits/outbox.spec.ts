@@ -4,7 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { Change } from "./changes";
-import { CheckIn, Habit } from "./habit";
+import { Category, CheckIn, Habit } from "./habit";
 import { Outbox } from "./outbox";
 
 describe("Outbox", () => {
@@ -84,7 +84,51 @@ describe("Outbox", () => {
             await wait();
 
             const request = backend.expectOne({ method: "PUT", url: `/api/habits/${habit.id}` });
-            expect(request.request.body).toEqual({ name: habit.name, frequency: habit.frequency });
+            expect(request.request.body).toEqual({
+                name: habit.name,
+                frequency: habit.frequency,
+                categoryId: null,
+            });
+        });
+
+        it("sends the category of a habit", async () => {
+            const outbox = await startOutbox();
+            const categoryId = crypto.randomUUID();
+
+            outbox.add({ type: "saveHabit", habit: { ...habit, categoryId } });
+            await wait();
+
+            const request = backend.expectOne({ method: "PUT", url: `/api/habits/${habit.id}` });
+            expect(request.request.body.categoryId).toBe(categoryId);
+        });
+
+        it("sends a category as a PUT on its id", async () => {
+            const outbox = await startOutbox();
+            const health: Category = {
+                id: crypto.randomUUID(),
+                name: "Health",
+                colour: "MINT",
+                position: 2,
+            };
+
+            outbox.add({ type: "saveCategory", category: health });
+            await wait();
+
+            const request = backend.expectOne({
+                method: "PUT",
+                url: `/api/categories/${health.id}`,
+            });
+            expect(request.request.body).toEqual({ name: "Health", colour: "MINT", position: 2 });
+        });
+
+        it("sends the deletion of a category as a DELETE", async () => {
+            const outbox = await startOutbox();
+            const categoryId = crypto.randomUUID();
+
+            outbox.add({ type: "deleteCategory", categoryId });
+            await wait();
+
+            backend.expectOne({ method: "DELETE", url: `/api/categories/${categoryId}` });
         });
 
         it("sends the deletion of a habit as a DELETE", async () => {

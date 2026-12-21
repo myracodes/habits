@@ -3,8 +3,9 @@ import { Auth } from "../auth/auth";
 import { LocalStore } from "../shared/local-store";
 import { toLocalIsoDate } from "../shared/local-date";
 import { applyChange } from "./changes";
-import { moveToDay } from "./day-overview";
-import { DayOverview, Habit, HabitProgress } from "./habit";
+import { moved } from "./categories";
+import { categoriesOf, moveToDay } from "./day-overview";
+import { Category, DayOverview, Habit, HabitProgress } from "./habit";
 import { HabitApi } from "./habit-api";
 import { lastCheckIn } from "./habit-progress";
 import { Outbox } from "./outbox";
@@ -71,6 +72,12 @@ export class HabitStore {
         // would be lost on yesterday's habits. Applying a change twice gives the same result as once.
         const onServerDay = pending.reduce(applyChange, server);
         return pending.reduce(applyChange, moveToDay(onServerDay, this.day()));
+    });
+
+    /** The user's categories, in their order, with the changes not sent yet. */
+    readonly categories = computed(() => {
+        const overview = this.overview();
+        return overview === undefined ? [] : categoriesOf(overview);
     });
 
     readonly pendingCount = computed(() => this.outbox.pending().length);
@@ -149,6 +156,25 @@ export class HabitStore {
 
     deleteHabit(habitId: string): void {
         this.outbox.add({ type: "deleteHabit", habitId });
+    }
+
+    category(categoryId: string): Category | undefined {
+        return this.categories().find(({ id }) => id === categoryId);
+    }
+
+    saveCategory(category: Category): void {
+        this.outbox.add({ type: "saveCategory", category });
+    }
+
+    deleteCategory(categoryId: string): void {
+        this.outbox.add({ type: "deleteCategory", categoryId });
+    }
+
+    /** Moves the category up (-1) or down (+1): each category whose place changes is saved. */
+    moveCategory(categoryId: string, offset: -1 | 1): void {
+        for (const category of moved(this.categories(), categoryId, offset)) {
+            this.saveCategory(category);
+        }
     }
 
     forgetRefused(): void {

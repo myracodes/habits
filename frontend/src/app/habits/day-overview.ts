@@ -1,5 +1,5 @@
 import { experienceOf } from "./experience";
-import { DayOverview, Habit, HabitProgress } from "./habit";
+import { Category, DayOverview, Habit, HabitProgress } from "./habit";
 import { duePeriodBefore, isDueOn } from "./frequency";
 import { EarnedBefore, earnedBefore, progressOf } from "./habit-progress";
 import { periodContaining } from "./period";
@@ -7,10 +7,19 @@ import { periodContaining } from "./period";
 // Changes to a day's overview made on the phone, with the backend's rules (GetDayOverviewUseCase).
 // Each function returns a new overview: the one it is given never changes.
 
-/** The overview of these habits, with the experience their points add up to. */
-export function dayOverview(date: string, habits: readonly HabitProgress[]): DayOverview {
+/** The overview of these habits and categories, with the experience their points add up to. */
+export function dayOverview(
+    date: string,
+    habits: readonly HabitProgress[],
+    categories: readonly Category[] = [],
+): DayOverview {
     const points = habits.reduce((sum, habit) => sum + habit.points, 0);
-    return { date, habits, experience: experienceOf(points) };
+    return { date, habits, experience: experienceOf(points), categories };
+}
+
+/** The user's categories, in their order: none in what the phone saved before they existed. */
+export function categoriesOf(overview: DayOverview): readonly Category[] {
+    return overview.categories ?? [];
 }
 
 /**
@@ -26,6 +35,7 @@ export function moveToDay(overview: DayOverview, day: string): DayOverview {
         overview.habits.map((habit) =>
             progressOf(habit, day, habit.progress.checkIns, earnedBeforePeriodOf(habit, day)),
         ),
+        categoriesOf(overview),
     );
 }
 
@@ -71,7 +81,7 @@ export function withHabit(overview: DayOverview, habit: Habit): DayOverview {
         existing === undefined ? undefined : earnedBefore(existing),
     );
     const others = overview.habits.filter(({ id }) => id !== habit.id);
-    return dayOverview(overview.date, byName([...others, updated]));
+    return dayOverview(overview.date, byName([...others, updated]), categoriesOf(overview));
 }
 
 /** The overview without this habit: its points go with it, like its check-ins on the server. */
@@ -79,6 +89,7 @@ export function withoutHabit(overview: DayOverview, habitId: string): DayOvervie
     return dayOverview(
         overview.date,
         overview.habits.filter(({ id }) => id !== habitId),
+        categoriesOf(overview),
     );
 }
 
@@ -90,13 +101,38 @@ export function updateHabit(
     return dayOverview(
         overview.date,
         overview.habits.map((habit) => (habit.id === habitId ? update(habit) : habit)),
+        categoriesOf(overview),
+    );
+}
+
+/** The overview with this category added, or updated if it is already there. */
+export function withCategory(overview: DayOverview, category: Category): DayOverview {
+    const others = categoriesOf(overview).filter(({ id }) => id !== category.id);
+    return dayOverview(overview.date, overview.habits, byPosition([...others, category]));
+}
+
+/** The overview without this category: its habits stay, in no category, as on the server. */
+export function withoutCategory(overview: DayOverview, categoryId: string): DayOverview {
+    return dayOverview(
+        overview.date,
+        overview.habits.map((habit) =>
+            habit.categoryId === categoryId ? { ...habit, categoryId: null } : habit,
+        ),
+        categoriesOf(overview).filter(({ id }) => id !== categoryId),
     );
 }
 
 /** Sorted by name, ignoring case, like the server (Java's String.CASE_INSENSITIVE_ORDER). */
 function byName(habits: HabitProgress[]): HabitProgress[] {
-    return habits.sort((a, b) => {
-        const [first, second] = [a.name.toLowerCase(), b.name.toLowerCase()];
-        return first < second ? -1 : first > second ? 1 : 0;
-    });
+    return habits.sort(compareNames);
+}
+
+/** Sorted by position, then by name, like the server (Category.BY_POSITION). */
+function byPosition(categories: Category[]): Category[] {
+    return categories.sort((a, b) => a.position - b.position || compareNames(a, b));
+}
+
+function compareNames(a: { readonly name: string }, b: { readonly name: string }): number {
+    const [first, second] = [a.name.toLowerCase(), b.name.toLowerCase()];
+    return first < second ? -1 : first > second ? 1 : 0;
 }

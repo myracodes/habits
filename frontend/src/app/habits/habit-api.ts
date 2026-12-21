@@ -2,7 +2,15 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import { API_URL } from "../shared/api-url";
-import { CheckIn, DayOverview, Habit, History, SaveHabitRequest } from "./habit";
+import {
+    Category,
+    CheckIn,
+    DayOverview,
+    Habit,
+    History,
+    SaveCategoryRequest,
+    SaveHabitRequest,
+} from "./habit";
 import { Period } from "./period";
 
 /**
@@ -43,6 +51,14 @@ export class HabitApi {
 
     undoCheckIn(id: string): Promise<void> {
         return firstValueFrom(this.http.delete<void>(this.url(`check-ins/${id}`)));
+    }
+
+    saveCategory(id: string, request: SaveCategoryRequest): Promise<Category> {
+        return firstValueFrom(this.http.put<Category>(this.url(`categories/${id}`), request));
+    }
+
+    deleteCategory(id: string): Promise<void> {
+        return firstValueFrom(this.http.delete<void>(this.url(`categories/${id}`)));
     }
 
     private url(path: string): string {

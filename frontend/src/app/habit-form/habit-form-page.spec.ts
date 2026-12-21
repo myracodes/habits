@@ -168,6 +168,7 @@ describe("HabitFormPage", () => {
             expect(request.request.body).toEqual({
                 name: "Sing",
                 frequency: { times: 2, cadence: "WEEKLY", days: EVERY_DAY },
+                categoryId: null,
             });
         });
 
@@ -298,6 +299,7 @@ describe("HabitFormPage", () => {
             expect(request.request.body).toEqual({
                 name: "Drink water",
                 frequency: { times: 8, cadence: "DAILY", days: EVERY_DAY },
+                categoryId: null,
             });
         });
 

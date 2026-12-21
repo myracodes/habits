@@ -6,7 +6,7 @@ import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
-import { DayOverview, HabitProgress } from "./habit";
+import { Category, DayOverview, HabitProgress } from "./habit";
 import { HabitStore } from "./habit-store";
 import { dailyHabit, settle, TEST_DAY } from "./testing";
 
@@ -230,6 +230,56 @@ describe("HabitStore", () => {
             store.deleteHabit(water.id);
 
             expect(store.overview()?.habits.map(({ name }) => name)).toEqual(["Read"]);
+            await settle();
+            backend.expectOne({ method: "PUT" });
+        });
+
+        it("gives the categories of the server's answer, and shows a change of them at once", async () => {
+            const store = await startStore();
+            const health: Category = {
+                id: crypto.randomUUID(),
+                name: "Health",
+                colour: "MINT",
+                position: 0,
+            };
+            const leisure: Category = {
+                id: crypto.randomUUID(),
+                name: "Leisure",
+                colour: "ROSE",
+                position: 1,
+            };
+            await refreshWith(store, dayOverview(TEST_DAY, [], [health, leisure]));
+
+            store.saveCategory({ ...health, name: "Body" });
+            store.deleteCategory(leisure.id);
+
+            expect(store.categories().map(({ name }) => name)).toEqual(["Body"]);
+            expect(store.category(health.id)?.name).toBe("Body");
+            await settle();
+            backend.expectOne({ method: "PUT", url: `/api/categories/${health.id}` }).flush(health);
+            await settle();
+            backend.expectOne({ method: "DELETE", url: `/api/categories/${leisure.id}` });
+        });
+
+        it("moves a category by saving each one whose place changes", async () => {
+            const store = await startStore();
+            const categories: Category[] = ["Health", "Leisure", "Home"].map((name, position) => ({
+                id: crypto.randomUUID(),
+                name,
+                colour: "MINT",
+                position,
+            }));
+            await refreshWith(store, dayOverview(TEST_DAY, [], categories));
+
+            store.moveCategory(categories[2].id, -1);
+
+            expect(store.categories().map(({ name }) => name)).toEqual([
+                "Health",
+                "Home",
+                "Leisure",
+            ]);
+            await settle();
+            backend.expectOne({ method: "PUT" }).flush({});
             await settle();
             backend.expectOne({ method: "PUT" });
         });

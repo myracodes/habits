@@ -1,5 +1,11 @@
-import { updateHabit, withHabit, withoutHabit } from "./day-overview";
-import { CheckIn, DayOverview, Habit } from "./habit";
+import {
+    updateHabit,
+    withCategory,
+    withHabit,
+    withoutCategory,
+    withoutHabit,
+} from "./day-overview";
+import { Category, CheckIn, DayOverview, Habit } from "./habit";
 import { withCheckIn, withoutCheckIn } from "./habit-progress";
 
 /**
@@ -11,7 +17,9 @@ export type Change =
     | { readonly type: "checkIn"; readonly checkIn: CheckIn }
     | { readonly type: "undoCheckIn"; readonly checkIn: CheckIn }
     | { readonly type: "saveHabit"; readonly habit: Habit }
-    | { readonly type: "deleteHabit"; readonly habitId: string };
+    | { readonly type: "deleteHabit"; readonly habitId: string }
+    | { readonly type: "saveCategory"; readonly category: Category }
+    | { readonly type: "deleteCategory"; readonly categoryId: string };
 
 /**
  * The overview as it will be once the server has the change.
@@ -32,5 +40,9 @@ export function applyChange(overview: DayOverview, change: Change): DayOverview 
             return withHabit(overview, change.habit);
         case "deleteHabit":
             return withoutHabit(overview, change.habitId);
+        case "saveCategory":
+            return withCategory(overview, change.category);
+        case "deleteCategory":
+            return withoutCategory(overview, change.categoryId);
     }
 }
