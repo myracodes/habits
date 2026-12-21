@@ -26,7 +26,8 @@ class DatabaseSchemaTest {
                 .query(String.class)
                 .list();
 
-        assertThat(tables).containsExactly("habits.check_in", "habits.flyway_schema_history", "habits.habit");
+        assertThat(tables).containsExactly(
+                "habits.category", "habits.check_in", "habits.flyway_schema_history", "habits.habit");
     }
 
 }

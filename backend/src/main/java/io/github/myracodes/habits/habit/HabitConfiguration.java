@@ -1,14 +1,18 @@
 package io.github.myracodes.habits.habit;
 
+import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresCategoryRepository;
 import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresCheckInRepository;
 import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresHabitRepository;
 import io.github.myracodes.habits.habit.application.CheckInHabitUseCase;
+import io.github.myracodes.habits.habit.application.DeleteCategoryUseCase;
 import io.github.myracodes.habits.habit.application.DeleteHabitUseCase;
 import io.github.myracodes.habits.habit.application.GetDayOverviewUseCase;
 import io.github.myracodes.habits.habit.application.GetHabitUseCase;
 import io.github.myracodes.habits.habit.application.GetHistoryUseCase;
+import io.github.myracodes.habits.habit.application.SaveCategoryUseCase;
 import io.github.myracodes.habits.habit.application.SaveHabitUseCase;
 import io.github.myracodes.habits.habit.application.UndoCheckInUseCase;
+import io.github.myracodes.habits.habit.application.port.CategoryRepository;
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import org.springframework.context.annotation.Bean;
@@ -30,6 +34,11 @@ public class HabitConfiguration {
     @Bean
     public CheckInRepository checkInRepository(JdbcClient jdbc) {
         return new PostgresCheckInRepository(jdbc);
+    }
+
+    @Bean
+    public CategoryRepository categoryRepository(JdbcClient jdbc) {
+        return new PostgresCategoryRepository(jdbc);
     }
 
     @Bean
@@ -58,8 +67,19 @@ public class HabitConfiguration {
     }
 
     @Bean
-    public GetDayOverviewUseCase getDayOverviewUseCase(HabitRepository habits, CheckInRepository checkIns) {
-        return new GetDayOverviewUseCase(habits, checkIns);
+    public GetDayOverviewUseCase getDayOverviewUseCase(
+            HabitRepository habits, CheckInRepository checkIns, CategoryRepository categories) {
+        return new GetDayOverviewUseCase(habits, checkIns, categories);
+    }
+
+    @Bean
+    public SaveCategoryUseCase saveCategoryUseCase(CategoryRepository categories) {
+        return new SaveCategoryUseCase(categories);
+    }
+
+    @Bean
+    public DeleteCategoryUseCase deleteCategoryUseCase(CategoryRepository categories) {
+        return new DeleteCategoryUseCase(categories);
     }
 
     @Bean

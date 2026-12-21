@@ -1,5 +1,6 @@
 package io.github.myracodes.habits.habit.adapter.in.web;
 
+import io.github.myracodes.habits.habit.application.CategoryNotFoundException;
 import io.github.myracodes.habits.habit.application.CheckInConflictException;
 import io.github.myracodes.habits.habit.application.HabitNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,11 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(HabitNotFoundException.class)
     public ProblemDetail habitNotFound(HabitNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(CategoryNotFoundException.class)
+    public ProblemDetail categoryNotFound(CategoryNotFoundException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 

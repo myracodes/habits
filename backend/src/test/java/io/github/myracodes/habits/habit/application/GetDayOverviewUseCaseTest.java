@@ -7,10 +7,13 @@ import static java.time.Month.NOVEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCategoryRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
 import io.github.myracodes.habits.habit.domain.Achievements;
 import io.github.myracodes.habits.habit.domain.Badge;
+import io.github.myracodes.habits.habit.domain.Category;
+import io.github.myracodes.habits.habit.domain.CategoryColour;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.Experience;
@@ -32,7 +35,8 @@ class GetDayOverviewUseCaseTest {
 
     private final InMemoryHabitRepository habits = new InMemoryHabitRepository();
     private final InMemoryCheckInRepository checkIns = new InMemoryCheckInRepository();
-    private final GetDayOverviewUseCase getDayOverview = new GetDayOverviewUseCase(habits, checkIns);
+    private final InMemoryCategoryRepository categories = new InMemoryCategoryRepository();
+    private final GetDayOverviewUseCase getDayOverview = new GetDayOverviewUseCase(habits, checkIns, categories);
     private final UserId user = new UserId(UUID.randomUUID());
 
     @Test
@@ -41,6 +45,18 @@ class GetDayOverviewUseCaseTest {
 
         assertThat(overview.habits()).isEmpty();
         assertThat(overview.experience()).isEqualTo(new Experience(0));
+        assertThat(overview.categories()).isEmpty();
+    }
+
+    @Test
+    void givesTheUsersCategoriesInTheirOrder() {
+        categories.save(Category.create(user, "Leisure", CategoryColour.ROSE, 1));
+        categories.save(Category.create(user, "Health", CategoryColour.MINT, 0));
+        categories.save(Category.create(new UserId(UUID.randomUUID()), "Work", CategoryColour.SKY, 0));
+
+        List<Category> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).categories();
+
+        assertThat(overview).extracting(Category::getName).containsExactly("Health", "Leisure");
     }
 
     @Test

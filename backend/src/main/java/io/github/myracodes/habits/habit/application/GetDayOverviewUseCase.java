@@ -1,8 +1,10 @@
 package io.github.myracodes.habits.habit.application;
 
+import io.github.myracodes.habits.habit.application.port.CategoryRepository;
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import io.github.myracodes.habits.habit.domain.Cadence;
+import io.github.myracodes.habits.habit.domain.Category;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInCount;
 import io.github.myracodes.habits.habit.domain.DateRange;
@@ -16,7 +18,8 @@ import java.util.List;
 
 /**
  * All the user's habits with their progress on a given day and what they achieved (streak, points, badges),
- * sorted by name, and the experience they earned: the data of the "Today" screen.
+ * sorted by name, the experience they earned, and their categories, in their order: the data of the
+ * "Today" screen, which groups the habits by category.
  *
  * <p>Habits not due that day are there too, with nothing to do: the app leaves them out of the day,
  * but their streaks, points and badges still count.
@@ -25,10 +28,12 @@ public class GetDayOverviewUseCase {
 
     private final HabitRepository habits;
     private final CheckInRepository checkIns;
+    private final CategoryRepository categories;
 
-    public GetDayOverviewUseCase(HabitRepository habits, CheckInRepository checkIns) {
+    public GetDayOverviewUseCase(HabitRepository habits, CheckInRepository checkIns, CategoryRepository categories) {
         this.habits = habits;
         this.checkIns = checkIns;
+        this.categories = categories;
     }
 
     public DayOverview overviewOn(UserId user, LocalDate day) {
@@ -46,7 +51,10 @@ public class GetDayOverviewUseCase {
                 })
                 .toList();
         int points = lines.stream().mapToInt(line -> line.achievements().points()).sum();
-        return new DayOverview(lines, new Experience(points));
+        List<Category> userCategories = categories.findAllOwnedBy(user).stream()
+                .sorted(Category.BY_POSITION)
+                .toList();
+        return new DayOverview(lines, new Experience(points), userCategories);
     }
 
     /**
