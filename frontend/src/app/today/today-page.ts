@@ -44,6 +44,9 @@ export class TodayPage {
     protected readonly followedHabits = computed(() =>
         (this.store.shownOverview()?.habits ?? []).filter(isFollowed),
     );
+    protected readonly hasArchives = computed(() =>
+        (this.store.overview()?.habits ?? []).some((habit) => !isFollowed(habit)),
+    );
     protected readonly shownHabits = computed(() => {
         const habits = this.followedHabits();
         return this.editing()

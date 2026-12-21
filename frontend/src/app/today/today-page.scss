@@ -74,6 +74,14 @@ h1 {
     align-items: center;
 }
 
+// Side by side: the habits keep the room.
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-m);
+    justify-content: center;
+}
+
 .legend-list {
     display: flex;
     flex-wrap: wrap;

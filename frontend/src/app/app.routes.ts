@@ -59,6 +59,10 @@ export const routes: Routes = [
                     import("./categories/categories-page").then((m) => m.CategoriesPage),
             },
             { path: "categories/new", loadComponent: categoryFormPage },
+            {
+                path: "archives",
+                loadComponent: () => import("./archives/archives-page").then((m) => m.ArchivesPage),
+            },
             { path: "categories/:categoryId", loadComponent: categoryFormPage },
         ],
     },

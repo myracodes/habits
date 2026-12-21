@@ -361,10 +361,31 @@ describe("TodayPage", () => {
             expect(text(fixture)).toContain("Read");
         });
 
-        it("leave no habit to follow when all are archived", async () => {
+        it("leave no habit to follow when all are archived, and lead to them", async () => {
             const fixture = await renderPageWith(archived(dailyHabit("Piano", 0, 1)));
 
-            expect(text(fixture)).toContain("Aucune habitude pour l'instant.");
+            expect(text(fixture)).toContain("Aucune habitude suivie pour l'instant.");
+            expect(text(fixture)).toContain("Créer une habitude");
+            expect(
+                fixture.nativeElement.querySelector("a[href='/archives']").textContent.trim(),
+            ).toBe("Habitudes archivées");
+        });
+
+        it("are not offered when there is none", async () => {
+            const fixture = await renderPageWith(dailyHabit("Read", 0, 1));
+
+            expect(fixture.nativeElement.querySelector("a[href='/archives']")).toBeNull();
+        });
+
+        it("are reached from under the habits", async () => {
+            const fixture = await renderPageWith(
+                archived(dailyHabit("Piano", 0, 1)),
+                dailyHabit("Read", 0, 1),
+            );
+
+            expect(
+                fixture.nativeElement.querySelector(".legend a[href='/archives']"),
+            ).not.toBeNull();
         });
 
         it("disappear at once when one is archived", async () => {

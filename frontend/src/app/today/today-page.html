@@ -127,12 +127,25 @@
                     }
                 </ul>
             }
-            <a class="text-button" routerLink="/categories">Gérer les catégories</a>
+            <div class="links">
+                <a class="text-button" routerLink="/categories">Gérer les catégories</a>
+                @if (hasArchives()) {
+                    <a class="text-button" routerLink="/archives">Habitudes archivées</a>
+                }
+            </div>
         </footer>
     } @else {
         <div class="message">
-            <p>Aucune habitude pour l'instant.</p>
-            <a class="button" routerLink="/habits/new">Créer ta première habitude</a>
+            @if (hasArchives()) {
+                <p>Aucune habitude suivie pour l'instant.</p>
+                <a class="button" routerLink="/habits/new">Créer une habitude</a>
+            } @else {
+                <p>Aucune habitude pour l'instant.</p>
+                <a class="button" routerLink="/habits/new">Créer ta première habitude</a>
+            }
+            @if (hasArchives()) {
+                <a class="text-button" routerLink="/archives">Habitudes archivées</a>
+            }
         </div>
     }
 } @else if (store.shownRefreshState() === "failed") {

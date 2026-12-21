@@ -1,0 +1,51 @@
+<header class="page-header">
+    <a class="text-button" routerLink="/">Retour</a>
+</header>
+
+<section class="card archives" aria-labelledby="archives-title">
+    <!-- In the card, like the categories: a page this small needs no big title. -->
+    <h1 id="archives-title">Habitudes archivées</h1>
+    @switch (view()) {
+        @case ("loading") {
+            <p class="note appear-late" role="status">Chargement…</p>
+        }
+        @case ("failed") {
+            <div class="note" role="alert">
+                <p>Le serveur est injoignable.</p>
+                <button class="text-button" type="button" (click)="store.refresh()">
+                    Réessayer
+                </button>
+            </div>
+        }
+        @default {
+            <p class="note">
+                Une habitude archivée n'est plus suivie, et garde son historique, ses points et ses
+                badges. Réactivée, elle repart avec une nouvelle série.
+            </p>
+            @if (rows().length > 0) {
+                <ul class="archive-list">
+                    @for (row of rows(); track row.habit.id) {
+                        <li class="archived">
+                            <span class="text">
+                                <span class="name">{{ row.habit.name }}</span>
+                                <span class="day">{{ row.archived }}</span>
+                            </span>
+                            <button
+                                class="button"
+                                type="button"
+                                [attr.aria-label]="'Réactiver ' + row.habit.name"
+                                (click)="restore(row.habit)"
+                            >
+                                Réactiver
+                            </button>
+                        </li>
+                    }
+                </ul>
+            } @else {
+                <p class="note">Aucune habitude archivée.</p>
+            }
+        }
+    }
+    <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
+    <p class="note" role="status">{{ restored() }}</p>
+</section>

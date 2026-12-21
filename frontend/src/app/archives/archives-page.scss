@@ -1,0 +1,65 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+.archives {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    padding: var(--space-m);
+}
+
+// Like the title of the forms.
+h1 {
+    font-size: 1.25rem;
+}
+
+.archive-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// The habit and its day, then the button that restores it; a thin line between two habits.
+.archived {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    min-height: var(--tap-size);
+    padding-block: var(--space-xs);
+
+    & + & {
+        border-top: 1px solid var(--color-line);
+    }
+}
+
+.text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.day,
+.note {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.button {
+    flex-shrink: 0;
+}
+
+// Empty until a habit is restored: it takes no room.
+.note[role="status"]:empty {
+    display: none;
+}
