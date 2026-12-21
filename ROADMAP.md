@@ -42,6 +42,8 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10g-2 | The category of a habit, in the API: one at most; deleting a category keeps its habits, in none | ✅ |
 | 10g-3 | Categories in the app: a page to create, rename, recolour, order and delete them | ✅ |
 | 10g-4 | Categories on Today: chosen in the habit form, a coloured edge on each row, habits grouped by category, a legend | ✅ |
+| 10h-1 | Archived habits, in the API: archived after a day and restored, history up to that day, points and badges kept | ✅ |
+| 10h-2 | Archived habits, in the app: archived from the form, hidden from Today, a page to restore them, dashboards up to the archive | ✅ |
 | 11 | Backups | ❔ |
 | 12 | Reminders | ⬜ |
 | 13 | CV showcase: final polish | ⬜ |
@@ -67,7 +69,7 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] Clearer weekday picker in the habit form: a chosen day and a day not chosen look clearly different, and the days chosen are written under them
 - [x] Check in on another day than today: arrows on Today, like in the dashboards, to the days before (a check-in forgotten) and after (in advance, e.g. vitamins taken on Saturday for Sunday)
 - [x] Categories made by the user, e.g. Leisure or Health: one per habit, habits grouped by category
-- [ ] Archive a habit without losing its history
+- [x] Archive a habit without losing its history
 - [ ] Icon or colour per habit
 
 ### Look

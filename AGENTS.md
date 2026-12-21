@@ -58,6 +58,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 ## REST API
 
 - Writes use `PUT` on a client-generated id (create or update), so they are idempotent. `DELETE` answers 204, even when there was nothing to delete.
+- A state of a resource that can be set and taken away is a sub-resource: `PUT /api/habits/{id}/archive` archives a habit, `DELETE` on the same address restores it.
 - Request and response bodies are records in `adapter/in/web` (DTOs), converted with `from(...)` and `toDomain()`. Domain objects are never serialised directly.
 - DTOs only check that fields are present (`@NotNull`, `@Valid`). Business rules stay in the domain.
 - A field added to a request is optional, with a default, as long as an older app may send requests without it: the app on the phone updates later than the API, and its outbox may hold changes saved before (e.g. a frequency without `days` is due every day).
@@ -131,7 +132,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 
 ```
 frontend/src/app
-├── <feature>/      a screen and its components, e.g. today/, week/, month/, year/, habit-form/, categories/, badges/, account/
+├── <feature>/      a screen and its components, e.g. today/, week/, month/, year/, habit-form/, categories/, archives/, badges/, account/
 ├── auth/           sign-in: the Auth port and its adapters, the sign-in page, the guards, the token interceptor
 ├── habits/         the data: JSON shapes (interfaces), API calls, stores and outbox, rules for the phone
 │   └── testing.ts  test data shared by the tests, never imported by the app
@@ -173,6 +174,7 @@ frontend/src/app
 - Mobile first: one column, main actions at full width. Drawn controls (fields, buttons) are 36px high (`--control-height`), the main action of a form 44px (`--control-height-large`): the page stays light. What is tapped without a drawn box (a habit row, an arrow, an undo, a text button) keeps 44px (`--tap-size`), the size Apple recommends.
 - Today is compact, to show about 10 habits on an iPhone without scrolling: the day as title next to four icon buttons (level and badges, edit, new habit, account), then one card for the habits, a row of 52px each with a thin line between them. A row says only what is needed: its count ("2/3"), its streak, and for a weekly or monthly habit its period and the days left ("cette semaine · 5 j restants"). It lists only the habits due that day ("Rien de prévu aujourd'hui." when none is); in edit mode, it lists them all, with their days ("lun., mer., ven.").
 - Under its title, Today has arrows to the days before and after ("‹ Aujourd'hui ›"), to check in a forgotten day or in advance; away from today, "Revenir à aujourd'hui" takes the place of the name. `HabitStore` keeps today for the other pages (`day`, `overview`) and gives Today the day shown (`shownDay`, `shownOverview`): another day comes from the server, kept in memory only, with the outbox's changes applied. Opening Today, or coming back to today, asks for today again: a check-in on another day can change its streaks.
+- A habit can be archived from its form, without a question: it is no longer followed after that day (`archivedOn`), and keeps its history, points and badges. Today never shows it; the dashboards show it up to that day, like the server (`Habit.historyDuring`, `withCurrentPeriods`); it cannot be checked in (409). The archives page (`/archives`, from the link under Today) restores it: its streak starts again.
 - Categories are made by the user on their own page (`/categories`, from the link under Today): a name, one of 8 pastels, a place. On Today, habits are grouped in the order of the categories, those without one last; a row has a pill of its category's colour on its side, and a legend under the list says what the colours mean. Screen readers hear the category's name in each row instead. A colour is given with `data-colour` (e.g. `data-colour="MINT"`), which sets `--category-colour` (`styles.scss`).
 - Animations are short and decorative: what they mean is also given in text for screen readers, and they stop when the phone asks for reduced motion (`prefers-reduced-motion`). No vibration (the user's choice).
 - Accessible colours: WCAG AAA contrast, at least 7:1 for text on the background, the surface, the pastel buttons and the background tinted by its coloured blobs. Check new colours before adding them.
