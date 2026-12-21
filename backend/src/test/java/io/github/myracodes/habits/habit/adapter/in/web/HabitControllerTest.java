@@ -166,6 +166,45 @@ class HabitControllerTest {
     }
 
     @Test
+    void storesTheCategoryOfAHabit() {
+        UUID categoryId = putCategory(user, "Health");
+        UUID habitId = UUID.randomUUID();
+
+        assertThat(putHabit(user, habitId, """
+                {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY"}, "categoryId": "%s"}
+                """.formatted(categoryId)))
+                .hasStatusOk();
+
+        assertThat(getHabit(user, habitId)).bodyJson().extractingPath("$.categoryId").isEqualTo(categoryId.toString());
+    }
+
+    @Test
+    void aHabitSentWithoutCategoryIsInNone() {
+        UUID categoryId = putCategory(user, "Health");
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY"}, "categoryId": "%s"}
+                """.formatted(categoryId));
+
+        putHabit(user, habitId, """
+                {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+
+        assertThat(getHabit(user, habitId)).bodyJson().extractingPath("$.categoryId").isNull();
+    }
+
+    @Test
+    void answersNotFoundForAnotherUsersCategory() {
+        UUID theirCategory = putCategory(otherUser, "Health");
+
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY"}, "categoryId": "%s"}
+                """.formatted(theirCategory)))
+                .hasStatus(HttpStatus.NOT_FOUND)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    @Test
     void rejectsABlankNameWithTheDomainMessage() {
         assertThat(putHabit(user, UUID.randomUUID(), """
                 {"name": "  ", "frequency": {"times": 1, "cadence": "DAILY"}}
@@ -230,6 +269,18 @@ class HabitControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json)
                 .exchange();
+    }
+
+    private UUID putCategory(SignedInUser owner, String name) {
+        UUID categoryId = UUID.randomUUID();
+        assertThat(mvc.put().uri("/api/categories/{categoryId}", categoryId)
+                .with(owner)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name": "%s", "colour": "MINT", "position": 0}
+                        """.formatted(name)))
+                .hasStatusOk();
+        return categoryId;
     }
 
     private MvcTestResult getHabit(SignedInUser sender, UUID habitId) {

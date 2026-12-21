@@ -82,6 +82,31 @@ class HabitTest {
     }
 
     @Test
+    void isInNoCategoryAtFirst() {
+        Habit habit = Habit.create(owner, "Piano", Frequency.daily(1));
+
+        assertThat(habit.getCategoryId()).isEmpty();
+    }
+
+    @Test
+    void canBePutInACategoryMovedAndTakenOut() {
+        Habit habit = Habit.create(owner, "Piano", Frequency.daily(1));
+        CategoryId leisure = CategoryId.newId();
+        CategoryId music = CategoryId.newId();
+
+        habit.putIn(leisure);
+        assertThat(habit.isIn(leisure)).isTrue();
+
+        habit.putIn(music);
+        assertThat(habit.getCategoryId()).contains(music);
+        assertThat(habit.isIn(leisure)).isFalse();
+
+        habit.takeOutOfCategory();
+        assertThat(habit.getCategoryId()).isEmpty();
+        assertThat(habit.isIn(music)).isFalse();
+    }
+
+    @Test
     void dailyProgressOnlyCountsTheGivenDay() {
         Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
         CheckIn morning = checkIn(water, SATURDAY);

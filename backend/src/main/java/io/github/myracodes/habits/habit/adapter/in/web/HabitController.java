@@ -51,7 +51,8 @@ public class HabitController {
             @AuthenticationPrincipal UserId user,
             @PathVariable UUID habitId,
             @Valid @RequestBody SaveHabitRequest request) {
-        Habit habit = saveHabit.save(user, new HabitId(habitId), request.name(), request.frequency().toDomain());
+        Habit habit = saveHabit.save(
+                user, new HabitId(habitId), request.name(), request.frequency().toDomain(), request.category());
         return HabitResponse.from(habit);
     }
 

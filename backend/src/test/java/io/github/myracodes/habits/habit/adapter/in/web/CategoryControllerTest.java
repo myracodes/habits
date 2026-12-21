@@ -120,6 +120,45 @@ class CategoryControllerTest {
     }
 
     @Test
+    void deletingACategoryKeepsItsHabitsInNone() {
+        UUID categoryId = UUID.randomUUID();
+        putCategory(user, categoryId, """
+                {"name": "Health", "colour": "MINT", "position": 0}
+                """);
+        UUID habitId = UUID.randomUUID();
+        assertThat(mvc.put().uri("/api/habits/{habitId}", habitId)
+                .with(user)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY"}, "categoryId": "%s"}
+                        """.formatted(categoryId)))
+                .hasStatusOk();
+
+        assertThat(mvc.delete().uri("/api/categories/{categoryId}", categoryId).with(user))
+                .hasStatus(HttpStatus.NO_CONTENT);
+
+        assertThat(overviewOf(user)).bodyJson().extractingPath("$.habits[0].categoryId").isNull();
+    }
+
+    @Test
+    void theDayOverviewGivesTheCategoryOfEachHabit() {
+        UUID categoryId = UUID.randomUUID();
+        putCategory(user, categoryId, """
+                {"name": "Health", "colour": "MINT", "position": 0}
+                """);
+        assertThat(mvc.put().uri("/api/habits/{habitId}", UUID.randomUUID())
+                .with(user)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY"}, "categoryId": "%s"}
+                        """.formatted(categoryId)))
+                .hasStatusOk();
+
+        assertThat(overviewOf(user)).bodyJson().extractingPath("$.habits[0].categoryId")
+                .isEqualTo(categoryId.toString());
+    }
+
+    @Test
     void rejectsABlankNameWithTheDomainMessage() {
         assertThat(putCategory(user, UUID.randomUUID(), """
                 {"name": " ", "colour": "MINT", "position": 0}

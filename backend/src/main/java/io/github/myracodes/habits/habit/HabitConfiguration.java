@@ -47,8 +47,8 @@ public class HabitConfiguration {
     }
 
     @Bean
-    public SaveHabitUseCase saveHabitUseCase(HabitRepository habits) {
-        return new SaveHabitUseCase(habits);
+    public SaveHabitUseCase saveHabitUseCase(HabitRepository habits, CategoryRepository categories) {
+        return new SaveHabitUseCase(habits, categories);
     }
 
     @Bean
@@ -78,8 +78,8 @@ public class HabitConfiguration {
     }
 
     @Bean
-    public DeleteCategoryUseCase deleteCategoryUseCase(CategoryRepository categories) {
-        return new DeleteCategoryUseCase(categories);
+    public DeleteCategoryUseCase deleteCategoryUseCase(CategoryRepository categories, HabitRepository habits) {
+        return new DeleteCategoryUseCase(categories, habits);
     }
 
     @Bean

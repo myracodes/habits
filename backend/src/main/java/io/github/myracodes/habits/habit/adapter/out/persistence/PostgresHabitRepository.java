@@ -2,12 +2,14 @@ package io.github.myracodes.habits.habit.adapter.out.persistence;
 
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import io.github.myracodes.habits.habit.domain.Cadence;
+import io.github.myracodes.habits.habit.domain.CategoryId;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.DayOfWeek;
 import java.util.Arrays;
 import java.util.List;
@@ -29,7 +31,8 @@ public class PostgresHabitRepository implements HabitRepository {
         this.jdbc = jdbc;
     }
 
-    private static final String COLUMNS = "id, owner_id, name, frequency_times, frequency_cadence, frequency_days";
+    private static final String COLUMNS =
+            "id, owner_id, name, frequency_times, frequency_cadence, frequency_days, category_id";
 
     @Override
     public Optional<Habit> findById(HabitId id) {
@@ -55,13 +58,14 @@ public class PostgresHabitRepository implements HabitRepository {
     @Override
     public void save(Habit habit) {
         jdbc.sql("""
-                INSERT INTO habit (id, owner_id, name, frequency_times, frequency_cadence, frequency_days)
-                VALUES (:id, :ownerId, :name, :times, :cadence, :days)
+                INSERT INTO habit (id, owner_id, name, frequency_times, frequency_cadence, frequency_days, category_id)
+                VALUES (:id, :ownerId, :name, :times, :cadence, :days, :categoryId)
                 ON CONFLICT (id) DO UPDATE
                 SET name = EXCLUDED.name,
                     frequency_times = EXCLUDED.frequency_times,
                     frequency_cadence = EXCLUDED.frequency_cadence,
-                    frequency_days = EXCLUDED.frequency_days
+                    frequency_days = EXCLUDED.frequency_days,
+                    category_id = EXCLUDED.category_id
                 WHERE habit.owner_id = EXCLUDED.owner_id
                 """)
                 .param("id", habit.getId().value())
@@ -71,6 +75,8 @@ public class PostgresHabitRepository implements HabitRepository {
                 .param("cadence", habit.getFrequency().cadence().name())
                 // A Java array becomes a PostgreSQL array: {MONDAY,SUNDAY}.
                 .param("days", habit.getFrequency().days().stream().map(DayOfWeek::name).toArray(String[]::new))
+                // Its SQL type given, as null has none: PostgreSQL could not tell what this null is.
+                .param("categoryId", habit.getCategoryId().map(CategoryId::value).orElse(null), Types.OTHER)
                 .update();
     }
 
@@ -89,11 +95,16 @@ public class PostgresHabitRepository implements HabitRepository {
                 row.getInt("frequency_times"),
                 Cadence.valueOf(row.getString("frequency_cadence")),
                 days);
-        return new Habit(
+        Habit habit = new Habit(
                 new HabitId(row.getObject("id", UUID.class)),
                 new UserId(row.getObject("owner_id", UUID.class)),
                 row.getString("name"),
                 frequency);
+        UUID categoryId = row.getObject("category_id", UUID.class);
+        if (categoryId != null) {
+            habit.putIn(new CategoryId(categoryId));
+        }
+        return habit;
     }
 
 }

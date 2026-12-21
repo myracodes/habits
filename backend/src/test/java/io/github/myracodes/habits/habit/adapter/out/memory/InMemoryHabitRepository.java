@@ -48,7 +48,9 @@ public class InMemoryHabitRepository implements HabitRepository {
     }
 
     private static Habit copyOf(Habit habit) {
-        return new Habit(habit.getId(), habit.getOwnerId(), habit.getName(), habit.getFrequency());
+        Habit copy = new Habit(habit.getId(), habit.getOwnerId(), habit.getName(), habit.getFrequency());
+        habit.getCategoryId().ifPresent(copy::putIn);
+        return copy;
     }
 
 }

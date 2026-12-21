@@ -14,8 +14,10 @@ import java.util.stream.Stream;
 /**
  * Something a user wants to do regularly, e.g. "Piano" once a day.
  *
- * <p>A habit is an entity: it keeps its identity when its name or frequency changes,
+ * <p>A habit is an entity: it keeps its identity when its name, frequency or category changes,
  * so two habits are equal when they have the same id. It always belongs to the same user.
+ *
+ * <p>It may be in one {@link Category} of its owner, or in none.
  */
 public class Habit {
 
@@ -29,6 +31,8 @@ public class Habit {
     private final UserId ownerId;
     private String name;
     private Frequency frequency;
+    // Null when the habit is in no category: getCategoryId() says it with an Optional.
+    private CategoryId categoryId;
 
     public Habit(HabitId id, UserId ownerId, String name, Frequency frequency) {
         this.id = Objects.requireNonNull(id, "id must not be null");
@@ -68,6 +72,24 @@ public class Habit {
 
     public void changeFrequency(Frequency newFrequency) {
         this.frequency = Objects.requireNonNull(newFrequency, "newFrequency must not be null");
+    }
+
+    /** The category the habit is in: empty when it is in none. */
+    public Optional<CategoryId> getCategoryId() {
+        return Optional.ofNullable(categoryId);
+    }
+
+    public boolean isIn(CategoryId category) {
+        return category.equals(categoryId);
+    }
+
+    /** Puts the habit in that category, out of the one it was in, if any. */
+    public void putIn(CategoryId category) {
+        this.categoryId = Objects.requireNonNull(category, "category must not be null");
+    }
+
+    public void takeOutOfCategory() {
+        this.categoryId = null;
     }
 
     /**
@@ -241,7 +263,7 @@ public class Habit {
     @Override
     public String toString() {
         return "Habit[id=" + id.value() + ", ownerId=" + ownerId.value() + ", name=" + name
-                + ", frequency=" + frequency + "]";
+                + ", frequency=" + frequency + ", categoryId=" + getCategoryId().map(CategoryId::value) + "]";
     }
 
 }

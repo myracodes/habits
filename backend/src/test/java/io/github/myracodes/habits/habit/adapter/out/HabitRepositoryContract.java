@@ -3,8 +3,11 @@ package io.github.myracodes.habits.habit.adapter.out;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
+import io.github.myracodes.habits.habit.application.port.CategoryRepository;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import io.github.myracodes.habits.habit.domain.Cadence;
+import io.github.myracodes.habits.habit.domain.Category;
+import io.github.myracodes.habits.habit.domain.CategoryColour;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
@@ -30,6 +33,9 @@ public abstract class HabitRepositoryContract {
     private final UserId otherUser = new UserId(UUID.randomUUID());
 
     protected abstract HabitRepository habits();
+
+    /** Where the categories of the habits are: in PostgreSQL, a habit's category must exist. */
+    protected abstract CategoryRepository categories();
 
     @Test
     void findsASavedHabitById() {
@@ -83,6 +89,33 @@ public abstract class HabitRepositoryContract {
         habits().save(habit);
 
         assertThat(habits().findById(habit.getId()).orElseThrow().getName()).isEqualTo(longestName);
+    }
+
+    @Test
+    void storesTheCategoryOfAHabit() {
+        Habit habit = Habit.create(owner, "Vitamins", Frequency.daily(1));
+        Category health = savedCategory("Health");
+        habit.putIn(health.getId());
+
+        habits().save(habit);
+
+        assertThat(habits().findById(habit.getId()).orElseThrow().getCategoryId()).contains(health.getId());
+    }
+
+    @Test
+    void savingAgainMovesTheHabitToAnotherCategoryOrToNone() {
+        Habit habit = Habit.create(owner, "Piano", Frequency.daily(1));
+        habit.putIn(savedCategory("Leisure").getId());
+        habits().save(habit);
+
+        Category music = savedCategory("Music");
+        habit.putIn(music.getId());
+        habits().save(habit);
+        assertThat(habits().findById(habit.getId()).orElseThrow().getCategoryId()).contains(music.getId());
+
+        habit.takeOutOfCategory();
+        habits().save(habit);
+        assertThat(habits().findById(habit.getId()).orElseThrow().getCategoryId()).isEmpty();
     }
 
     @Test
@@ -157,6 +190,12 @@ public abstract class HabitRepositoryContract {
     @Test
     void deletingAnUnknownHabitDoesNothing() {
         assertThatCode(() -> habits().deleteById(HabitId.newId())).doesNotThrowAnyException();
+    }
+
+    private Category savedCategory(String name) {
+        Category category = Category.create(owner, name, CategoryColour.MINT, 0);
+        categories().save(category);
+        return category;
     }
 
 }
