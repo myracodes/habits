@@ -2,6 +2,7 @@ import { DOCUMENT } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { byCategory } from "../habits/categories";
+import { isFollowed } from "../habits/day-overview";
 import { isDueOn } from "../habits/frequency";
 import { relativeDayLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
@@ -39,8 +40,12 @@ export class TodayPage {
     });
     protected readonly editing = signal(false);
     /** The habits due today; all of them while editing, to change any. */
+    /** The habits followed on the day shown: archived ones are not. */
+    protected readonly followedHabits = computed(() =>
+        (this.store.shownOverview()?.habits ?? []).filter(isFollowed),
+    );
     protected readonly shownHabits = computed(() => {
-        const habits = this.store.shownOverview()?.habits ?? [];
+        const habits = this.followedHabits();
         return this.editing()
             ? habits
             : habits.filter(({ frequency }) => isDueOn(frequency, this.store.shownDay()));

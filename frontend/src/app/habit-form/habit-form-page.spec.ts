@@ -137,6 +137,7 @@ describe("HabitFormPage", () => {
             expect(field<HTMLInputElement>(fixture, ".times").value).toBe("1");
             expect(field<HTMLSelectElement>(fixture, "select").value).toBe("DAILY");
             expect(text(fixture)).not.toContain("Supprimer l'habitude");
+            expect(text(fixture)).not.toContain("Archiver l'habitude");
         });
 
         it("names the fields with a placeholder on screen, and in words for screen readers", async () => {
@@ -315,6 +316,24 @@ describe("HabitFormPage", () => {
             );
             expect(router.navigateByUrl).toHaveBeenCalledWith("/");
             backend.expectOne({ method: "DELETE", url: `/api/habits/${water.id}` });
+        });
+
+        it("archives the habit on the phone's day without asking, then goes back to today", async () => {
+            vi.spyOn(window, "confirm");
+            const fixture = await renderFormOf(water);
+
+            [...fixture.nativeElement.querySelectorAll("button.text-button")]
+                .find((button: HTMLElement) => button.textContent!.includes("Archiver"))
+                .click();
+            await settle();
+
+            expect(window.confirm).not.toHaveBeenCalled();
+            expect(router.navigateByUrl).toHaveBeenCalledWith("/");
+            const request = backend.expectOne({
+                method: "PUT",
+                url: `/api/habits/${water.id}/archive`,
+            });
+            expect(request.request.body).toEqual({ day: TEST_DAY });
         });
 
         it("keeps the habit when the deletion is not confirmed", async () => {

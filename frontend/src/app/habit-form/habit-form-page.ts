@@ -139,6 +139,16 @@ export class HabitFormPage implements OnInit {
         days.markAsTouched();
     }
 
+    /** No question asked: an archived habit is restored from the archives page, its history intact. */
+    protected async archive(): Promise<void> {
+        const habitId = this.habitId();
+        if (habitId === undefined) {
+            return;
+        }
+        await this.router.navigateByUrl("/");
+        this.store.archiveHabit(habitId);
+    }
+
     protected async delete(): Promise<void> {
         const habitId = this.habitId();
         if (

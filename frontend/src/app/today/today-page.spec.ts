@@ -6,6 +6,7 @@ import { provideRouter } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
 import { Category, DayOverview, HabitProgress } from "../habits/habit";
+import { HabitStore } from "../habits/habit-store";
 import { dailyHabit, dueOn, settle, TEST_DAY } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
@@ -341,6 +342,40 @@ describe("TodayPage", () => {
             expect(text(fixture)).toContain("Rien de prévu aujourd'hui.");
             expect(text(fixture)).not.toContain("Créer ta première habitude");
             expect(fixture.nativeElement.querySelector("header button.edit")).not.toBeNull();
+        });
+    });
+
+    describe("archived habits", () => {
+        const archived = (habit: HabitProgress) => ({ ...habit, archivedOn: "2026-12-10" });
+
+        it("are not shown, even while editing", async () => {
+            const fixture = await renderPageWith(
+                archived(dailyHabit("Piano", 0, 1)),
+                dailyHabit("Read", 0, 1),
+            );
+
+            expect(text(fixture)).not.toContain("Piano");
+            click(fixture, "header button.edit");
+            await update(fixture);
+            expect(text(fixture)).not.toContain("Piano");
+            expect(text(fixture)).toContain("Read");
+        });
+
+        it("leave no habit to follow when all are archived", async () => {
+            const fixture = await renderPageWith(archived(dailyHabit("Piano", 0, 1)));
+
+            expect(text(fixture)).toContain("Aucune habitude pour l'instant.");
+        });
+
+        it("disappear at once when one is archived", async () => {
+            const piano = dailyHabit("Piano", 0, 1);
+            const fixture = await renderPageWith(piano);
+
+            TestBed.inject(HabitStore).archiveHabit(piano.id);
+            await update(fixture);
+
+            expect(text(fixture)).not.toContain("Piano");
+            backend.expectOne({ method: "PUT", url: `/api/habits/${piano.id}/archive` });
         });
     });
 

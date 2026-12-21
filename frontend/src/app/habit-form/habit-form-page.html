@@ -112,6 +112,10 @@
                 {{ habitForm().submitting() ? "Enregistrement…" : "Enregistrer" }}
             </button>
             @if (habitId()) {
+                <!-- Archived, it keeps its history: the gentler way to stop a habit, first. -->
+                <button class="text-button" type="button" (click)="archive()">
+                    Archiver l'habitude
+                </button>
                 <button class="text-button danger" type="button" (click)="delete()">
                     Supprimer l'habitude
                 </button>

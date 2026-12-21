@@ -94,8 +94,8 @@
     </div>
 }
 
-@if (store.shownOverview(); as overview) {
-    @if (overview.habits.length > 0) {
+@if (store.shownOverview()) {
+    @if (followedHabits().length > 0) {
         @if (shownHabits().length > 0) {
             <!-- One card for every habit: a thin line between them takes less room than gaps. -->
             <ul class="card habit-list">
