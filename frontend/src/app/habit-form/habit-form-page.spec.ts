@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
-import { DayOverview, HabitProgress } from "../habits/habit";
+import { Category, DayOverview, HabitProgress } from "../habits/habit";
 import { EVERY_DAY } from "../habits/frequency";
 import { HabitStore } from "../habits/habit-store";
 import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
@@ -367,6 +367,110 @@ describe("HabitFormPage", () => {
             await answer(fixture, dayOverview(TEST_DAY, []));
 
             expect(text(fixture)).toContain("Cette habitude n'a pas pu être chargée.");
+        });
+    });
+
+    describe("its category", () => {
+        const health: Category = {
+            id: crypto.randomUUID(),
+            name: "Health",
+            colour: "MINT",
+            position: 0,
+        };
+        const leisure: Category = {
+            id: crypto.randomUUID(),
+            name: "Leisure",
+            colour: "ROSE",
+            position: 1,
+        };
+
+        /** The categories known on the phone, before the form opens. */
+        async function knowCategories(habits: HabitProgress[]): Promise<void> {
+            const refreshed = TestBed.inject(HabitStore).refresh();
+            backend.expectOne(dayUrl).flush(dayOverview(TEST_DAY, habits, [health, leisure]));
+            await refreshed;
+        }
+
+        function categoryPicker(fixture: ComponentFixture<HabitFormPage>) {
+            return fixture.nativeElement.querySelector(
+                "#habit-category",
+            ) as HTMLSelectElement | null;
+        }
+
+        function savedCategory(habitId?: string): string | null {
+            const request = backend.expectOne(
+                ({ method, url }) =>
+                    method === "PUT" && url.startsWith(`/api/habits/${habitId ?? ""}`),
+            );
+            return request.request.body.categoryId;
+        }
+
+        it("is not asked while the user has no category", async () => {
+            const fixture = await renderFormOf(water);
+
+            expect(categoryPicker(fixture)).toBeNull();
+        });
+
+        it("is chosen among the categories, in their order, or none", async () => {
+            await knowCategories([]);
+            const fixture = await renderNewHabitForm();
+
+            const picker = categoryPicker(fixture)!;
+            expect([...picker.options].map(({ text }) => text)).toEqual([
+                "Sans catégorie",
+                "Health",
+                "Leisure",
+            ]);
+            expect(picker.value).toBe("");
+            expect(
+                fixture.nativeElement.querySelector("label[for=habit-category]").textContent,
+            ).toBe("Catégorie");
+        });
+
+        it("puts a new habit in the category chosen", async () => {
+            await knowCategories([]);
+            const fixture = await renderNewHabitForm();
+            type(fixture, "#habit-name", "Sing");
+            type(fixture, "#habit-category", leisure.id);
+
+            await submit(fixture);
+
+            expect(savedCategory()).toBe(leisure.id);
+        });
+
+        it("shows the category of the habit, and keeps it when something else changes", async () => {
+            await knowCategories([{ ...water, categoryId: health.id }]);
+            const fixture = await openFormOf(water.id);
+            expect(categoryPicker(fixture)!.value).toBe(health.id);
+            type(fixture, ".times", "8");
+
+            await submit(fixture);
+
+            expect(savedCategory(water.id)).toBe(health.id);
+        });
+
+        it("takes the habit out of its category", async () => {
+            await knowCategories([{ ...water, categoryId: health.id }]);
+            const fixture = await openFormOf(water.id);
+            type(fixture, "#habit-category", "");
+
+            await submit(fixture);
+
+            expect(savedCategory(water.id)).toBeNull();
+        });
+
+        it("forgets a category deleted while the form is open", async () => {
+            await knowCategories([{ ...water, categoryId: health.id }]);
+            const fixture = await openFormOf(water.id);
+            TestBed.inject(HabitStore).deleteCategory(health.id);
+            backend
+                .expectOne({ method: "DELETE", url: `/api/categories/${health.id}` })
+                .flush(null);
+            await update(fixture);
+
+            await submit(fixture);
+
+            expect(savedCategory(water.id)).toBeNull();
         });
     });
 });

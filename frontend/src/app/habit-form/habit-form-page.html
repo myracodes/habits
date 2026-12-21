@@ -94,6 +94,19 @@
             </fieldset>
         }
 
+        @if (store.categories().length > 0) {
+            <div class="field">
+                <!-- "Sans catégorie" or the name of the category says what it is on screen. -->
+                <label class="visually-hidden" for="habit-category">Catégorie</label>
+                <select id="habit-category" [formField]="habitForm.categoryId">
+                    <option value="">Sans catégorie</option>
+                    @for (category of store.categories(); track category.id) {
+                        <option [value]="category.id">{{ category.name }}</option>
+                    }
+                </select>
+            </div>
+        }
+
         <div class="actions">
             <button class="button primary" type="submit" [disabled]="habitForm().submitting()">
                 {{ habitForm().submitting() ? "Enregistrement…" : "Enregistrer" }}

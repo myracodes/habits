@@ -21,9 +21,18 @@ interface HabitFormModel {
     cadence: Cadence;
     /** The days a daily habit is due, from Monday to Sunday. */
     days: readonly DayOfWeek[];
+    /** The id of its category; empty for none, the value of a select's first option. */
+    categoryId: string;
 }
 
-const NEW_HABIT: HabitFormModel = { name: "", times: 1, cadence: "DAILY", days: EVERY_DAY };
+const NO_CATEGORY = "";
+const NEW_HABIT: HabitFormModel = {
+    name: "",
+    times: 1,
+    cadence: "DAILY",
+    days: EVERY_DAY,
+    categoryId: NO_CATEGORY,
+};
 
 /** The same limit as the backend (Habit.MAX_NAME_LENGTH). */
 const MAX_NAME_LENGTH = 100;
@@ -145,17 +154,25 @@ export class HabitFormPage implements OnInit {
 
     /** Saved on the phone and shown at once; the outbox sends it to the server. */
     private async save(): Promise<void> {
-        const { name, times, cadence, days } = this.model();
+        const { name, times, cadence, days, categoryId } = this.model();
         this.store.saveHabit({
             id: this.habitId() ?? this.newHabitId,
             name: name.trim(),
             // A weekly or monthly habit is due every day: the days chosen before no longer apply.
             frequency: { times, cadence, days: cadence === "DAILY" ? days : EVERY_DAY },
+            // Deleted meanwhile, e.g. on another device: the server would refuse it.
+            categoryId: this.store.category(categoryId) === undefined ? null : categoryId,
         });
         await this.router.navigateByUrl("/");
     }
 }
 
-function toFormModel({ name, frequency }: Habit): HabitFormModel {
-    return { name, times: frequency.times, cadence: frequency.cadence, days: daysOf(frequency) };
+function toFormModel({ name, frequency, categoryId }: Habit): HabitFormModel {
+    return {
+        name,
+        times: frequency.times,
+        cadence: frequency.cadence,
+        days: daysOf(frequency),
+        categoryId: categoryId ?? NO_CATEGORY,
+    };
 }
