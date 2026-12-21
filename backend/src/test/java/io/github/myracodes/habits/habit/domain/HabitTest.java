@@ -426,6 +426,90 @@ class HabitTest {
     }
 
     @Test
+    void isFollowedAtFirst() {
+        Habit habit = Habit.create(owner, "Piano", Frequency.daily(1));
+
+        assertThat(habit.isArchived()).isFalse();
+        assertThat(habit.getArchivedOn()).isEmpty();
+    }
+
+    @Test
+    void canBeArchivedThenRestored() {
+        Habit habit = Habit.create(owner, "Piano", Frequency.daily(1));
+
+        habit.archive(SATURDAY);
+        assertThat(habit.isArchived()).isTrue();
+        assertThat(habit.getArchivedOn()).contains(SATURDAY);
+
+        habit.restore();
+        assertThat(habit.isArchived()).isFalse();
+        assertThat(habit.getArchivedOn()).isEmpty();
+    }
+
+    @Test
+    void archivingAgainKeepsTheFirstDay() {
+        Habit habit = Habit.create(owner, "Piano", Frequency.daily(1));
+        habit.archive(MONDAY);
+
+        habit.archive(SATURDAY);
+
+        assertThat(habit.getArchivedOn()).contains(MONDAY);
+    }
+
+    @Test
+    void historyStopsOnTheDayTheHabitWasArchived() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        LocalDate wednesday = MONDAY.plusDays(2);
+        // Checked in on Wednesday, then archived: Thursday and later were not followed.
+        piano.archive(wednesday);
+
+        History history = piano.historyDuring(
+                WEEK, List.of(count(piano, MONDAY, 1), count(piano, wednesday, 1), count(piano, SATURDAY, 1)));
+
+        assertThat(history.periods())
+                .extracting(summary -> summary.period().start())
+                .containsExactly(MONDAY, MONDAY.plusDays(1), wednesday);
+        assertThat(history.days()).containsExactly(count(piano, MONDAY, 1), count(piano, wednesday, 1));
+    }
+
+    @Test
+    void historyLeavesOutTheDayOfTheArchiveWithoutCheckIns() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        LocalDate wednesday = MONDAY.plusDays(2);
+        piano.archive(wednesday);
+
+        History history = piano.historyDuring(WEEK, List.of(count(piano, MONDAY, 1)));
+
+        assertThat(history.periods())
+                .extracting(summary -> summary.period().start())
+                .containsExactly(MONDAY, MONDAY.plusDays(1));
+    }
+
+    @Test
+    void historyKeepsTheWholePeriodOfTheArchiveWhenItHasCheckIns() {
+        Habit singing = Habit.create(owner, "Sing", Frequency.weekly(3));
+        singing.archive(MONDAY.plusDays(2));
+
+        History history = singing.historyDuring(
+                new DateRange(MONDAY.minusWeeks(1), MONDAY.plusWeeks(1).plusDays(6)),
+                List.of(count(singing, MONDAY.minusWeeks(1), 3), count(singing, MONDAY, 1)));
+
+        assertThat(history.periods()).containsExactly(
+                new PeriodSummary(new DateRange(MONDAY.minusWeeks(1), MONDAY.minusDays(1)), 3, 3),
+                new PeriodSummary(WEEK, 1, 3));
+    }
+
+    @Test
+    void historyOfARestoredHabitGoesOnToday() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        piano.archive(MONDAY);
+
+        piano.restore();
+
+        assertThat(piano.historyDuring(WEEK, List.of(count(piano, MONDAY, 1))).periods()).hasSize(7);
+    }
+
+    @Test
     void streakCountsTheDaysInARowThatTheHabitIsDue() {
         Habit vitamins = Habit.create(owner, "Vitamins", Frequency.daily(1, SUNDAY_ONLY));
         List<CheckInCount> history = List.of(

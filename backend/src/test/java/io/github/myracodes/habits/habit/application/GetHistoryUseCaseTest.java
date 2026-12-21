@@ -71,6 +71,22 @@ class GetHistoryUseCaseTest {
     }
 
     @Test
+    void keepsTheHabitsArchivedDuringTheRangeAndLeavesOutThoseArchivedBefore() {
+        Habit piano = Habit.create(user, "Piano", Frequency.daily(1));
+        piano.archive(MONDAY);
+        Habit duolingo = Habit.create(user, "Duolingo", Frequency.daily(1));
+        duolingo.archive(MONDAY.minusDays(1));
+        habits.save(piano);
+        habits.save(duolingo);
+        checkIn(piano, MONDAY);
+        checkIn(duolingo, MONDAY.minusDays(1));
+
+        assertThat(getHistory.historyDuring(user, WEEK))
+                .extracting(line -> line.habit().getName(), line -> line.history().periods().size())
+                .containsExactly(tuple("Piano", 1));
+    }
+
+    @Test
     void acceptsAYear() {
         DateRange leapYear = new DateRange(LocalDate.of(2028, JANUARY, 1), LocalDate.of(2028, DECEMBER, 31));
 

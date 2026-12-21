@@ -13,6 +13,7 @@ import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -116,6 +117,29 @@ public abstract class HabitRepositoryContract {
         habit.takeOutOfCategory();
         habits().save(habit);
         assertThat(habits().findById(habit.getId()).orElseThrow().getCategoryId()).isEmpty();
+    }
+
+    @Test
+    void storesTheDayAHabitWasArchived() {
+        Habit habit = Habit.create(owner, "Piano", Frequency.daily(1));
+        habit.archive(LocalDate.of(2026, 12, 12));
+
+        habits().save(habit);
+
+        assertThat(habits().findById(habit.getId()).orElseThrow().getArchivedOn())
+                .contains(LocalDate.of(2026, 12, 12));
+    }
+
+    @Test
+    void savingAgainRestoresAnArchivedHabit() {
+        Habit habit = Habit.create(owner, "Piano", Frequency.daily(1));
+        habit.archive(LocalDate.of(2026, 12, 12));
+        habits().save(habit);
+
+        habit.restore();
+        habits().save(habit);
+
+        assertThat(habits().findById(habit.getId()).orElseThrow().isArchived()).isFalse();
     }
 
     @Test

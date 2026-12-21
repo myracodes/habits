@@ -10,8 +10,10 @@ import io.github.myracodes.habits.user.domain.UserId;
 import java.util.List;
 
 /**
- * All the user's habits, sorted by name, with what they did during a range of days: their check-ins
+ * The user's habits, sorted by name, with what they did during a range of days: their check-ins
  * day by day and the result of each period. The data of the week, month and year dashboards.
+ *
+ * <p>A habit archived before the range is left out: it was not followed during it.
  */
 public class GetHistoryUseCase {
 
@@ -37,6 +39,7 @@ public class GetHistoryUseCase {
         // each habit's history starts.
         List<CheckInCount> checkInsPerDay = checkIns.countPerDay(habitIds);
         return userHabits.stream()
+                .filter(habit -> habit.getArchivedOn().map(day -> !day.isBefore(range.start())).orElse(true))
                 .sorted(Habit.BY_NAME)
                 .map(habit -> new HabitHistory(habit, habit.historyDuring(range, checkInsPerDay)))
                 .toList();

@@ -18,6 +18,9 @@ import java.util.stream.Stream;
  * so two habits are equal when they have the same id. It always belongs to the same user.
  *
  * <p>It may be in one {@link Category} of its owner, or in none.
+ *
+ * <p>It may be archived: no longer followed, but kept with its history, its points and its badges.
+ * Restored, it is followed again; the periods it was archived count as missed, so its streak starts again.
  */
 public class Habit {
 
@@ -33,6 +36,8 @@ public class Habit {
     private Frequency frequency;
     // Null when the habit is in no category: getCategoryId() says it with an Optional.
     private CategoryId categoryId;
+    // Null while the habit is followed: getArchivedOn() says it with an Optional.
+    private LocalDate archivedOn;
 
     public Habit(HabitId id, UserId ownerId, String name, Frequency frequency) {
         this.id = Objects.requireNonNull(id, "id must not be null");
@@ -90,6 +95,31 @@ public class Habit {
 
     public void takeOutOfCategory() {
         this.categoryId = null;
+    }
+
+    /** The day the habit was archived: empty while it is followed. */
+    public Optional<LocalDate> getArchivedOn() {
+        return Optional.ofNullable(archivedOn);
+    }
+
+    public boolean isArchived() {
+        return archivedOn != null;
+    }
+
+    /**
+     * Stops following the habit after that day, the last one it was followed. Archiving an archived
+     * habit changes nothing: it keeps the day it was first archived, so that sending it again is harmless.
+     */
+    public void archive(LocalDate day) {
+        Objects.requireNonNull(day, "day must not be null");
+        if (archivedOn == null) {
+            archivedOn = day;
+        }
+    }
+
+    /** Follows the habit again. */
+    public void restore() {
+        archivedOn = null;
     }
 
     /**
@@ -197,6 +227,9 @@ public class Habit {
      *
      * <p>Periods before the one of the first check-in are left out: the habit was not followed yet,
      * rather than missed. So are the days the habit is not due, with their check-ins.
+     *
+     * <p>An archived habit was followed up to the day it was archived: later days and periods are left
+     * out. The period of that day is kept if it has check-ins; without any, the habit had stopped before.
      */
     public History historyDuring(DateRange range, Collection<CheckInCount> checkInsPerDay) {
         List<CheckInCount> ownCheckIns = countedCheckIns(checkInsPerDay).toList();
@@ -209,15 +242,28 @@ public class Habit {
         }
         List<CheckInCount> days = ownCheckIns.stream()
                 .filter(count -> range.contains(count.date()))
+                .filter(count -> !isArchivedBefore(count.date()))
                 .sorted(Comparator.comparing(CheckInCount::date))
                 .toList();
         Map<DateRange, Integer> donePerPeriod = donePerPeriod(checkInsPerDay);
         List<PeriodSummary> periods = frequency.periodsOverlapping(range).stream()
                 .filter(period -> !period.end().isBefore(firstCheckIn.get()))
+                .filter(period -> wasFollowedDuring(period, donePerPeriod))
                 .map(period -> new PeriodSummary(
                         period, donePerPeriod.getOrDefault(period, 0), frequency.times()))
                 .toList();
         return new History(days, periods);
+    }
+
+    private boolean isArchivedBefore(LocalDate day) {
+        return archivedOn != null && day.isAfter(archivedOn);
+    }
+
+    private boolean wasFollowedDuring(DateRange period, Map<DateRange, Integer> donePerPeriod) {
+        if (archivedOn == null || period.end().isBefore(archivedOn)) {
+            return true;
+        }
+        return period.contains(archivedOn) && donePerPeriod.getOrDefault(period, 0) > 0;
     }
 
     /** A map from each period to the number of check-ins of this habit, like a "group by" in SQL. */
@@ -263,7 +309,8 @@ public class Habit {
     @Override
     public String toString() {
         return "Habit[id=" + id.value() + ", ownerId=" + ownerId.value() + ", name=" + name
-                + ", frequency=" + frequency + ", categoryId=" + getCategoryId().map(CategoryId::value) + "]";
+                + ", frequency=" + frequency + ", categoryId=" + getCategoryId().map(CategoryId::value)
+                + ", archivedOn=" + getArchivedOn() + "]";
     }
 
 }

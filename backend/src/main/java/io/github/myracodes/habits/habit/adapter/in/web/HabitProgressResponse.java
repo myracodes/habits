@@ -3,6 +3,7 @@ package io.github.myracodes.habits.habit.adapter.in.web;
 import io.github.myracodes.habits.habit.application.HabitProgress;
 import io.github.myracodes.habits.habit.domain.Achievements;
 import io.github.myracodes.habits.habit.domain.CategoryId;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -10,6 +11,7 @@ import java.util.UUID;
  * One habit of the day overview, with what it achieved so far.
  *
  * @param categoryId the category of the habit, null when it is in none
+ * @param archivedOn the last day an archived habit was followed, null while it is followed
  * @param streak periods in a row where the target was reached, the current one included once completed
  * @param bestStreak the longest streak so far
  * @param totalCheckIns check-ins so far
@@ -21,6 +23,7 @@ public record HabitProgressResponse(
         String name,
         FrequencyDto frequency,
         UUID categoryId,
+        LocalDate archivedOn,
         ProgressResponse progress,
         int streak,
         int bestStreak,
@@ -35,6 +38,7 @@ public record HabitProgressResponse(
                 habitProgress.habit().getName(),
                 FrequencyDto.from(habitProgress.habit().getFrequency()),
                 habitProgress.habit().getCategoryId().map(CategoryId::value).orElse(null),
+                habitProgress.habit().getArchivedOn().orElse(null),
                 ProgressResponse.from(habitProgress.progress()),
                 achievements.streak(),
                 achievements.bestStreak(),

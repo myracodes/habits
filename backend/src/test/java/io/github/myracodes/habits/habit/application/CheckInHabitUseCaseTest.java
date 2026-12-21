@@ -74,6 +74,29 @@ class CheckInHabitUseCaseTest {
     }
 
     @Test
+    void rejectsACheckInForAnArchivedHabit() {
+        water.archive(DAY);
+        habits.save(water);
+
+        assertThatThrownBy(() -> checkInHabit.checkIn(user, CheckInId.newId(), water.getId(), DAY))
+                .isInstanceOf(HabitArchivedException.class);
+
+        assertThat(checkInsOfWaterOnTheDay()).isEmpty();
+    }
+
+    @Test
+    void acceptsAgainACheckInRecordedBeforeTheHabitWasArchived() {
+        CheckInId id = CheckInId.newId();
+        checkInHabit.checkIn(user, id, water.getId(), DAY);
+        water.archive(DAY);
+        habits.save(water);
+
+        checkInHabit.checkIn(user, id, water.getId(), DAY);
+
+        assertThat(checkInsOfWaterOnTheDay()).hasSize(1);
+    }
+
+    @Test
     void rejectsACheckInForAnUnknownHabit() {
         HabitId unknownHabitId = HabitId.newId();
 

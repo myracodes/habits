@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -32,7 +33,7 @@ public class PostgresHabitRepository implements HabitRepository {
     }
 
     private static final String COLUMNS =
-            "id, owner_id, name, frequency_times, frequency_cadence, frequency_days, category_id";
+            "id, owner_id, name, frequency_times, frequency_cadence, frequency_days, category_id, archived_on";
 
     @Override
     public Optional<Habit> findById(HabitId id) {
@@ -58,14 +59,16 @@ public class PostgresHabitRepository implements HabitRepository {
     @Override
     public void save(Habit habit) {
         jdbc.sql("""
-                INSERT INTO habit (id, owner_id, name, frequency_times, frequency_cadence, frequency_days, category_id)
-                VALUES (:id, :ownerId, :name, :times, :cadence, :days, :categoryId)
+                INSERT INTO habit (
+                    id, owner_id, name, frequency_times, frequency_cadence, frequency_days, category_id, archived_on)
+                VALUES (:id, :ownerId, :name, :times, :cadence, :days, :categoryId, :archivedOn)
                 ON CONFLICT (id) DO UPDATE
                 SET name = EXCLUDED.name,
                     frequency_times = EXCLUDED.frequency_times,
                     frequency_cadence = EXCLUDED.frequency_cadence,
                     frequency_days = EXCLUDED.frequency_days,
-                    category_id = EXCLUDED.category_id
+                    category_id = EXCLUDED.category_id,
+                    archived_on = EXCLUDED.archived_on
                 WHERE habit.owner_id = EXCLUDED.owner_id
                 """)
                 .param("id", habit.getId().value())
@@ -77,6 +80,7 @@ public class PostgresHabitRepository implements HabitRepository {
                 .param("days", habit.getFrequency().days().stream().map(DayOfWeek::name).toArray(String[]::new))
                 // Its SQL type given, as null has none: PostgreSQL could not tell what this null is.
                 .param("categoryId", habit.getCategoryId().map(CategoryId::value).orElse(null), Types.OTHER)
+                .param("archivedOn", habit.getArchivedOn().orElse(null), Types.DATE)
                 .update();
     }
 
@@ -103,6 +107,10 @@ public class PostgresHabitRepository implements HabitRepository {
         UUID categoryId = row.getObject("category_id", UUID.class);
         if (categoryId != null) {
             habit.putIn(new CategoryId(categoryId));
+        }
+        LocalDate archivedOn = row.getObject("archived_on", LocalDate.class);
+        if (archivedOn != null) {
+            habit.archive(archivedOn);
         }
         return habit;
     }

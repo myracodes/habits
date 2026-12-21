@@ -263,6 +263,129 @@ class HabitControllerTest {
                 .hasStatus(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void archiveAnswersTheHabitWithItsLastDay() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+
+        assertThat(archive(user, habitId, "2026-12-12"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.archivedOn").isEqualTo("2026-12-12");
+        assertThat(getHabit(user, habitId)).bodyJson().extractingPath("$.archivedOn").isEqualTo("2026-12-12");
+    }
+
+    @Test
+    void aFollowedHabitHasNoArchiveDay() {
+        UUID habitId = UUID.randomUUID();
+
+        assertThat(putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """))
+                .bodyJson()
+                .extractingPath("$.archivedOn").isNull();
+    }
+
+    @Test
+    void savingAnArchivedHabitKeepsItArchived() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+        archive(user, habitId, "2026-12-12");
+
+        assertThat(putHabit(user, habitId, """
+                {"name": "Piano lessons", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """))
+                .bodyJson()
+                .extractingPath("$.archivedOn").isEqualTo("2026-12-12");
+    }
+
+    @Test
+    void restoreAnswersNoContentEvenWhenSentTwice() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+        archive(user, habitId, "2026-12-12");
+
+        assertThat(restore(user, habitId)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(restore(user, habitId)).hasStatus(HttpStatus.NO_CONTENT);
+
+        assertThat(getHabit(user, habitId)).bodyJson().extractingPath("$.archivedOn").isNull();
+    }
+
+    @Test
+    void anotherUserCannotArchiveOrRestoreTheHabit() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+
+        assertThat(archive(otherUser, habitId, "2026-12-12")).hasStatus(HttpStatus.NOT_FOUND);
+        archive(user, habitId, "2026-12-12");
+        // As for a deletion: nothing to restore for them, and the id is not said to be taken.
+        assertThat(restore(otherUser, habitId)).hasStatus(HttpStatus.NO_CONTENT);
+
+        assertThat(getHabit(user, habitId)).bodyJson().extractingPath("$.archivedOn").isEqualTo("2026-12-12");
+    }
+
+    @Test
+    void rejectsAnArchiveWithoutDay() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+
+        assertThat(mvc.put().uri("/api/habits/{habitId}/archive", habitId)
+                .with(user)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void anArchivedHabitCannotBeCheckedInUntilItIsRestored() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+        archive(user, habitId, "2026-12-12");
+
+        assertThat(checkIn(habitId, "2026-12-12"))
+                .hasStatus(HttpStatus.CONFLICT)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+
+        restore(user, habitId);
+        assertThat(checkIn(habitId, "2026-12-12")).hasStatusOk();
+    }
+
+    private MvcTestResult archive(SignedInUser sender, UUID habitId, String day) {
+        return mvc.put().uri("/api/habits/{habitId}/archive", habitId)
+                .with(sender)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"day": "%s"}
+                        """.formatted(day))
+                .exchange();
+    }
+
+    private MvcTestResult restore(SignedInUser sender, UUID habitId) {
+        return mvc.delete().uri("/api/habits/{habitId}/archive", habitId).with(sender).exchange();
+    }
+
+    private MvcTestResult checkIn(UUID habitId, String date) {
+        return mvc.put().uri("/api/check-ins/{checkInId}", UUID.randomUUID())
+                .with(user)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"habitId": "%s", "date": "%s"}
+                        """.formatted(habitId, date))
+                .exchange();
+    }
+
     private MvcTestResult putHabit(SignedInUser sender, UUID habitId, String json) {
         return mvc.put().uri("/api/habits/{habitId}", habitId)
                 .with(sender)

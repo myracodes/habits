@@ -3,12 +3,14 @@ package io.github.myracodes.habits.habit;
 import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresCategoryRepository;
 import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresCheckInRepository;
 import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresHabitRepository;
+import io.github.myracodes.habits.habit.application.ArchiveHabitUseCase;
 import io.github.myracodes.habits.habit.application.CheckInHabitUseCase;
 import io.github.myracodes.habits.habit.application.DeleteCategoryUseCase;
 import io.github.myracodes.habits.habit.application.DeleteHabitUseCase;
 import io.github.myracodes.habits.habit.application.GetDayOverviewUseCase;
 import io.github.myracodes.habits.habit.application.GetHabitUseCase;
 import io.github.myracodes.habits.habit.application.GetHistoryUseCase;
+import io.github.myracodes.habits.habit.application.RestoreHabitUseCase;
 import io.github.myracodes.habits.habit.application.SaveCategoryUseCase;
 import io.github.myracodes.habits.habit.application.SaveHabitUseCase;
 import io.github.myracodes.habits.habit.application.UndoCheckInUseCase;
@@ -54,6 +56,16 @@ public class HabitConfiguration {
     @Bean
     public DeleteHabitUseCase deleteHabitUseCase(HabitRepository habits, CheckInRepository checkIns) {
         return new DeleteHabitUseCase(habits, checkIns);
+    }
+
+    @Bean
+    public ArchiveHabitUseCase archiveHabitUseCase(HabitRepository habits) {
+        return new ArchiveHabitUseCase(habits);
+    }
+
+    @Bean
+    public RestoreHabitUseCase restoreHabitUseCase(HabitRepository habits) {
+        return new RestoreHabitUseCase(habits);
     }
 
     @Bean

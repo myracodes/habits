@@ -110,6 +110,31 @@ class DayOverviewControllerTest {
     }
 
     @Test
+    void givesTheArchivedHabitsWithTheirLastDayAndCountsTheirPoints() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}
+                """);
+        checkIn(habitId, "2026-12-07");
+        assertThat(mvc.put().uri("/api/habits/{habitId}/archive", habitId)
+                .with(user)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"day": "2026-12-07"}
+                        """))
+                .hasStatusOk();
+
+        // The app hides it from the day, but the experience it brought stays.
+        assertThat(mvc.get().uri("/api/days/2026-12-12").with(user))
+                .hasStatusOk()
+                .bodyJson()
+                .satisfies(
+                        body -> assertThat(body).extractingPath("$.habits[0].archivedOn").isEqualTo("2026-12-07"),
+                        body -> assertThat(body).extractingPath("$.habits[0].points").isEqualTo(30),
+                        body -> assertThat(body).extractingPath("$.experience.points").isEqualTo(30));
+    }
+
+    @Test
     void givesOnlyTheHabitsOfTheSignedInUser() {
         putHabit(user, UUID.randomUUID(), """
                 {"name": "Piano", "frequency": {"times": 1, "cadence": "DAILY"}}

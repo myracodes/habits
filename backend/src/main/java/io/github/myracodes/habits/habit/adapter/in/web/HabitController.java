@@ -1,7 +1,9 @@
 package io.github.myracodes.habits.habit.adapter.in.web;
 
+import io.github.myracodes.habits.habit.application.ArchiveHabitUseCase;
 import io.github.myracodes.habits.habit.application.DeleteHabitUseCase;
 import io.github.myracodes.habits.habit.application.GetHabitUseCase;
+import io.github.myracodes.habits.habit.application.RestoreHabitUseCase;
 import io.github.myracodes.habits.habit.application.SaveHabitUseCase;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
@@ -30,11 +32,20 @@ public class HabitController {
     private final GetHabitUseCase getHabit;
     private final SaveHabitUseCase saveHabit;
     private final DeleteHabitUseCase deleteHabit;
+    private final ArchiveHabitUseCase archiveHabit;
+    private final RestoreHabitUseCase restoreHabit;
 
-    public HabitController(GetHabitUseCase getHabit, SaveHabitUseCase saveHabit, DeleteHabitUseCase deleteHabit) {
+    public HabitController(
+            GetHabitUseCase getHabit,
+            SaveHabitUseCase saveHabit,
+            DeleteHabitUseCase deleteHabit,
+            ArchiveHabitUseCase archiveHabit,
+            RestoreHabitUseCase restoreHabit) {
         this.getHabit = getHabit;
         this.saveHabit = saveHabit;
         this.deleteHabit = deleteHabit;
+        this.archiveHabit = archiveHabit;
+        this.restoreHabit = restoreHabit;
     }
 
     @GetMapping("/{habitId}")
@@ -60,6 +71,25 @@ public class HabitController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal UserId user, @PathVariable UUID habitId) {
         deleteHabit.delete(user, new HabitId(habitId));
+    }
+
+    /**
+     * Archives a habit. The archive is a resource of the habit: PUT puts it there, DELETE takes it away,
+     * and both can be sent again safely.
+     */
+    @PutMapping("/{habitId}/archive")
+    public HabitResponse archive(
+            @AuthenticationPrincipal UserId user,
+            @PathVariable UUID habitId,
+            @Valid @RequestBody ArchiveHabitRequest request) {
+        return HabitResponse.from(archiveHabit.archive(user, new HabitId(habitId), request.day()));
+    }
+
+    /** Restores an archived habit: it is followed again. */
+    @DeleteMapping("/{habitId}/archive")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void restore(@AuthenticationPrincipal UserId user, @PathVariable UUID habitId) {
+        restoreHabit.restore(user, new HabitId(habitId));
     }
 
 }
