@@ -131,7 +131,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 
 ```
 frontend/src/app
-├── <feature>/      a screen and its components, e.g. today/, week/, month/, year/, habit-form/, badges/, account/
+├── <feature>/      a screen and its components, e.g. today/, week/, month/, year/, habit-form/, categories/, badges/, account/
 ├── auth/           sign-in: the Auth port and its adapters, the sign-in page, the guards, the token interceptor
 ├── habits/         the data: JSON shapes (interfaces), API calls, stores and outbox, rules for the phone
 │   └── testing.ts  test data shared by the tests, never imported by the app
@@ -172,6 +172,7 @@ frontend/src/app
 - Unlike calendor, corners are well rounded: fields and buttons have round ends (`--radius-control`), icon buttons are circles, cards and tiles have soft corners (`--radius-card`, `--radius-tile`), bars are pills (`--radius-pill`); the squares of the calendars are rounded relative to their size (35%).
 - Mobile first: one column, main actions at full width. Drawn controls (fields, buttons) are 36px high (`--control-height`), the main action of a form 44px (`--control-height-large`): the page stays light. What is tapped without a drawn box (a habit row, an arrow, an undo, a text button) keeps 44px (`--tap-size`), the size Apple recommends.
 - Today is compact, to show about 10 habits on an iPhone without scrolling: the day as title next to four icon buttons (level and badges, edit, new habit, account), then one card for the habits, a row of 52px each with a thin line between them. A row says only what is needed: its count ("2/3"), its streak, and for a weekly or monthly habit its period and the days left ("cette semaine · 5 j restants"). It lists only the habits due that day ("Rien de prévu aujourd'hui." when none is); in edit mode, it lists them all, with their days ("lun., mer., ven.").
+- Categories are made by the user on their own page (`/categories`, from the link under Today): a name, one of 8 pastels, a place. On Today, habits are grouped in the order of the categories, those without one last; a row has a pill of its category's colour on its side, and a legend under the list says what the colours mean. Screen readers hear the category's name in each row instead. A colour is given with `data-colour` (e.g. `data-colour="MINT"`), which sets `--category-colour` (`styles.scss`).
 - Animations are short and decorative: what they mean is also given in text for screen readers, and they stop when the phone asks for reduced motion (`prefers-reduced-motion`). No vibration (the user's choice).
 - Accessible colours: WCAG AAA contrast, at least 7:1 for text on the background, the surface, the pastel buttons and the background tinted by its coloured blobs. Check new colours before adding them.
 - Tests use Vitest through `ng test`. HTTP is faked with `HttpTestingController`, the phone's storage with `MemoryStore`, the sign-in with `FakeAuth` (signed in at first), the clock with `vi.setSystemTime`, timers with `vi.useFakeTimers` and `vi.advanceTimersByTimeAsync`. Tests check what the user sees (text, elements), not the component's internals.
