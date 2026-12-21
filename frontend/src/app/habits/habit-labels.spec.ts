@@ -1,6 +1,7 @@
 import { EVERY_DAY } from "./frequency";
 import { Cadence, HabitProgress } from "./habit";
 import {
+    relativeDayLabel,
     badgeLabel,
     calendarDayLabel,
     calendarMonthLabel,
@@ -347,5 +348,19 @@ describe("periodRowSummaryLabel", () => {
         expect(
             periodRowSummaryLabel(row("MONTHLY", 12), { done: 3, target: 5, completed: false }),
         ).toBe("3/5\u00a0mois");
+    });
+});
+
+describe("relativeDayLabel", () => {
+    it.each([
+        [-5, "Il y a 5 jours"],
+        [-2, "Avant-hier"],
+        [-1, "Hier"],
+        [0, "Aujourd'hui"],
+        [1, "Demain"],
+        [2, "Après-demain"],
+        [3, "Dans 3 jours"],
+    ])("names the day %i days from today: %s", (days, label) => {
+        expect(relativeDayLabel(days)).toBe(label);
     });
 });

@@ -1,4 +1,4 @@
-import { dayOverview } from "../habits/day-overview";
+import { dayOverview, moveToDay } from "../habits/day-overview";
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
@@ -148,7 +148,7 @@ describe("TodayPage", () => {
             await update(fixture);
             expect(text(fixture)).toContain("Le serveur est injoignable.");
 
-            click(fixture, "button");
+            click(fixture, "[role=alert] button");
             await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 0, 3)]));
 
             expect(text(fixture)).toContain("Drink water");
@@ -365,6 +365,109 @@ describe("TodayPage", () => {
             const link = fixture.nativeElement.querySelector("header a.new-habit");
             expect(link.getAttribute("href")).toBe("/habits/new");
             expect(link.getAttribute("aria-label")).toBe("Nouvelle habitude");
+        });
+    });
+
+    describe("other days", () => {
+        // TEST_DAY is Saturday 12 December 2026.
+        const YESTERDAY = "2026-12-11";
+
+        /** The day, as screen readers hear it when it changes. */
+        function shownDay(fixture: ComponentFixture<TodayPage>): string {
+            return fixture.nativeElement.querySelector("[aria-live=polite]").textContent;
+        }
+
+        /** Taps an arrow; the server answers with the habits on that day, as the phone would move them. */
+        async function go(
+            fixture: ComponentFixture<TodayPage>,
+            arrow: "Jour précédent" | "Jour suivant",
+            day: string,
+            habits: HabitProgress[],
+        ): Promise<void> {
+            click(fixture, `button[aria-label="${arrow}"]`);
+            await answer(fixture, moveToDay(dayOverview(TEST_DAY, habits), day));
+        }
+
+        it("shows today between the arrows, without a way back", async () => {
+            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
+
+            expect(fixture.nativeElement.querySelector(".relative-day").textContent).toBe(
+                "Aujourd'hui",
+            );
+            expect(shownDay(fixture)).toBe("Aujourd'hui, samedi 12 décembre");
+            expect(fixture.nativeElement.querySelector("button.back")).toBeNull();
+        });
+
+        it("opens the day before, with its habits, and says which day it is", async () => {
+            const water = dailyHabit("Drink water", 1, 3);
+            const fixture = await renderPageWith(water);
+
+            await go(fixture, "Jour précédent", YESTERDAY, [water]);
+
+            expect(fixture.nativeElement.querySelector("h1").textContent).toBe("vendredi 11 déc.");
+            expect(shownDay(fixture)).toBe("Hier, vendredi 11 décembre");
+            expect(fixture.nativeElement.querySelector("button.back").textContent.trim()).toBe(
+                "Revenir à aujourd'hui",
+            );
+            expect(fixture.nativeElement.querySelector(".count").textContent).toBe("0/3");
+        });
+
+        it("checks a habit in on the day shown", async () => {
+            const water = dailyHabit("Drink water", 1, 3);
+            const fixture = await renderPageWith(water);
+            await go(fixture, "Jour précédent", YESTERDAY, [water]);
+
+            click(fixture, "button.main");
+            await update(fixture);
+
+            expect(fixture.nativeElement.querySelector(".count").textContent).toBe("1/3");
+            const request = backend.expectOne({ method: "PUT" });
+            expect(request.request.body).toEqual({ habitId: water.id, date: YESTERDAY });
+        });
+
+        it("opens the next days, to check in in advance, with the habits due then", async () => {
+            const vitamins = dueOn(dailyHabit("Vitamins", 0, 1), "SUNDAY");
+            const fixture = await renderPageWith(vitamins);
+            expect(text(fixture)).toContain("Rien de prévu aujourd'hui.");
+
+            await go(fixture, "Jour suivant", "2026-12-13", [vitamins]);
+            expect(shownDay(fixture)).toBe("Demain, dimanche 13 décembre");
+            expect(text(fixture)).toContain("Vitamins");
+
+            await go(fixture, "Jour suivant", "2026-12-14", [vitamins]);
+            expect(shownDay(fixture)).toBe("Après-demain, lundi 14 décembre");
+            expect(text(fixture)).not.toContain("Vitamins");
+        });
+
+        it("comes back to today in one tap", async () => {
+            const water = dailyHabit("Drink water", 1, 3);
+            const fixture = await renderPageWith(water);
+            await go(fixture, "Jour précédent", YESTERDAY, [water]);
+            await go(fixture, "Jour précédent", "2026-12-10", [water]);
+            expect(shownDay(fixture)).toBe("Avant-hier, jeudi 10 décembre");
+
+            click(fixture, "button.back");
+            await answer(fixture, dayOverview(TEST_DAY, [water]));
+
+            expect(shownDay(fixture)).toBe("Aujourd'hui, samedi 12 décembre");
+            expect(fixture.nativeElement.querySelector("h1").textContent).toBe("samedi 12 déc.");
+            expect(fixture.nativeElement.querySelector(".count").textContent).toBe("1/3");
+        });
+
+        it("offers to try again when the day cannot be loaded", async () => {
+            const water = dailyHabit("Drink water", 1, 3);
+            const fixture = await renderPageWith(water);
+            click(fixture, 'button[aria-label="Jour précédent"]');
+            backend.expectOne(`/api/days/${YESTERDAY}`).error(new ProgressEvent("error"));
+            await update(fixture);
+            expect(text(fixture)).toContain("Le serveur est injoignable.");
+
+            click(fixture, "[role=alert] button");
+            backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, [water]));
+            await answer(fixture, moveToDay(dayOverview(TEST_DAY, [water]), YESTERDAY));
+
+            expect(text(fixture)).toContain("Drink water");
+            expect(shownDay(fixture)).toBe("Hier, vendredi 11 décembre");
         });
     });
 

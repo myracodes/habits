@@ -50,6 +50,35 @@
             </a>
         </div>
     </div>
+    <!-- The day shown, between the arrows that change it, like the dashboards. -->
+    <div class="day-switch">
+        <button
+            class="text-button arrow"
+            type="button"
+            aria-label="Jour précédent"
+            (click)="showDayAfter(-1)"
+        >
+            ‹
+        </button>
+        <!-- The title says which day: away from today, the way back takes the place of the name. -->
+        @if (isToday()) {
+            <p class="relative-day" aria-hidden="true">Aujourd'hui</p>
+        } @else {
+            <button class="text-button back" type="button" (click)="store.showToday()">
+                Revenir à aujourd'hui
+            </button>
+        }
+        <button
+            class="text-button arrow"
+            type="button"
+            aria-label="Jour suivant"
+            (click)="showDayAfter(1)"
+        >
+            ›
+        </button>
+    </div>
+    <!-- Says the day, and the day only, when the arrows change it. -->
+    <p class="visually-hidden" aria-live="polite">{{ spokenDay() }}</p>
     <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
     <p class="sync" role="status">
         @if (syncMessage(); as message) {
@@ -65,7 +94,7 @@
     </div>
 }
 
-@if (store.overview(); as overview) {
+@if (store.shownOverview(); as overview) {
     @if (overview.habits.length > 0) {
         @if (shownHabits().length > 0) {
             <!-- One card for every habit: a thin line between them takes less room than gaps. -->
@@ -76,7 +105,7 @@
                         <app-habit-row
                             [habit]="habit"
                             [category]="row.category"
-                            [today]="store.day()"
+                            [today]="store.shownDay()"
                             [editing]="editing()"
                             (checkIn)="store.checkIn(habit.id)"
                             (undo)="store.undo(habit)"
@@ -106,7 +135,7 @@
             <a class="button" routerLink="/habits/new">Créer ta première habitude</a>
         </div>
     }
-} @else if (store.refreshState() === "failed") {
+} @else if (store.shownRefreshState() === "failed") {
     <div class="message" role="alert">
         <p>Le serveur est injoignable.</p>
         <button class="button" type="button" (click)="store.refresh()">Réessayer</button>

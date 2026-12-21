@@ -32,6 +32,9 @@ const SAVED_KEY = "overview";
  * Applying a change twice gives the same result as once: a change that the server's answer
  * may already include can be applied again without being counted twice.
  *
+ * Today can show another day, to check in a forgotten day or in advance: its own answer from the
+ * server, kept in memory only, with the same changes applied.
+ *
  * Everything belongs to the signed-in user: when they sign out, it is forgotten, on screen and on the phone.
  */
 @Injectable({ providedIn: "root" })
@@ -45,6 +48,13 @@ export class HabitStore {
     private readonly currentDay = signal(today());
     private readonly currentRefreshState = signal<RefreshState>("idle");
     private latestRefresh = 0;
+
+    /** Another day opened on Today with its arrows; undefined for the phone's day. */
+    private readonly otherDay = signal<string | undefined>(undefined);
+    /** The server's last answer for each other day opened. Not saved on the phone: they are seldom opened. */
+    private readonly otherDaySnapshots = signal<ReadonlyMap<string, Snapshot>>(new Map());
+    private readonly otherDayRefreshState = signal<RefreshState>("idle");
+    private latestOtherDayRefresh = 0;
 
     /** The day shown: the phone's day at the last refresh. */
     readonly day = this.currentDay.asReadonly();
@@ -80,6 +90,31 @@ export class HabitStore {
         return overview === undefined ? [] : categoriesOf(overview);
     });
 
+    /** The day shown on Today: the phone's day, or another one opened with the arrows. */
+    readonly shownDay = computed(() => this.otherDay() ?? this.day());
+
+    /** The habits of the day shown on Today, with the changes not sent yet. */
+    readonly shownOverview = computed(() => {
+        const day = this.otherDay();
+        if (day === undefined) {
+            return this.overview();
+        }
+        const snapshot = this.otherDaySnapshots().get(day);
+        if (snapshot === undefined) {
+            return undefined;
+        }
+        // The changes of every day: a check-in only counts on the days of its period.
+        const changes = [
+            ...this.outbox.confirmed().slice(snapshot.confirmedBefore),
+            ...this.outbox.pending(),
+        ];
+        return changes.reduce(applyChange, snapshot.overview);
+    });
+
+    readonly shownRefreshState = computed(() =>
+        this.otherDay() === undefined ? this.refreshState() : this.otherDayRefreshState(),
+    );
+
     readonly pendingCount = computed(() => this.outbox.pending().length);
     readonly syncState = this.outbox.state;
     readonly refused = this.outbox.refused;
@@ -95,7 +130,7 @@ export class HabitStore {
         });
         // The outbox has just reached the server: if the day could not be loaded, ask again.
         effect(() => {
-            if (this.outbox.state() === "idle" && untracked(this.refreshState) === "failed") {
+            if (this.outbox.state() === "idle" && untracked(this.shownRefreshState) === "failed") {
                 untracked(() => void this.refresh());
             }
         });
@@ -108,11 +143,21 @@ export class HabitStore {
         });
     }
 
-    /** Asks the server for today's habits, and sends the changes waiting in the outbox. */
+    /**
+     * Asks the server for today's habits, and for the other day shown if there is one, and sends the
+     * changes waiting in the outbox.
+     */
     async refresh(): Promise<void> {
         const request = ++this.latestRefresh;
         const day = today();
         this.currentDay.set(day);
+        const other = this.otherDay();
+        // The day shown may have become today, overnight.
+        if (other === day) {
+            this.otherDay.set(undefined);
+        } else if (other !== undefined) {
+            void this.refreshOtherDay(other);
+        }
         this.currentRefreshState.set("loading");
         void this.outbox.flush();
         // The answer includes every change confirmed before the request: only later ones are applied.
@@ -130,16 +175,31 @@ export class HabitStore {
         }
     }
 
+    showToday(): void {
+        this.showDay(today());
+    }
+
+    /** Shows this day on Today: the phone's day, or another one, asked to the server. */
+    showDay(day: string): void {
+        if (day === today()) {
+            this.otherDay.set(undefined);
+            // Changes made on other days may have changed today's streaks and points.
+            void this.refresh();
+            return;
+        }
+        this.otherDay.set(day);
+        void this.refreshOtherDay(day);
+    }
+
     habit(habitId: string): HabitProgress | undefined {
         return this.overview()?.habits.find(({ id }) => id === habitId);
     }
 
+    /** Checks the habit in on the day shown on Today. */
     checkIn(habitId: string): void {
         // The day of the tap on the phone, not the day the server receives it.
-        this.outbox.add({
-            type: "checkIn",
-            checkIn: { id: crypto.randomUUID(), habitId, date: today() },
-        });
+        const date = this.otherDay() ?? today();
+        this.outbox.add({ type: "checkIn", checkIn: { id: crypto.randomUUID(), habitId, date } });
     }
 
     /** Removes the last check-in of the habit's current period. */
@@ -190,10 +250,34 @@ export class HabitStore {
         }
     }
 
+    private async refreshOtherDay(day: string): Promise<void> {
+        const request = ++this.latestOtherDayRefresh;
+        this.otherDayRefreshState.set("loading");
+        const confirmedBefore = this.outbox.confirmed().length;
+        try {
+            const overview = await this.api.dayOverview(day);
+            // A later request is for another day, or for the next user: this answer is not shown.
+            if (request === this.latestOtherDayRefresh) {
+                this.otherDaySnapshots.update((snapshots) =>
+                    new Map(snapshots).set(day, { overview, confirmedBefore }),
+                );
+                this.otherDayRefreshState.set("done");
+            }
+        } catch {
+            if (request === this.latestOtherDayRefresh) {
+                this.otherDayRefreshState.set("failed");
+            }
+        }
+    }
+
     private async forget(): Promise<void> {
         // An answer on its way belongs to the user who signed out: it will be ignored.
         this.latestRefresh++;
+        this.latestOtherDayRefresh++;
         this.snapshot.set(undefined);
+        this.otherDay.set(undefined);
+        this.otherDaySnapshots.set(new Map());
+        this.otherDayRefreshState.set("idle");
         this.currentRefreshState.set("idle");
         this.outbox.forget();
         await this.localStore.clear();

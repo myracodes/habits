@@ -101,6 +101,23 @@ h1 {
     border-radius: 50%;
 }
 
+// The day shown, between its arrows: the same as the dashboards' range switch.
+.day-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.arrow {
+    min-width: var(--tap-size);
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+
+.relative-day {
+    font-weight: 600;
+}
+
 .message {
     display: flex;
     flex-direction: column;

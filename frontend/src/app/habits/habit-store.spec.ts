@@ -1,4 +1,4 @@
-import { dayOverview } from "./day-overview";
+import { dayOverview, moveToDay } from "./day-overview";
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
@@ -362,6 +362,184 @@ describe("HabitStore", () => {
 
             const saved = await localStore.get<DayOverview>("overview");
             expect(saved?.habits[0].progress.done).toBe(1);
+        });
+    });
+
+    describe("another day shown on Today", () => {
+        const YESTERDAY = "2026-12-11";
+
+        /** The habits as the server gives them for yesterday: no check-in. */
+        function yesterdayOf(...habits: HabitProgress[]): DayOverview {
+            return moveToDay(overviewOf(...habits), YESTERDAY);
+        }
+
+        async function showYesterday(store: HabitStore, overview: DayOverview): Promise<void> {
+            store.showDay(YESTERDAY);
+            backend.expectOne(`/api/days/${YESTERDAY}`).flush(overview);
+            await settle();
+        }
+
+        it("shows today until another day is opened", async () => {
+            const store = await startStore();
+            const overview = overviewOf(dailyHabit("Drink water", 1, 3));
+            await refreshWith(store, overview);
+
+            expect(store.shownDay()).toBe(TEST_DAY);
+            expect(store.shownOverview()).toEqual(overview);
+        });
+
+        it("asks the server for another day, and keeps today for the other pages", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+
+            store.showDay(YESTERDAY);
+
+            expect(store.shownDay()).toBe(YESTERDAY);
+            expect(store.shownOverview()).toBeUndefined();
+            expect(store.shownRefreshState()).toBe("loading");
+            backend.expectOne(`/api/days/${YESTERDAY}`).flush(yesterdayOf(water));
+            await settle();
+            expect(store.shownOverview()?.date).toBe(YESTERDAY);
+            expect(store.shownRefreshState()).toBe("done");
+            expect(store.day()).toBe(TEST_DAY);
+            expect(doneOf(store, water.id)).toBe(1);
+        });
+
+        it("checks a habit in on the day shown", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+            await showYesterday(store, yesterdayOf(water));
+
+            store.checkIn(water.id);
+
+            expect(store.shownOverview()?.habits[0].progress.done).toBe(1);
+            // Today's check-ins are another period.
+            expect(doneOf(store, water.id)).toBe(1);
+            await settle();
+            const request = backend.expectOne({ method: "PUT" });
+            expect(request.request.body).toEqual({ habitId: water.id, date: YESTERDAY });
+        });
+
+        it("says when another day cannot be loaded", async () => {
+            const store = await startStore();
+
+            store.showDay(YESTERDAY);
+            backend.expectOne(`/api/days/${YESTERDAY}`).error(new ProgressEvent("error"));
+            await settle();
+
+            expect(store.shownRefreshState()).toBe("failed");
+            expect(store.shownOverview()).toBeUndefined();
+        });
+
+        it("comes back to today, asked again: a check-in of another day can change its streaks", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+            await showYesterday(store, yesterdayOf(water));
+
+            store.showDay(TEST_DAY);
+
+            expect(store.shownDay()).toBe(TEST_DAY);
+            expect(store.shownOverview()?.date).toBe(TEST_DAY);
+            backend.expectOne(dayUrl).flush(overviewOf({ ...water, streak: 4 }));
+            await settle();
+            expect(store.shownOverview()?.habits[0].streak).toBe(4);
+        });
+
+        it("shows a day opened before at once, while asking the server again", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+            await showYesterday(store, yesterdayOf(water));
+            store.showDay(TEST_DAY);
+            backend.expectOne(dayUrl).flush(overviewOf(water));
+            await settle();
+
+            store.showDay(YESTERDAY);
+
+            expect(store.shownOverview()?.date).toBe(YESTERDAY);
+            backend.expectOne(`/api/days/${YESTERDAY}`).flush(yesterdayOf(water));
+            await settle();
+        });
+
+        it("shows the last day opened when the answers arrive in the wrong order", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            store.showDay(YESTERDAY);
+            store.showDay("2026-12-10");
+            const [late, last] = [
+                backend.expectOne(`/api/days/${YESTERDAY}`),
+                backend.expectOne("/api/days/2026-12-10"),
+            ];
+
+            last.flush(moveToDay(overviewOf(water), "2026-12-10"));
+            late.flush(yesterdayOf(water));
+            await settle();
+
+            expect(store.shownDay()).toBe("2026-12-10");
+            expect(store.shownOverview()?.date).toBe("2026-12-10");
+        });
+
+        it("asks again for the day shown when it refreshes", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await showYesterday(store, yesterdayOf(water));
+
+            const refreshed = store.refresh();
+
+            backend.expectOne(`/api/days/${YESTERDAY}`).flush(yesterdayOf(water));
+            backend.expectOne(dayUrl).flush(overviewOf(water));
+            await refreshed;
+            expect(store.shownDay()).toBe(YESTERDAY);
+        });
+
+        it("shows the new day when the day shown becomes today, overnight", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            store.showDay("2026-12-13");
+            backend
+                .expectOne("/api/days/2026-12-13")
+                .flush(moveToDay(overviewOf(water), "2026-12-13"));
+            await settle();
+            vi.setSystemTime(new Date(2026, 11, 13, 9, 0));
+
+            const refreshed = store.refresh();
+
+            backend
+                .expectOne("/api/days/2026-12-13")
+                .flush(moveToDay(overviewOf(water), "2026-12-13"));
+            await refreshed;
+            expect(store.shownDay()).toBe("2026-12-13");
+            expect(store.day()).toBe("2026-12-13");
+        });
+
+        it("forgets the other day when the user signs out", async () => {
+            const store = await startStore();
+            await showYesterday(store, yesterdayOf(dailyHabit("Drink water", 1, 3)));
+
+            await TestBed.inject(Auth).signOut();
+            TestBed.tick();
+            await settle();
+
+            expect(store.shownDay()).toBe(TEST_DAY);
+            expect(store.shownOverview()).toBeUndefined();
+        });
+
+        it("ignores an answer for another day that arrives after the user signed out", async () => {
+            const store = await startStore();
+            store.showDay(YESTERDAY);
+            const request = backend.expectOne(`/api/days/${YESTERDAY}`);
+
+            await TestBed.inject(Auth).signOut();
+            TestBed.tick();
+            request.flush(yesterdayOf(dailyHabit("Drink water", 1, 3)));
+            await settle();
+            store.showDay(YESTERDAY);
+
+            expect(store.shownOverview()).toBeUndefined();
+            backend.expectOne(`/api/days/${YESTERDAY}`);
         });
     });
 

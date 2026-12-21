@@ -1,5 +1,7 @@
 import { Cadence } from "./habit";
 import {
+    dayAfter,
+    daysSince,
     contains,
     daysIn,
     daysLeftIn,
@@ -222,6 +224,27 @@ describe("daysIn", () => {
 
     it("gives the day of a one-day period", () => {
         expect(daysIn({ start: "2026-12-12", end: "2026-12-12" })).toEqual(["2026-12-12"]);
+    });
+});
+
+describe("dayAfter", () => {
+    it("gives the days after and before, across months and years", () => {
+        expect(dayAfter("2026-12-12", 1)).toBe("2026-12-13");
+        expect(dayAfter("2026-12-31", 1)).toBe("2027-01-01");
+        expect(dayAfter("2026-03-01", -1)).toBe("2026-02-28");
+    });
+
+    it("keeps whole days when the clocks change", () => {
+        expect(dayAfter("2026-03-28", 2)).toBe("2026-03-30");
+        expect(dayAfter("2026-10-26", -2)).toBe("2026-10-24");
+    });
+});
+
+describe("daysSince", () => {
+    it("counts the days from one day to another, negative backwards", () => {
+        expect(daysSince("2026-12-12", "2026-12-12")).toBe(0);
+        expect(daysSince("2026-12-12", "2026-12-11")).toBe(-1);
+        expect(daysSince("2026-12-30", "2027-01-02")).toBe(3);
     });
 });
 

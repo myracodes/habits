@@ -235,6 +235,24 @@ export function habitCountLabel(habits: number): string {
     return count(habits, HABIT);
 }
 
+/** The day shown on Today, from the phone's day: "Hier", "Aujourd'hui", "Dans 3 jours". */
+export function relativeDayLabel(daysFromToday: number): string {
+    switch (daysFromToday) {
+        case -2:
+            return "Avant-hier";
+        case -1:
+            return "Hier";
+        case 0:
+            return "Aujourd'hui";
+        case 1:
+            return "Demain";
+        case 2:
+            return "Après-demain";
+    }
+    const days = count(Math.abs(daysFromToday), DAY);
+    return daysFromToday < 0 ? `Il y a ${days}` : `Dans ${days}`;
+}
+
 /** Shown, short: "2/3 jours", "0/1 jour". The word follows the total, on the same line. */
 function fraction(done: number, total: number, word: Word): string {
     return `${number(done)}/${number(total)}\u00a0${total < 2 ? word.one : word.many}`;

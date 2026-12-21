@@ -82,6 +82,20 @@ export function daysLeftIn({ end }: Period, day: string): number {
     return daysIn({ start: day, end }).length;
 }
 
+/** The day this many days after the day, or before it if negative: "2026-12-11" one day before the 12th. */
+export function dayAfter(day: string, days: number): string {
+    return isoDay(addDays(new Date(`${day}T00:00:00Z`), days));
+}
+
+/** How many days the day is after the other one, negative if before: -1 for the day before. */
+export function daysSince(other: string, day: string): number {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    return Math.round(
+        (new Date(`${day}T00:00:00Z`).getTime() - new Date(`${other}T00:00:00Z`).getTime()) /
+            DAY_MS,
+    );
+}
+
 /** The year of the day: 2026 for "2026-12-12". */
 export function yearOf(day: string): number {
     return Number(day.slice(0, 4));
