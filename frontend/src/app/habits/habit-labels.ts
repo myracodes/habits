@@ -1,4 +1,4 @@
-import { daysOf, isDueEveryDay } from "./frequency";
+import { daysOf, EVERY_DAY, isDueEveryDay } from "./frequency";
 import { Badge, Cadence, DayOfWeek, Frequency, HabitProgress } from "./habit";
 import {
     CalendarDay,
@@ -103,10 +103,22 @@ export function currentPeriodLabel(habit: HabitProgress, today: string): string 
 
 /** The days of a habit due on some days only: "le dimanche", "lun., mer., ven.". */
 export function daysLabel(frequency: Frequency): string | undefined {
-    if (isDueEveryDay(frequency)) {
+    return isDueEveryDay(frequency) ? undefined : someDaysLabel(daysOf(frequency));
+}
+
+/**
+ * Under the days of the form, the days chosen in words: "Tous les jours", "Le dimanche",
+ * "Lun., mer., ven.". None when no day is chosen: an error says it.
+ */
+export function chosenDaysLabel(days: readonly DayOfWeek[]): string | undefined {
+    if (days.length === 0) {
         return undefined;
     }
-    const days = daysOf(frequency);
+    const label = days.length === EVERY_DAY.length ? "tous les jours" : someDaysLabel(days);
+    return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function someDaysLabel(days: readonly DayOfWeek[]): string {
     return days.length === 1
         ? `le ${DAY_NAMES[days[0]].long}`
         : days.map((day) => DAY_NAMES[day].short).join(", ");

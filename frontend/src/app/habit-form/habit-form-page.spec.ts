@@ -120,6 +120,10 @@ describe("HabitFormPage", () => {
         await fixture.whenStable();
     }
 
+    function chosenDays(fixture: ComponentFixture<HabitFormPage>): string | undefined {
+        return field(fixture, ".chosen-days")?.textContent?.trim();
+    }
+
     function text(fixture: ComponentFixture<HabitFormPage>): string {
         return fixture.nativeElement.textContent;
     }
@@ -217,6 +221,15 @@ describe("HabitFormPage", () => {
                 cadence: "DAILY",
                 days: ["SUNDAY"],
             });
+        });
+
+        it("says the days chosen in words, under their buttons", async () => {
+            const fixture = await renderNewHabitForm();
+            expect(chosenDays(fixture)).toBe("Tous les jours");
+
+            await untick(fixture, "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi");
+
+            expect(chosenDays(fixture)).toBe("Le dimanche");
         });
 
         it("asks for one day at least", async () => {

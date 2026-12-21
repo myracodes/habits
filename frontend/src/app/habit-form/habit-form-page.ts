@@ -11,7 +11,7 @@ import {
 import { Router, RouterLink } from "@angular/router";
 import { daysOf, EVERY_DAY } from "../habits/frequency";
 import { Cadence, DayOfWeek, Habit } from "../habits/habit";
-import { DAY_NAMES } from "../habits/habit-labels";
+import { chosenDaysLabel, DAY_NAMES } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
 
 /** What the form edits: a habit's fields, before they are saved. */
@@ -68,6 +68,9 @@ export class HabitFormPage implements OnInit {
         const habit = this.habitToEdit();
         return habit === undefined ? NEW_HABIT : toFormModel(habit);
     });
+
+    /** The days chosen, in words under their buttons: "Tous les jours", "Le dimanche". */
+    protected readonly chosenDays = computed(() => chosenDaysLabel(this.model().days));
 
     /** "loading" and "missing": the habit of the address is not known on the phone. */
     protected readonly view = computed(() => {

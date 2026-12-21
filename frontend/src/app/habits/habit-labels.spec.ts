@@ -1,9 +1,11 @@
+import { EVERY_DAY } from "./frequency";
 import { Cadence, HabitProgress } from "./habit";
 import {
     badgeLabel,
     calendarDayLabel,
     calendarMonthLabel,
     calendarSummaryLabel,
+    chosenDaysLabel,
     completedLabel,
     currentPeriodLabel,
     daysLabel,
@@ -123,6 +125,21 @@ describe("daysLabel and spokenDaysLabel", () => {
 
         expect(daysLabel(days)).toBe("lun., mer., ven.");
         expect(spokenDaysLabel(days)).toBe("lundi, mercredi et vendredi");
+    });
+});
+
+describe("chosenDaysLabel", () => {
+    it("says every day when all are chosen", () => {
+        expect(chosenDaysLabel(EVERY_DAY)).toBe("Tous les jours");
+    });
+
+    it("names the days chosen, starting with a capital", () => {
+        expect(chosenDaysLabel(["SUNDAY"])).toBe("Le dimanche");
+        expect(chosenDaysLabel(["MONDAY", "WEDNESDAY", "FRIDAY"])).toBe("Lun., mer., ven.");
+    });
+
+    it("says nothing when no day is chosen: an error does", () => {
+        expect(chosenDaysLabel([])).toBeUndefined();
     });
 });
 

@@ -84,6 +84,10 @@
                         </label>
                     }
                 </div>
+                <!-- Says the same as the buttons, in words: for the eyes only, the ticked boxes say it to screen readers. -->
+                @if (chosenDays(); as chosen) {
+                    <p class="chosen-days" aria-hidden="true">{{ chosen }}</p>
+                }
                 @if (daysErrors.length > 0) {
                     <p class="field-error" id="habit-days-error">{{ daysErrors[0].message }}</p>
                 }
