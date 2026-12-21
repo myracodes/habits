@@ -218,6 +218,15 @@ export class HabitStore {
         this.outbox.add({ type: "deleteHabit", habitId });
     }
 
+    /** Stops following the habit after today, the phone's day. */
+    archiveHabit(habitId: string): void {
+        this.outbox.add({ type: "archiveHabit", habitId, day: today() });
+    }
+
+    restoreHabit(habitId: string): void {
+        this.outbox.add({ type: "restoreHabit", habitId });
+    }
+
     category(categoryId: string): Category | undefined {
         return this.categories().find(({ id }) => id === categoryId);
     }

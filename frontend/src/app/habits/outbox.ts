@@ -188,6 +188,10 @@ function send(api: HabitApi, change: Change): Promise<unknown> {
             });
         case "deleteHabit":
             return api.deleteHabit(change.habitId);
+        case "archiveHabit":
+            return api.archiveHabit(change.habitId, { day: change.day });
+        case "restoreHabit":
+            return api.restoreHabit(change.habitId);
         case "saveCategory": {
             const { id, name, colour, position } = change.category;
             return api.saveCategory(id, { name, colour, position });

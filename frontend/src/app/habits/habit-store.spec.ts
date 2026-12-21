@@ -217,6 +217,32 @@ describe("HabitStore", () => {
             backend.expectOne({ method: "DELETE", url: `/api/check-ins/${lastCheckIn.id}` });
         });
 
+        it("archives a habit on the phone's day, and restores it", async () => {
+            const store = await startStore();
+            const water = dailyHabit("Drink water", 1, 3);
+            await refreshWith(store, overviewOf(water));
+
+            store.archiveHabit(water.id);
+
+            expect(store.habit(water.id)?.archivedOn).toBe(TEST_DAY);
+            await settle();
+            const archive = backend.expectOne({
+                method: "PUT",
+                url: `/api/habits/${water.id}/archive`,
+            });
+            expect(archive.request.body).toEqual({ day: TEST_DAY });
+            archive.flush({ ...water, archivedOn: TEST_DAY });
+            await settle();
+
+            store.restoreHabit(water.id);
+
+            expect(store.habit(water.id)?.archivedOn).toBeNull();
+            await settle();
+            backend
+                .expectOne({ method: "DELETE", url: `/api/habits/${water.id}/archive` })
+                .flush(null, NO_CONTENT);
+        });
+
         it("shows a new habit at once, and removes a deleted one", async () => {
             const store = await startStore();
             const water = dailyHabit("Drink water", 0, 3);

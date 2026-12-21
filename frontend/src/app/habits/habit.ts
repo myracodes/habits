@@ -71,6 +71,16 @@ export interface Habit {
      * the phone saved before categories existed, which means none too.
      */
     readonly categoryId?: string | null;
+    /**
+     * The last day an archived habit was followed: null while it is followed. Missing in what the
+     * phone saved before archives existed, which means followed too.
+     */
+    readonly archivedOn?: string | null;
+}
+
+/** Body of PUT /api/habits/{habitId}/archive: the phone's day when the habit is archived. */
+export interface ArchiveHabitRequest {
+    readonly day: string;
 }
 
 /** Body of PUT /api/habits/{habitId}: creates or updates the habit with that id. */
@@ -141,9 +151,13 @@ export interface HabitHistory {
     readonly id: string;
     readonly name: string;
     readonly frequency: Frequency;
+    readonly archivedOn?: string | null;
     /** The days of the range with check-ins, oldest first. */
     readonly days: readonly DayCount[];
-    /** Every period overlapping the range, oldest first, from the one of the habit's first check-in. */
+    /**
+     * Every period overlapping the range, oldest first, from the one of the habit's first check-in, up
+     * to its archive.
+     */
     readonly periods: readonly PeriodSummary[];
 }
 

@@ -120,11 +120,53 @@ describe("applyChange", () => {
         ]);
     });
 
+    it("archives a habit after a day, and keeps that day when it is archived again", () => {
+        const once = applyChange(overviewWith(), { type: "archiveHabit", habitId: water.id, day });
+        const again = applyChange(once, {
+            type: "archiveHabit",
+            habitId: water.id,
+            day: "2026-12-13",
+        });
+
+        expect(once.habits[0].archivedOn).toBe(day);
+        expect(again.habits[0].archivedOn).toBe(day);
+    });
+
+    it("restores an archived habit, and keeps its points", () => {
+        const archived = applyChange(overviewWith(morning), {
+            type: "archiveHabit",
+            habitId: water.id,
+            day,
+        });
+
+        const overview = applyChange(archived, { type: "restoreHabit", habitId: water.id });
+
+        expect(overview.habits[0].archivedOn).toBeNull();
+        expect(archived.experience).toEqual(overviewWith(morning).experience);
+    });
+
+    it("keeps the archive of a saved habit, as the server does", () => {
+        const archived = applyChange(overviewWith(), {
+            type: "archiveHabit",
+            habitId: water.id,
+            day,
+        });
+
+        const overview = applyChange(archived, {
+            type: "saveHabit",
+            habit: { ...water, name: "Water" },
+        });
+
+        expect(overview.habits[0].archivedOn).toBe(day);
+    });
+
     it.each<Change>([
         { type: "checkIn", checkIn: morning },
         { type: "undoCheckIn", checkIn: morning },
         { type: "saveHabit", habit: { ...water, name: "Water" } },
         { type: "deleteHabit", habitId: water.id },
+        { type: "archiveHabit", habitId: water.id, day },
+        { type: "restoreHabit", habitId: water.id },
     ])("keeps the categories when $type changes the habits", (change) => {
         const overview = dayOverview(day, [progressOf(water, day, [morning])], [health, leisure]);
 
@@ -146,6 +188,8 @@ describe("applyChange", () => {
         { type: "undoCheckIn", checkIn: morning },
         { type: "saveHabit", habit: { ...water, name: "Water" } },
         { type: "deleteHabit", habitId: water.id },
+        { type: "archiveHabit", habitId: water.id, day },
+        { type: "restoreHabit", habitId: water.id },
         { type: "saveCategory", category: health },
         { type: "deleteCategory", categoryId: health.id },
     ])("gives the same result when $type is applied twice", (change) => {

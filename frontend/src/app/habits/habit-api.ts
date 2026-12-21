@@ -3,6 +3,7 @@ import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import { API_URL } from "../shared/api-url";
 import {
+    ArchiveHabitRequest,
     Category,
     CheckIn,
     DayOverview,
@@ -41,6 +42,14 @@ export class HabitApi {
 
     deleteHabit(id: string): Promise<void> {
         return firstValueFrom(this.http.delete<void>(this.url(`habits/${id}`)));
+    }
+
+    archiveHabit(id: string, request: ArchiveHabitRequest): Promise<Habit> {
+        return firstValueFrom(this.http.put<Habit>(this.url(`habits/${id}/archive`), request));
+    }
+
+    restoreHabit(id: string): Promise<void> {
+        return firstValueFrom(this.http.delete<void>(this.url(`habits/${id}/archive`)));
     }
 
     checkIn({ id, habitId, date }: CheckIn): Promise<CheckIn> {

@@ -1,4 +1,6 @@
 import {
+    archived,
+    restored,
     updateHabit,
     withCategory,
     withHabit,
@@ -18,6 +20,8 @@ export type Change =
     | { readonly type: "undoCheckIn"; readonly checkIn: CheckIn }
     | { readonly type: "saveHabit"; readonly habit: Habit }
     | { readonly type: "deleteHabit"; readonly habitId: string }
+    | { readonly type: "archiveHabit"; readonly habitId: string; readonly day: string }
+    | { readonly type: "restoreHabit"; readonly habitId: string }
     | { readonly type: "saveCategory"; readonly category: Category }
     | { readonly type: "deleteCategory"; readonly categoryId: string };
 
@@ -40,6 +44,10 @@ export function applyChange(overview: DayOverview, change: Change): DayOverview 
             return withHabit(overview, change.habit);
         case "deleteHabit":
             return withoutHabit(overview, change.habitId);
+        case "archiveHabit":
+            return updateHabit(overview, change.habitId, (habit) => archived(habit, change.day));
+        case "restoreHabit":
+            return updateHabit(overview, change.habitId, restored);
         case "saveCategory":
             return withCategory(overview, change.category);
         case "deleteCategory":

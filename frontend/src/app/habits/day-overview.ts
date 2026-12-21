@@ -75,13 +75,29 @@ export function withHabit(overview: DayOverview, habit: Habit): DayOverview {
     // A new frequency can change the period: only the known check-ins of the new period count.
     // The server judges past periods again with the new frequency; until it answers, what they earned stays.
     const updated = progressOf(
-        habit,
+        // Saving does not change the archive, on the server either.
+        { ...habit, archivedOn: habit.archivedOn ?? existing?.archivedOn ?? null },
         overview.date,
         existing?.progress.checkIns ?? [],
         existing === undefined ? undefined : earnedBefore(existing),
     );
     const others = overview.habits.filter(({ id }) => id !== habit.id);
     return dayOverview(overview.date, byName([...others, updated]), categoriesOf(overview));
+}
+
+/** Whether the habit is followed: not archived. */
+export function isFollowed(habit: Habit): boolean {
+    return (habit.archivedOn ?? null) === null;
+}
+
+/** The habit archived after that day; archived again, it keeps its first day (like Habit.archive). */
+export function archived<T extends Habit>(habit: T, day: string): T {
+    return isFollowed(habit) ? { ...habit, archivedOn: day } : habit;
+}
+
+/** The habit followed again. */
+export function restored<T extends Habit>(habit: T): T {
+    return { ...habit, archivedOn: null };
 }
 
 /** The overview without this habit: its points go with it, like its check-ins on the server. */

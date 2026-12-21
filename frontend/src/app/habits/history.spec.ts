@@ -161,6 +161,48 @@ describe("withCurrentPeriods", () => {
         ]);
     });
 
+    it("stops an archived habit on its last day, archived on the phone or on the server", () => {
+        // Archived on Friday, the 11th, which had a check-in: it is kept; the days after are not.
+        const archived = { ...water, archivedOn: "2026-12-11" };
+
+        const history = withCurrentPeriods(
+            weekHistory(serverWater),
+            dayOverview(TEST_DAY, [archived]),
+        );
+
+        expect(history.habits[0].periods.map(({ start }) => start)).toEqual([
+            "2026-12-10",
+            "2026-12-11",
+        ]);
+        expect(history.habits[0].days.map(({ date }) => date)).toEqual([
+            "2026-12-10",
+            "2026-12-11",
+        ]);
+    });
+
+    it("leaves out the last day of an archived habit without check-ins", () => {
+        const archived = { ...dailyHabit("Drink water", 0, 3), id: water.id, archivedOn: TEST_DAY };
+
+        const history = withCurrentPeriods(
+            weekHistory(serverWater),
+            dayOverview(TEST_DAY, [archived]),
+        );
+
+        expect(history.habits[0].periods.map(({ start }) => start)).toEqual([
+            "2026-12-10",
+            "2026-12-11",
+        ]);
+    });
+
+    it("leaves out a habit archived before the range", () => {
+        const history = withCurrentPeriods(
+            weekHistory(serverWater),
+            dayOverview(TEST_DAY, [{ ...water, archivedOn: "2026-12-06" }]),
+        );
+
+        expect(history.habits).toEqual([]);
+    });
+
     it("gives the same result when applied twice", () => {
         const overview = dayOverview(TEST_DAY, [water]);
         const once = withCurrentPeriods(weekHistory(serverWater), overview);
