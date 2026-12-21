@@ -35,7 +35,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10c-1 | Habits on chosen weekdays, in the API: the days of a daily habit, stored and sent; only those days count for streaks, points and history | ✅ |
 | 10c-2 | Habits on chosen weekdays, in the app: the days chosen in the form, Today without the habits not due, the phone's rules like the server's | ✅ |
 | 10c-3 | Habits on chosen weekdays, in the dashboards: the days not due are neither done nor missed | ✅ |
-| 10d | Softer, lighter look: rounded corners on buttons, inputs and cards, lower inputs and buttons | ⬜ |
+| 10d | Softer, lighter look: rounded corners on buttons, inputs and cards, lower inputs and buttons | ✅ |
 | 10e | Clearer weekday picker in the habit form: the days chosen and not chosen told apart at a glance | ⬜ |
 | 10f | Other days on Today: arrows to the days before and after, to check in a forgotten day or in advance | ⬜ |
 | 10g | Categories made by the user, one per habit, habits grouped by category | ⬜ |
@@ -70,8 +70,8 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 ### Look
 
 - [x] Pastel palette and gradients, soft shadows, white cards with a coloured top edge, inspired by calendor
-- [ ] Rounded corners on buttons, inputs, cards and the weekday picker, instead of square ones
-- [ ] Smaller controls: lower inputs and buttons, while taps stay easy
+- [x] Rounded corners on buttons, inputs, cards and the weekday picker, instead of square ones
+- [x] Smaller controls: lower inputs and buttons, while taps stay easy
 
 ### Fluid UI and offline sync
 
