@@ -42,6 +42,17 @@ h1 {
         margin-left: -1px;
     }
 
+    // One rounded bar: only its ends are rounded, like the fields above.
+    &:first-child {
+        border-start-start-radius: var(--radius-control);
+        border-end-start-radius: var(--radius-control);
+    }
+
+    &:last-child {
+        border-start-end-radius: var(--radius-control);
+        border-end-end-radius: var(--radius-control);
+    }
+
     // Ticked: like the main buttons, with a line of the card's colour between two of them.
     &:has(input:checked) {
         color: var(--color-on-pastel);

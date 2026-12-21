@@ -4,7 +4,7 @@
 // The row, then the undo button in its own column: the counts of all rows stay aligned.
 :host {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--control-height);
+    grid-template-columns: minmax(0, 1fr) var(--tap-size);
     align-items: center;
 }
 
@@ -105,7 +105,7 @@ app-progress-ring {
 
 .chevron {
     flex-shrink: 0;
-    width: var(--control-height);
+    width: var(--tap-size);
     // Undoes the gap before it: the counts stay where they are out of editing.
     margin-inline-start: calc(-1 * var(--space-s));
     font-size: 1.5rem;
@@ -116,12 +116,13 @@ app-progress-ring {
 .undo {
     display: grid;
     place-items: center;
-    width: var(--control-height);
-    height: var(--control-height);
+    width: var(--tap-size);
+    height: var(--tap-size);
     padding: 0;
     color: var(--color-text);
     background: none;
     border: none;
+    border-radius: var(--radius-control);
     cursor: pointer;
 
     &:focus-visible {

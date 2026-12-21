@@ -1,5 +1,5 @@
 // Theme tokens: every colour of the app is defined here, never in a component.
-// The look comes from calendor: pastel palette, gradients, square corners, soft shadows.
+// The look comes from calendor: pastel palette, gradients, soft shadows; with rounded corners of its own.
 // Light and dark follow the phone's setting. Text colours reach WCAG AAA contrast
 // (at least 7:1) on the background, the surface, the pastel buttons, and the background
 // where it is tinted by its coloured blobs.
@@ -71,9 +71,15 @@
     --blob-strength: 35%;
 
     --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    // 44px: the smallest tap target Apple recommends.
-    --control-height: 2.75rem;
-    --control-height-large: 3.25rem;
+    // 44px: the smallest tap target Apple recommends. For what is tapped without a drawn box:
+    // a habit row, an arrow, a text button.
+    --tap-size: 2.75rem;
+    // Drawn controls (fields, buttons) are lower: easy to tap, and the page stays light.
+    --control-height: 2.25rem;
+    --control-height-large: 2.75rem;
+    --radius-control: 0.75rem;
+    --radius-card: 1rem;
+    --radius-pill: 999px;
     --space-xs: 0.25rem;
     --space-s: 0.5rem;
     --space-m: 1rem;
@@ -175,14 +181,19 @@ h1 {
     position: relative;
     background-color: var(--color-surface);
     border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
     box-shadow: var(--shadow-soft);
 
+    // The edge has the card's shape, cut 5px under the top: it follows the rounded corners.
+    // Clipping the card itself (overflow: hidden) would also cut the confetti that fly out of it.
     &::before {
         position: absolute;
-        inset: -1px -1px auto;
-        height: 5px;
+        inset: -1px;
         content: "";
+        pointer-events: none;
         background: var(--card-edge, var(--gradient-rainbow));
+        border-radius: inherit;
+        mask: linear-gradient(#000 5px, transparent 5px);
     }
 }
 
@@ -223,6 +234,7 @@ h1 {
     text-decoration: none;
     background: var(--gradient-candy);
     border: none;
+    border-radius: var(--radius-control);
     box-shadow: var(--shadow-soft);
     cursor: pointer;
     transition:
@@ -244,7 +256,6 @@ h1 {
     &.primary {
         width: 100%;
         min-height: var(--control-height-large);
-        font-size: 1.1rem;
         font-weight: 700;
         background: var(--gradient-rainbow);
     }
@@ -266,7 +277,7 @@ h1 {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: var(--control-height);
+    min-height: var(--tap-size);
     padding: 0 var(--space-s);
     font: inherit;
     font-weight: 600;
@@ -275,6 +286,7 @@ h1 {
     text-underline-offset: 0.2em;
     background: none;
     border: none;
+    border-radius: var(--radius-control);
     cursor: pointer;
 
     &.danger {
@@ -302,7 +314,7 @@ select {
     color: var(--color-text);
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: 0;
+    border-radius: var(--radius-control);
 
     &[aria-invalid="true"] {
         border-color: var(--color-danger);
@@ -319,7 +331,7 @@ select {
 .form {
     display: flex;
     flex-direction: column;
-    gap: var(--space-l);
+    gap: var(--space-m);
     padding: var(--space-l) var(--space-m);
 }
 

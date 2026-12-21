@@ -33,16 +33,20 @@ progress {
     appearance: none;
     background-color: var(--color-line);
     border: none;
+    border-radius: var(--radius-pill);
 
     &::-webkit-progress-bar {
         background-color: var(--color-line);
+        border-radius: var(--radius-pill);
     }
 
     &::-webkit-progress-value {
         background-color: var(--color-accent);
+        border-radius: var(--radius-pill);
     }
 
     &::-moz-progress-bar {
         background-color: var(--color-accent);
+        border-radius: var(--radius-pill);
     }
 }
