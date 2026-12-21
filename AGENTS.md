@@ -160,6 +160,7 @@ frontend/src/app
 - No sign-up in the app: accounts are created in the Supabase dashboard. The project URL and its publishable key are public values, in `auth/supabase-project.ts`.
 - Ids of new habits and check-ins are made on the phone with `crypto.randomUUID()`, once per object: a retry reuses the same id.
 - Forms use Signal Forms (`form()`, `[formField]`, `[formRoot]`). Their rules mirror the backend's domain rules, to answer at once. Attributes such as `min` come from the validators, never written by hand.
+- Options ticked or not, like the days of a habit, are round buttons that cannot be mixed up: ticked, a full colour; not ticked, a dashed outline and a fainter letter. The choice is also written under them ("Lun., mer., ven.").
 - A page opened from another one (a form, the account) is one card under the way back, its title in it, at 1.25rem. On screen, a field is named by its placeholder, or by the words around it ("1 fois par jour"); its `<label>` or `<legend>` stays for screen readers (`visually-hidden`).
 - Days are ISO strings (`2026-12-12`) computed from the phone's local day with `toLocalIsoDate`, never with `toISOString()`, which gives the UTC day.
 - The interface is in French, without a language selector. `provideFrenchLocale()` (`shared/locale.ts`) gives the date and number pipes, and `formatDate`, the French names of days and months; the tests get it too (`providersFile`: `src/test-providers.ts`). Days written as text go through `formatFrenchDate`, which writes the first of a month "1er" ("mardi 1er décembre").

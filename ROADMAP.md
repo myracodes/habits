@@ -36,7 +36,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10c-2 | Habits on chosen weekdays, in the app: the days chosen in the form, Today without the habits not due, the phone's rules like the server's | ✅ |
 | 10c-3 | Habits on chosen weekdays, in the dashboards: the days not due are neither done nor missed | ✅ |
 | 10d | Softer, lighter look: rounded corners on buttons, inputs and cards, lower inputs and buttons | ✅ |
-| 10e | Clearer weekday picker in the habit form: the days chosen and not chosen told apart at a glance | ⬜ |
+| 10e | Clearer weekday picker in the habit form: the days chosen and not chosen told apart at a glance | ✅ |
 | 10f | Other days on Today: arrows to the days before and after, to check in a forgotten day or in advance | ⬜ |
 | 10g | Categories made by the user, one per habit, habits grouped by category | ⬜ |
 | 11 | Backups | ❔ |
@@ -61,7 +61,7 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] Create, edit and delete habits from the app
 - [x] Check in and undo from the app
 - [x] Habits on chosen weekdays, e.g. vitamins on Sunday: not shown, nor due, on the other days
-- [ ] Clearer weekday picker in the habit form: a chosen day and a day not chosen look clearly different
+- [x] Clearer weekday picker in the habit form: a chosen day and a day not chosen look clearly different, and the days chosen are written under them
 - [ ] Check in on another day than today: arrows on Today, like in the dashboards, to the days before (a check-in forgotten) and after (in advance, e.g. vitamins taken on Saturday for Sunday)
 - [ ] Categories made by the user, e.g. Leisure or Health: one per habit, habits grouped by category
 - [ ] Archive a habit without losing its history
