@@ -1,0 +1,42 @@
+# Fills the demo account through the API, so that its habits always have check-ins up to today:
+# every night, the last 7 days, which also catches up a night GitHub skipped; from the Actions tab
+# (workflow_dispatch), as many days as asked, e.g. a year for the first run.
+name: Demo account
+
+on:
+  schedule:
+    # 03:00 UTC: 04:00 in Paris in winter, 05:00 in summer.
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Days to fill, up to today
+        default: "365"
+
+permissions:
+  contents: read
+
+# Two runs at the same time would only send the same requests twice.
+concurrency:
+  group: demo
+  cancel-in-progress: false
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    # Waking Render up takes a minute or two; a year of check-ins, a few more.
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The script has no dependency: Node runs TypeScript as it is.
+      - run: node scripts/demo/run.ts
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          DEMO_DAYS: ${{ inputs.days || '7' }}
