@@ -1,10 +1,17 @@
 {
     "printWidth": 100,
+    "tabWidth": 4,
     "overrides": [
         {
             "files": "*.html",
             "options": {
                 "parser": "angular"
+            }
+        },
+        {
+            "files": ["*.json", "*.yml", "*.yaml"],
+            "options": {
+                "tabWidth": 2
             }
         }
     ]
