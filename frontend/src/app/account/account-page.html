@@ -1,15 +1,15 @@
 <header class="page-header">
-  <a class="text-button" routerLink="/">Retour</a>
+    <a class="text-button" routerLink="/">Retour</a>
 </header>
 
 <section class="card account" aria-labelledby="account-title">
-  <!-- In the card, like the forms: a page this small needs no big title. -->
-  <h1 id="account-title">Compte</h1>
-  @if (auth.email(); as email) {
-    <dl>
-      <dt>E-mail</dt>
-      <dd>{{ email }}</dd>
-    </dl>
-  }
-  <button class="button sign-out" type="button" (click)="signOut()">Se déconnecter</button>
+    <!-- In the card, like the forms: a page this small needs no big title. -->
+    <h1 id="account-title">Compte</h1>
+    @if (auth.email(); as email) {
+        <dl>
+            <dt>E-mail</dt>
+            <dd>{{ email }}</dd>
+        </dl>
+    }
+    <button class="button sign-out" type="button" (click)="signOut()">Se déconnecter</button>
 </section>
