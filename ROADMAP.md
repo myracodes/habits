@@ -44,6 +44,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10g-4 | Categories on Today: chosen in the habit form, a coloured edge on each row, habits grouped by category, a legend | ✅ |
 | 10h-1 | Archived habits, in the API: archived after a day and restored, history up to that day, points and badges kept | ✅ |
 | 10h-2 | Archived habits, in the app: archived from the form, hidden from Today, a page to restore them, dashboards up to the archive | ✅ |
+| 10i | Demo account: filled every night through the API, so its habits always have check-ins up to today | ✅ |
 | 11 | Backups | ❔ |
 | 12 | Reminders | ⬜ |
 | 13 | CV showcase: final polish | ⬜ |
@@ -146,7 +147,7 @@ The app never waits for the server: the server may be asleep (a minute or two to
 - [ ] API documentation (OpenAPI)
 - [x] Architecture tests (ArchUnit)
 - [x] Integration tests with a real database (Testcontainers)
-- [ ] Live demo with a demo account
+- [x] Live demo with a demo account, filled every night by `.github/workflows/demo.yml`: the same check-ins on every run, computed from each day, and most of today left to tick
 
 ## Later ideas
 

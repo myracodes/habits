@@ -93,6 +93,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - Check a change of the image by building it and running it with `--memory=512m --cpus=0.1`: it must start, answer, and stay well under 512 MB.
 - Render builds and deploys the API from `render.yaml` (a Blueprint) after each push of a backend change on `main`, once its tests pass (`autoDeployTrigger: checksPass`). Secrets are typed in Render's dashboard only.
 - `.github/workflows/deploy-app.yml` publishes the app on GitHub Pages, at https://myracodes.github.io/habits/, after each push of a front-end change on `main`: tests, then a build with `--base-href /habits/`. `404.html`, a copy of `index.html`, opens the app at any address, e.g. `/habits/week`.
+- `.github/workflows/demo.yml` fills the demo account every night (`frontend/scripts/demo`): it signs in as the demo user and writes through the API, as the app would, the last 7 days, or more when started by hand. What is done on a day only depends on that day, and ids are computed from what they name: every run sends the same requests, which the idempotent API stores once. The demo user's email and password are GitHub secrets (`DEMO_EMAIL`, `DEMO_PASSWORD`), never in the repository. The script has no dependency: Node runs it as it is, and its tests (`node:test`) run with `npm test`.
 - The database is Supabase's PostgreSQL, reached through its session pooler (the direct connection is IPv6 only on the free plan), with the API's own role, `habits_api`, which owns the `habits` schema and nothing else.
 
 ## Java code
