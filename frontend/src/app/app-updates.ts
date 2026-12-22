@@ -12,6 +12,12 @@ export const RELOAD_PAGE = new InjectionToken<() => void>("RELOAD_PAGE", {
 });
 
 /**
+ * What looking for a new version at the user's request gave. unavailable: no service worker, e.g.
+ * in development. unreachable: the site could not be reached, e.g. offline.
+ */
+export type UpdateCheck = "up-to-date" | "reloading" | "unavailable" | "unreachable";
+
+/**
  * Brings the new versions of the app. The service worker downloads a new version in the
  * background, but the page goes on with the version it started with. Installed on the home
  * screen, the app may stay open for days: each time it comes back to the screen, it looks for a
@@ -49,6 +55,26 @@ export class AppUpdates {
                 takeUntilDestroyed(this.destroyRef),
             )
             .subscribe(() => this.cameBack());
+    }
+
+    /**
+     * Looks for a new version now, for the user who wants to be sure to have the latest one: if there
+     * is one, it is downloaded, then used at once with a reload.
+     */
+    async updateNow(): Promise<UpdateCheck> {
+        if (!this.updates.isEnabled) {
+            return "unavailable";
+        }
+        try {
+            // Resolves once a new version is downloaded, not only found.
+            if (this.versionReady || (await this.updates.checkForUpdate())) {
+                this.reload();
+                return "reloading";
+            }
+            return "up-to-date";
+        } catch {
+            return "unreachable";
+        }
     }
 
     private cameBack(): void {

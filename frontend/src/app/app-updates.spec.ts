@@ -103,6 +103,50 @@ describe("AppUpdates", () => {
         expect(reload).not.toHaveBeenCalled();
     });
 
+    describe("at the user's request", () => {
+        it("downloads a new version, then uses it at once", async () => {
+            checkForUpdate.mockResolvedValue(true);
+            watch();
+
+            expect(await TestBed.inject(AppUpdates).updateNow()).toBe("reloading");
+            expect(reload).toHaveBeenCalledTimes(1);
+        });
+
+        it("uses at once a version already downloaded", async () => {
+            watch();
+            versionUpdates.next({
+                type: "VERSION_READY",
+                currentVersion: { hash: "old" },
+                latestVersion: VERSION,
+            });
+
+            expect(await TestBed.inject(AppUpdates).updateNow()).toBe("reloading");
+            expect(checkForUpdate).not.toHaveBeenCalled();
+            expect(reload).toHaveBeenCalledTimes(1);
+        });
+
+        it("says when the app is up to date", async () => {
+            watch();
+
+            expect(await TestBed.inject(AppUpdates).updateNow()).toBe("up-to-date");
+            expect(reload).not.toHaveBeenCalled();
+        });
+
+        it("says when the site cannot be reached", async () => {
+            checkForUpdate.mockRejectedValue(new Error("offline"));
+            watch();
+
+            expect(await TestBed.inject(AppUpdates).updateNow()).toBe("unreachable");
+        });
+
+        it("says when there is no service worker, as in development", async () => {
+            watch(false);
+
+            expect(await TestBed.inject(AppUpdates).updateNow()).toBe("unavailable");
+            expect(checkForUpdate).not.toHaveBeenCalled();
+        });
+    });
+
     it("does nothing without a service worker, as in development", () => {
         watch(false);
 

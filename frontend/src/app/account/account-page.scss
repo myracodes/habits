@@ -32,6 +32,19 @@ dd {
     overflow-wrap: anywhere;
 }
 
+.version {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    text-align: center;
+
+    .text-button {
+        font-size: inherit;
+    }
+}
+
 .note {
     font-size: 0.875rem;
     color: var(--color-text-muted);

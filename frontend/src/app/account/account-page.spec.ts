@@ -2,6 +2,7 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import { AppUpdates, UpdateCheck } from "../app-updates";
 import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
 import { dayOverview } from "../habits/day-overview";
@@ -9,12 +10,17 @@ import { HabitStore } from "../habits/habit-store";
 import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
+import { APP_VERSION, AppVersion } from "../shared/app-version";
 import { AccountPage } from "./account-page";
 
 describe("AccountPage", () => {
     let backend: HttpTestingController;
+    let updateNow: ReturnType<typeof vi.fn<() => Promise<UpdateCheck>>>;
+    let version: AppVersion | undefined;
 
     beforeEach(() => {
+        version = undefined;
+        updateNow = vi.fn(() => Promise.resolve<UpdateCheck>("up-to-date"));
         vi.useFakeTimers({ toFake: ["Date"] });
         vi.setSystemTime(new Date(2026, 11, 12, 9, 0));
         TestBed.configureTestingModule({
@@ -24,6 +30,9 @@ describe("AccountPage", () => {
                 provideRouter([]),
                 { provide: LocalStore, useClass: MemoryStore },
                 { provide: Auth, useClass: FakeAuth },
+                { provide: AppUpdates, useValue: { updateNow } },
+                // Read when the page is made: a test can set it before.
+                { provide: APP_VERSION, useFactory: () => version },
             ],
         });
         backend = TestBed.inject(HttpTestingController);
@@ -107,6 +116,52 @@ describe("AccountPage", () => {
             await signOut(fixture);
 
             expect(TestBed.inject(Auth).signedIn()).toBe(false);
+        });
+    });
+
+    describe("version", () => {
+        function versionText(fixture: ComponentFixture<AccountPage>): string {
+            return fixture.nativeElement.querySelector(".version p").textContent.trim();
+        }
+
+        function status(fixture: ComponentFixture<AccountPage>): string {
+            return fixture.nativeElement.querySelector(".version [role=status]").textContent.trim();
+        }
+
+        async function lookForUpdate(fixture: ComponentFixture<AccountPage>): Promise<void> {
+            fixture.nativeElement.querySelector(".version button").click();
+            await settle();
+            await fixture.whenStable();
+        }
+
+        it("says the version of the app: the day it was built and its commit", async () => {
+            version = { commit: "644d0d7", builtOn: "2026-12-01" };
+
+            const fixture = await renderPage();
+
+            expect(versionText(fixture)).toBe("Version du 1er déc. 2026 · 644d0d7");
+        });
+
+        it("says when the app was not built for publishing", async () => {
+            const fixture = await renderPage();
+
+            expect(versionText(fixture)).toBe("Version de développement");
+        });
+
+        it.each<[UpdateCheck, string]>([
+            ["up-to-date", "L'app est à jour."],
+            ["reloading", "Mise à jour…"],
+            ["unreachable", "Impossible de vérifier pour l'instant\u00a0: vérifie ta connexion."],
+            ["unavailable", "Pas de mise à jour possible ici."],
+        ])("looks for an update when asked, and says the result: %s", async (result, message) => {
+            updateNow.mockResolvedValue(result);
+            const fixture = await renderPage();
+            expect(status(fixture)).toBe("");
+
+            await lookForUpdate(fixture);
+
+            expect(updateNow).toHaveBeenCalledTimes(1);
+            expect(status(fixture)).toBe(message);
         });
     });
 });

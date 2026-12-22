@@ -13,3 +13,13 @@
     }
     <button class="button sign-out" type="button" (click)="signOut()">Se déconnecter</button>
 </section>
+
+<!-- Out of the card, small: rarely needed, but easy to find. -->
+<footer class="version">
+    <p>{{ version }}</p>
+    <button class="text-button" type="button" (click)="checkForUpdate()">
+        Rechercher une mise à jour
+    </button>
+    <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
+    <p role="status">{{ updateMessage() }}</p>
+</footer>

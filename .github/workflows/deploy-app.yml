@@ -32,8 +32,12 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm test
-      # The app is served from /habits/, not from the root of the site.
-      - run: npx ng build --base-href /habits/
+      # The app is served from /habits/, not from the root of the site. Its version, shown on the
+      # account page, is the commit and the day of the build, in the user's time zone.
+      - run: >-
+          npx ng build --base-href /habits/
+          --define "APP_COMMIT='${GITHUB_SHA::7}'"
+          --define "APP_BUILT_ON='$(TZ=Europe/Paris date +%F)'"
       # GitHub Pages answers an unknown address, e.g. /habits/week, with 404.html: the app itself,
       # which opens the right page.
       - run: cp dist/habits/browser/index.html dist/habits/browser/404.html
