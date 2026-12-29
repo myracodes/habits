@@ -49,6 +49,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10j-2 | Account deletion, in the app: a red window that says what is lost, and deletes only once the account's e-mail is typed | ✅ |
 | 10k | The day shown on Today: a green check on the ring of a habit checked in that day, even before its week or month is complete; undo removes a check-in of that day only | ⬜ |
 | 10l | Settings page instead of the account, behind a cog icon: a list like the iPhone's Settings (account, categories, archived habits, information), each row opening its own page | ✅ |
+| 10m | Round buttons on every page: the level and badges, a new habit and the settings at the top of each page, the one of the page shown marked | ✅ |
 | 11 | Backups | ❔ |
 | 12 | Reminders | ⬜ |
 | 13 | CV showcase: final polish | ⬜ |
@@ -84,6 +85,7 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] Pastel palette and gradients, soft shadows, white cards with a coloured top edge, inspired by calendor
 - [x] Rounded corners on buttons, inputs, cards and the weekday picker, instead of square ones
 - [x] Smaller controls: lower inputs and buttons, while taps stay easy
+- [x] The round buttons of Today (level and badges, new habit, settings) at the top of every page, the one of the page shown marked; the edit button stays on Today
 
 ### Fluid UI and offline sync
 

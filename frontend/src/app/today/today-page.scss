@@ -28,13 +28,6 @@ h1 {
     }
 }
 
-.actions {
-    display: flex;
-    flex-shrink: 0;
-    gap: var(--space-xs);
-    align-items: center;
-}
-
 // One line is always kept for it: the habits do not move when it appears, under a finger.
 .sync {
     min-height: 1lh;

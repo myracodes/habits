@@ -4,11 +4,12 @@ import { isFollowed } from "../habits/day-overview";
 import { HabitProgress } from "../habits/habit";
 import { HabitStore } from "../habits/habit-store";
 import { formatFrenchDate } from "../shared/locale";
+import { PageActions } from "../shared/page-actions";
 
 /** The archived habits, by name: no longer followed, kept with their history. One tap restores one. */
 @Component({
     selector: "app-archives-page",
-    imports: [RouterLink],
+    imports: [RouterLink, PageActions],
     templateUrl: "./archives-page.html",
     styleUrl: "./archives-page.scss",
 })

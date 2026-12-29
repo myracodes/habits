@@ -111,7 +111,7 @@ describe("BadgesPage", () => {
             "50 fois Gagné",
             "100 fois 62 sur 100",
         ]);
-        for (const hidden of fixture.nativeElement.querySelectorAll(".mark, .icon")) {
+        for (const hidden of fixture.nativeElement.querySelectorAll(".tile .mark, .tile .icon")) {
             expect(hidden.getAttribute("aria-hidden")).toBe("true");
         }
     });

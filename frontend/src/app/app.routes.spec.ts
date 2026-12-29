@@ -5,14 +5,21 @@ import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideRouter, Router, withComponentInputBinding } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
+import { AccountPage } from "./account/account-page";
+import { AppUpdates } from "./app-updates";
 import { routes } from "./app.routes";
+import { ArchivesPage } from "./archives/archives-page";
 import { Auth } from "./auth/auth";
 import { FakeAuth } from "./auth/fake-auth";
 import { SignInPage } from "./auth/sign-in-page";
 import { BadgesPage } from "./badges/badges-page";
+import { CategoriesPage } from "./categories/categories-page";
+import { CategoryFormPage } from "./categories/category-form-page";
 import { HabitFormPage } from "./habit-form/habit-form-page";
 import { LocalStore } from "./shared/local-store";
 import { MemoryStore } from "./shared/memory-store";
+import { AboutPage } from "./settings/about-page";
+import { SettingsPage } from "./settings/settings-page";
 import { TodayPage } from "./today/today-page";
 import { MonthPage } from "./month/month-page";
 import { WeekPage } from "./week/week-page";
@@ -30,6 +37,8 @@ describe("routes", () => {
                 provideHttpClientTesting(),
                 { provide: LocalStore, useClass: MemoryStore },
                 { provide: Auth, useClass: FakeAuth },
+                // The infos page looks for updates only when asked: no service worker needed.
+                { provide: AppUpdates, useValue: {} },
             ],
         });
         auth = TestBed.inject(Auth) as FakeAuth;
@@ -123,6 +132,49 @@ describe("routes", () => {
             expect(await open("/badges", BadgesPage)).toBeInstanceOf(BadgesPage);
         });
 
+        it.each<[string, Type<unknown>]>([
+            ["/settings", SettingsPage],
+            ["/settings/account", AccountPage],
+            ["/settings/categories", CategoriesPage],
+            ["/settings/categories/new", CategoryFormPage],
+            ["/settings/archives", ArchivesPage],
+            ["/settings/about", AboutPage],
+        ])("opens %s, in the settings", async (url, page) => {
+            expect(await open(url, page)).toBeInstanceOf(page);
+        });
+
+        it("opens the form of the category whose id is in the address", async () => {
+            const categoryId = "5d1c7a2e-3b4f-4e6a-8c9d-0e1f2a3b4c5d";
+
+            const page = await open(`/settings/categories/${categoryId}`, CategoryFormPage);
+
+            expect(page.categoryId()).toBe(categoryId);
+        });
+
+        it("shows the round buttons at the top of every page", async () => {
+            for (const url of [
+                "/",
+                "/week",
+                "/month",
+                "/year",
+                "/badges",
+                "/habits/new",
+                "/settings",
+                "/settings/account",
+                "/settings/categories",
+                "/settings/categories/new",
+                "/settings/archives",
+                "/settings/about",
+            ]) {
+                await harness.navigateByUrl(url);
+
+                const settings = harness.fixture.nativeElement.querySelector(
+                    "header app-page-actions a.settings",
+                );
+                expect(settings, url).not.toBeNull();
+            }
+        });
+
         it("sends unknown addresses to the Today page", async () => {
             expect(await open("/unknown", TodayPage)).toBeInstanceOf(TodayPage);
         });
@@ -145,6 +197,8 @@ describe("routes", () => {
             "/badges",
             "/habits/new",
             "/habits/0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a",
+            "/settings",
+            "/settings/categories",
             "/unknown",
         ])("opens the sign-in page instead of %s", async (url) => {
             expect(await harness.navigateByUrl(url, SignInPage)).toBeInstanceOf(SignInPage);

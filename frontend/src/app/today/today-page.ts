@@ -8,6 +8,7 @@ import { relativeDayLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
 import { dayAfter, daysSince } from "../habits/period";
 import { formatFrenchDate } from "../shared/locale";
+import { PageActions } from "../shared/page-actions";
 import { HabitRow } from "./habit-row";
 
 /**
@@ -16,7 +17,7 @@ import { HabitRow } from "./habit-row";
  */
 @Component({
     selector: "app-today-page",
-    imports: [HabitRow, RouterLink],
+    imports: [HabitRow, RouterLink, PageActions],
     templateUrl: "./today-page.html",
     styleUrl: "./today-page.scss",
     host: {
