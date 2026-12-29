@@ -45,6 +45,8 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10h-1 | Archived habits, in the API: archived after a day and restored, history up to that day, points and badges kept | ✅ |
 | 10h-2 | Archived habits, in the app: archived from the form, hidden from Today, a page to restore them, dashboards up to the archive | ✅ |
 | 10i | Demo account: filled every night through the API, so its habits always have check-ins up to today | ✅ |
+| 10j-1 | Account deletion, in the API: the user's data, then their Supabase account; the demo account is kept | ✅ |
+| 10j-2 | Account deletion, in the app: a red window that says what is lost, and deletes only once the account's e-mail is typed | ✅ |
 | 11 | Backups | ❔ |
 | 12 | Reminders | ⬜ |
 | 13 | CV showcase: final polish | ⬜ |
@@ -114,7 +116,7 @@ The app never waits for the server: the server may be asleep (a minute or two to
 - [x] Each user only sees their own data
 - [x] Habit tables are not exposed by Supabase's auto-generated API: they live in their own schema, `habits`, not in `public`; the app goes through the Java backend
 - [x] CORS: browsers may only call the API from the app's site
-- [ ] Delete my account and all my data
+- [x] Delete my account and all my data, from the account page: confirmed by typing the account's e-mail
 - [ ] Choose my own password: invitation by email, or password change in the app, so that the admin never knows it
 - [ ] A short note in the app saying what the admin can see (habit names, check-ins, email)
 - [x] Decide whether to encrypt habit data on the phone (end-to-end): not for now. Habit names and check-ins are not very sensitive; they are encrypted in transit (HTTPS) and on Supabase's disks, hidden from Supabase's Data API, and each user only sees their own. End-to-end encryption would cost a lot: a forgotten password would lose the data, and the server could no longer compute streaks and statistics

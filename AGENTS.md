@@ -43,7 +43,7 @@ io.github.myracodes.habits.<feature>
         └── memory/          in-memory adapters, in src/test only: fast use case tests
 ```
 
-Two packages are shared by the features: `user/domain` (`UserId`, the id of the signed-in user) and `security` (Spring Security: which requests need a token, how tokens are checked).
+Two packages are shared by the features: `user/domain` (`UserId`, the id of the signed-in user) and `security` (Spring Security: which requests need a token, how tokens are checked). The `account` feature deletes a user's account: it uses the habit feature's repositories, and its own port to Supabase Auth (`SignInAccounts`).
 
 - Dependencies point inwards: `adapter` → `application` → `domain`, never the other way.
 - `domain` is pure Java: no Spring, JPA or Jackson annotations, no framework import. It is tested without starting anything.
@@ -62,7 +62,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - Request and response bodies are records in `adapter/in/web` (DTOs), converted with `from(...)` and `toDomain()`. Domain objects are never serialised directly.
 - DTOs only check that fields are present (`@NotNull`, `@Valid`). Business rules stay in the domain.
 - A field added to a request is optional, with a default, as long as an older app may send requests without it: the app on the phone updates later than the API, and its outbox may hold changes saved before (e.g. a frequency without `days` is due every day).
-- Errors use the problem details format (RFC 9457), mapped in `ApiExceptionHandler`: 400 invalid value, 404 not found, 409 conflict. Spring Security answers 401, without a body, when the token is missing or invalid.
+- Errors use the problem details format (RFC 9457), mapped in `ApiExceptionHandler`: 400 invalid value, 404 not found, 409 conflict; 503 when Supabase could not delete an account, which the same request finishes later. Spring Security answers 401, without a body, when the token is missing or invalid.
 - Dates in URLs and JSON use the ISO format: `2026-12-12`.
 - The app reads everything the Today screen needs with the day overview (`GET /api/days/{date}`), the user's categories included: no endpoint lists what it already gives.
 
@@ -73,6 +73,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - Controllers receive the user with `@AuthenticationPrincipal UserId user`, and give it to the use case, first argument.
 - Each user only sees their own data. Every habit has an owner. Use cases check it with `isOwnedBy`; lists are filtered by owner in SQL; the upsert never changes the owner of an existing habit.
 - Another user's habit answers as if it did not exist: 404, or 204 for `DELETE`. Never 403: the answer must not tell that the id is taken.
+- `DELETE /api/account` deletes the user's data, then their Supabase account, through Supabase's admin API with the project's secret key (`SUPABASE_SECRET_KEY`, in the `apikey` header, never in `Authorization`). Data first: if the account cannot be deleted, the user can still sign in and ask again. The demo account (`DEMO_USER_ID`) cannot be deleted (409).
 - Public values may be committed: the Supabase project URL and its publishable key, which every browser receives. Secret values never: secret or service role keys, JWT secrets, database passwords.
 - Browsers may only call the API from the app's site (CORS, in `SecurityConfiguration`): the sites of `ALLOWED_ORIGINS` (GitHub Pages by default), only `GET`, `PUT` and `DELETE`, only the `Authorization` and `Content-Type` headers. `CorsTest` checks it.
 
@@ -89,7 +90,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 
 - The API ships as a Docker image, `backend/Dockerfile`, made for Render's free plan: 512 MB of memory, a tenth of a processor.
 - The JVM flags are in `JDK_JAVA_OPTIONS`, so that the AOT cache's training run and the real runs share them.
-- Every setting comes from an environment variable with a default for development: `PORT`, `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `SUPABASE_URL`, `ALLOWED_ORIGINS`.
+- Every setting comes from an environment variable with a default for development: `PORT`, `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `SUPABASE_URL`, `ALLOWED_ORIGINS`, `SUPABASE_SECRET_KEY` (empty: deleting an account answers 503), `DEMO_USER_ID` (empty: no demo account).
 - Check a change of the image by building it and running it with `--memory=512m --cpus=0.1`: it must start, answer, and stay well under 512 MB.
 - Render builds and deploys the API from `render.yaml` (a Blueprint) after each push of a backend change on `main`, once its tests pass (`autoDeployTrigger: checksPass`). Secrets are typed in Render's dashboard only.
 - `.github/workflows/deploy-app.yml` publishes the app on GitHub Pages, at https://myracodes.github.io/habits/, after each push of a front-end change on `main`: tests, then a build with `--base-href /habits/`. `404.html`, a copy of `index.html`, opens the app at any address, e.g. `/habits/week`.
@@ -161,6 +162,7 @@ frontend/src/app
 - Signed in means "a session is kept on the phone", even with an expired token: offline, the app opens on the data saved on the phone, and the token is renewed once online.
 - `authInterceptor` adds the token to the calls to `${API_URL}/api/` only, never to another site, the app's own site included. Guards (`auth/auth-guards.ts`) send signed-out users to `/sign-in`.
 - Signing out, wherever it comes from (the account page, another tab, Supabase refusing the session for good), forgets everything of the user: `HabitStore`, `HistoryStore` and `Outbox` empty their memory, `LocalStore.clear()` empties the phone, and `App` opens the sign-in page. Changes not sent yet are lost: the user confirms first.
+- Deleting the account (account page) is the only action that cannot be undone: a modal `<dialog>` with a red edge says what will be lost, the focus opens on "Annuler", and "Supprimer définitivement" (`.button.danger`) stays disabled until the account's e-mail is typed. It does not go through the outbox: the user waits for the server. The changes not sent yet are dropped first, so that none stores data again; once the server is done, signing out forgets the rest.
 - No sign-up in the app: accounts are created in the Supabase dashboard. The project URL and its publishable key are public values, in `auth/supabase-project.ts`.
 - Ids of new habits and check-ins are made on the phone with `crypto.randomUUID()`, once per object: a retry reuses the same id.
 - Forms use Signal Forms (`form()`, `[formField]`, `[formRoot]`). Their rules mirror the backend's domain rules, to answer at once. Attributes such as `min` come from the validators, never written by hand.
