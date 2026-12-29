@@ -101,7 +101,7 @@ export class CategoryFormPage implements OnInit {
             return;
         }
         // Leaves the page first: without its category, it would say it could not be loaded.
-        await this.router.navigateByUrl("/categories");
+        await this.router.navigateByUrl("/settings/categories");
         this.store.deleteCategory(categoryId);
     }
 
@@ -115,6 +115,6 @@ export class CategoryFormPage implements OnInit {
             colour,
             position: existing?.position ?? nextPosition(this.store.categories()),
         });
-        await this.router.navigateByUrl("/categories");
+        await this.router.navigateByUrl("/settings/categories");
     }
 }

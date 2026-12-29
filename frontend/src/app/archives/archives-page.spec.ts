@@ -83,6 +83,14 @@ describe("ArchivesPage", () => {
         expect(fixture.nativeElement.querySelector("h1").textContent).toBe("Habitudes archivées");
     });
 
+    it("links back to the settings", async () => {
+        const fixture = await renderPageWith(dayOverview(TEST_DAY, []));
+
+        const back = fixture.nativeElement.querySelector("header a");
+        expect(back.textContent).toBe("Retour");
+        expect(back.getAttribute("href")).toBe("/settings");
+    });
+
     it("says what an archive keeps", async () => {
         const fixture = await renderPageWith(dayOverview(TEST_DAY, []));
 

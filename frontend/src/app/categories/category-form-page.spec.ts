@@ -148,7 +148,7 @@ describe("CategoryFormPage", () => {
             await choose(fixture, "ciel");
             await submit(fixture);
 
-            expect(router.navigateByUrl).toHaveBeenCalledWith("/categories");
+            expect(router.navigateByUrl).toHaveBeenCalledWith("/settings/categories");
             const request = backend.expectOne({ method: "PUT" });
             expect(request.request.url).toMatch(/^\/api\/categories\//);
             expect(request.request.url.split("/").at(-1)).toMatch(UUID);
@@ -230,7 +230,7 @@ describe("CategoryFormPage", () => {
             expect(window.confirm).toHaveBeenCalledWith(
                 "Supprimer «\u00a0Health\u00a0»\u00a0? Ses habitudes restent, sans catégorie.",
             );
-            expect(router.navigateByUrl).toHaveBeenCalledWith("/categories");
+            expect(router.navigateByUrl).toHaveBeenCalledWith("/settings/categories");
             backend.expectOne({ method: "DELETE", url: `/api/categories/${health.id}` });
         });
 

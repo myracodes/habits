@@ -1,5 +1,5 @@
 <header class="page-header">
-    <a class="text-button" routerLink="/">Retour</a>
+    <a class="text-button" routerLink="/settings">Retour</a>
 </header>
 
 <section class="card account" aria-labelledby="account-title">
@@ -23,13 +23,3 @@
     </button>
 </section>
 <app-delete-account-dialog #deleteDialog />
-
-<!-- Out of the card, small: rarely needed, but easy to find. -->
-<footer class="version">
-    <p>{{ version }}</p>
-    <button class="text-button" type="button" (click)="checkForUpdate()">
-        Rechercher une mise à jour
-    </button>
-    <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
-    <p role="status">{{ updateMessage() }}</p>
-</footer>

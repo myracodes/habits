@@ -48,7 +48,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10j-1 | Account deletion, in the API: the user's data, then their Supabase account; the demo account is kept | ✅ |
 | 10j-2 | Account deletion, in the app: a red window that says what is lost, and deletes only once the account's e-mail is typed | ✅ |
 | 10k | The day shown on Today: a green check on the ring of a habit checked in that day, even before its week or month is complete; undo removes a check-in of that day only | ⬜ |
-| 10l | Settings page instead of the account, behind a cog icon: a list like the iPhone's Settings (account, categories, archived habits, information), each row opening its own page | ⬜ |
+| 10l | Settings page instead of the account, behind a cog icon: a list like the iPhone's Settings (account, categories, archived habits, information), each row opening its own page | ✅ |
 | 11 | Backups | ❔ |
 | 12 | Reminders | ⬜ |
 | 13 | CV showcase: final polish | ⬜ |
@@ -66,7 +66,7 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] Undo a check-in
 - [x] See today's habits and their progress in the app, in light or dark mode like the phone
 - [x] Interface in French
-- [x] Compact Today page: as many habits as possible visible without scrolling, icon buttons for the level and badges, editing, a new habit and the account
+- [x] Compact Today page: as many habits as possible visible without scrolling, icon buttons for the level and badges, editing, a new habit and the settings
 - [x] Days left to complete a weekly or monthly habit
 - [x] Create, edit and delete habits from the app
 - [x] Check in and undo from the app
@@ -114,10 +114,10 @@ The app never waits for the server: the server may be asleep (a minute or two to
 
 ### Settings
 
-- [ ] A settings page instead of the account page, opened from a cog icon on Today
-- [ ] A list like the iPhone's Settings, each row opening its own page under "Retour": Compte, Catégories, Habitudes archivées, Infos; the app's version stays small under the list. Chosen over tabs, which leave no room for the sections to come (password, export, notifications), and accordions, which make the page jump as they open and close
-- [ ] The links to the categories and to the archived habits leave Today
-- [ ] Information: the app's version and the search for an update, and what the admin can see
+- [x] A settings page instead of the account page, opened from a cog icon on Today
+- [x] A list like the iPhone's Settings, each row opening its own page under "Retour": Compte, Catégories, Habitudes archivées, Infos, each with an icon on a pastel disc. Chosen over tabs, which leave no room for the sections to come (password, export, notifications), and accordions, which make the page jump as they open and close
+- [x] The links to the categories and to the archived habits leave Today
+- [x] Information: the app's version and the search for an update, and what the admin can see
 
 ### Account and security
 
@@ -129,7 +129,7 @@ The app never waits for the server: the server may be asleep (a minute or two to
 - [x] CORS: browsers may only call the API from the app's site
 - [x] Delete my account and all my data, from the account page: confirmed by typing the account's e-mail
 - [ ] Choose my own password: invitation by email, or password change in the app, so that the admin never knows it
-- [ ] A short note in the app saying what the admin can see (habit names, check-ins, email)
+- [x] A short note in the app saying what the admin can see (habit names, check-ins, email), on the Infos page of the settings
 - [x] Decide whether to encrypt habit data on the phone (end-to-end): not for now. Habit names and check-ins are not very sensitive; they are encrypted in transit (HTTPS) and on Supabase's disks, hidden from Supabase's Data API, and each user only sees their own. End-to-end encryption would cost a lot: a forgotten password would lose the data, and the server could no longer compute streaks and statistics
 - [x] Secrets in environment variables, never in git: the database password is only in Render's dashboard
 

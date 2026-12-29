@@ -97,11 +97,19 @@ describe("CategoriesPage", () => {
         const fixture = await renderPageWith(dayOverview(TEST_DAY, [], [health]));
 
         expect(fixture.nativeElement.querySelector(".category a").getAttribute("href")).toBe(
-            `/categories/${health.id}`,
+            `/settings/categories/${health.id}`,
         );
         expect(fixture.nativeElement.querySelector("a.primary").getAttribute("href")).toBe(
-            "/categories/new",
+            "/settings/categories/new",
         );
+    });
+
+    it("links back to the settings", async () => {
+        const fixture = await renderPageWith(dayOverview(TEST_DAY, []));
+
+        const back = fixture.nativeElement.querySelector("header a");
+        expect(back.textContent).toBe("Retour");
+        expect(back.getAttribute("href")).toBe("/settings");
     });
 
     it("moves a category up or down, but not beyond the ends", async () => {

@@ -118,12 +118,12 @@ describe("TodayPage", () => {
             expect(trophy.getAttribute("aria-label")).toBe("Niveau et badges");
         });
 
-        it("opens the account, even without habits", async () => {
+        it("opens the settings, even without habits", async () => {
             const fixture = await renderPageWith();
 
-            const link = fixture.nativeElement.querySelector("header a.account");
-            expect(link.getAttribute("href")).toBe("/account");
-            expect(link.getAttribute("aria-label")).toBe("Compte");
+            const link = fixture.nativeElement.querySelector("header a.settings");
+            expect(link.getAttribute("href")).toBe("/settings");
+            expect(link.getAttribute("aria-label")).toBe("Paramètres");
         });
 
         it("offers to create the first habit when there is none", async () => {
@@ -361,31 +361,11 @@ describe("TodayPage", () => {
             expect(text(fixture)).toContain("Read");
         });
 
-        it("leave no habit to follow when all are archived, and lead to them", async () => {
+        it("leave no habit to follow when all are archived", async () => {
             const fixture = await renderPageWith(archived(dailyHabit("Piano", 0, 1)));
 
             expect(text(fixture)).toContain("Aucune habitude suivie pour l'instant.");
             expect(text(fixture)).toContain("Créer une habitude");
-            expect(
-                fixture.nativeElement.querySelector("a[href='/archives']").textContent.trim(),
-            ).toBe("Habitudes archivées");
-        });
-
-        it("are not offered when there is none", async () => {
-            const fixture = await renderPageWith(dailyHabit("Read", 0, 1));
-
-            expect(fixture.nativeElement.querySelector("a[href='/archives']")).toBeNull();
-        });
-
-        it("are reached from under the habits", async () => {
-            const fixture = await renderPageWith(
-                archived(dailyHabit("Piano", 0, 1)),
-                dailyHabit("Read", 0, 1),
-            );
-
-            expect(
-                fixture.nativeElement.querySelector(".legend a[href='/archives']"),
-            ).not.toBeNull();
         });
 
         it("disappear at once when one is archived", async () => {
@@ -622,15 +602,6 @@ describe("TodayPage", () => {
             expect(
                 fixture.nativeElement.querySelector(".legend-list").getAttribute("aria-hidden"),
             ).toBe("true");
-        });
-
-        it("leads to the categories page, even without categories", async () => {
-            const fixture = await renderPageWith(dailyHabit("Read", 0, 1));
-
-            expect(legend(fixture)).toEqual([]);
-            const link = fixture.nativeElement.querySelector(".legend a");
-            expect(link.textContent).toBe("Gérer les catégories");
-            expect(link.getAttribute("href")).toBe("/categories");
         });
     });
 });

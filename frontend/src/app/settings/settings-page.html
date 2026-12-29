@@ -1,0 +1,64 @@
+<header class="page-header">
+    <a class="text-button" routerLink="/">Retour</a>
+</header>
+
+<section class="card settings" aria-labelledby="settings-title">
+    <!-- In the card, like the forms: a page this small needs no big title. -->
+    <h1 id="settings-title">Paramètres</h1>
+    <ul class="setting-list">
+        <li>
+            <a class="setting" routerLink="/settings/account">
+                <span class="tile account" aria-hidden="true">
+                    <svg class="line-icon" viewBox="0 0 24 24">
+                        <!-- A head and shoulders. -->
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 21a8 8 0 0 1 16 0" />
+                    </svg>
+                </span>
+                <span class="name">Compte</span>
+                <span class="chevron" aria-hidden="true">›</span>
+            </a>
+        </li>
+        <li>
+            <a class="setting" routerLink="/settings/categories">
+                <span class="tile categories" aria-hidden="true">
+                    <svg class="line-icon" viewBox="0 0 24 24">
+                        <!-- A label with a hole, tied to what it names. -->
+                        <path d="M4 4h7l9 9-7 7-9-9z" />
+                        <circle cx="8" cy="8" r="1.5" />
+                    </svg>
+                </span>
+                <span class="name">Catégories</span>
+                <span class="chevron" aria-hidden="true">›</span>
+            </a>
+        </li>
+        <li>
+            <a class="setting" routerLink="/settings/archives">
+                <span class="tile archives" aria-hidden="true">
+                    <svg class="line-icon" viewBox="0 0 24 24">
+                        <!-- A box with its lid and a handle. -->
+                        <path d="M3 4h18v4H3z" />
+                        <path d="M5 8v12h14V8" />
+                        <path d="M10 12h4" />
+                    </svg>
+                </span>
+                <span class="name">Habitudes archivées</span>
+                <span class="chevron" aria-hidden="true">›</span>
+            </a>
+        </li>
+        <li>
+            <a class="setting" routerLink="/settings/about">
+                <span class="tile about" aria-hidden="true">
+                    <svg class="line-icon" viewBox="0 0 24 24">
+                        <!-- An "i" in a circle. -->
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 11v6" />
+                        <path d="M12 7.5h.01" />
+                    </svg>
+                </span>
+                <span class="name">Infos</span>
+                <span class="chevron" aria-hidden="true">›</span>
+            </a>
+        </li>
+    </ul>
+</section>

@@ -1,0 +1,33 @@
+<header class="page-header">
+    <a class="text-button" routerLink="/settings">Retour</a>
+</header>
+
+<section class="card about" aria-labelledby="about-title">
+    <!-- In the card, like the forms: a page this small needs no big title. -->
+    <h1 id="about-title">Infos</h1>
+
+    <div class="version">
+        <p>{{ version }}</p>
+        <button class="text-button" type="button" (click)="checkForUpdate()">
+            Rechercher une mise à jour
+        </button>
+        <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
+        <p class="note" role="status">{{ updateMessage() }}</p>
+    </div>
+
+    <section class="data" aria-labelledby="data-title">
+        <h2 id="data-title">Tes données</h2>
+        <p>
+            Dans l'app, personne d'autre que toi ne les voit. L'admin, qui gère le serveur, peut
+            voir&nbsp;:
+        </p>
+        <ul>
+            <li>ton e-mail et le jour de ta dernière connexion&nbsp;;</li>
+            <li>tes habitudes, tes catégories et les jours où tu les as faites.</li>
+        </ul>
+        <p>
+            Elles voyagent chiffrées entre ton téléphone et le serveur, qui les garde chiffrées sur
+            ses disques. Supprimer ton compte les efface toutes.
+        </p>
+    </section>
+</section>

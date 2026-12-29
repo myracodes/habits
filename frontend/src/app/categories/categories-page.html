@@ -1,5 +1,5 @@
 <header class="page-header">
-    <a class="text-button" routerLink="/">Retour</a>
+    <a class="text-button" routerLink="/settings">Retour</a>
 </header>
 
 <section class="card categories" aria-labelledby="categories-title">
@@ -22,7 +22,10 @@
                 <ol class="category-list">
                     @for (row of rows(); track row.category.id; let first = $first, last = $last) {
                         <li class="category" [attr.data-colour]="row.category.colour">
-                            <a class="open" [routerLink]="['/categories', row.category.id]">
+                            <a
+                                class="open"
+                                [routerLink]="['/settings/categories', row.category.id]"
+                            >
                                 <span class="swatch" aria-hidden="true"></span>
                                 <span class="name">{{ row.category.name }}</span>
                                 <span class="count">{{ row.habits }}</span>
@@ -57,7 +60,7 @@
                     Une catégorie regroupe des habitudes, par exemple Santé ou Loisirs.
                 </p>
             }
-            <a class="button primary" routerLink="/categories/new">Nouvelle catégorie</a>
+            <a class="button primary" routerLink="/settings/categories/new">Nouvelle catégorie</a>
         }
     }
 </section>

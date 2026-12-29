@@ -66,22 +66,6 @@ h1 {
     }
 }
 
-// What the colours of the rows mean, then the way to the categories page.
-.legend {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-    align-items: center;
-}
-
-// Side by side: the habits keep the room.
-.links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-m);
-    justify-content: center;
-}
-
 .legend-list {
     display: flex;
     flex-wrap: wrap;

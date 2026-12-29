@@ -1,0 +1,48 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+.about {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    padding: var(--space-m);
+}
+
+// Like the title of the forms.
+h1 {
+    font-size: 1.25rem;
+}
+
+h2 {
+    font-size: 1rem;
+}
+
+.version {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    // Aligned with the text, while keeping its tap area.
+    .text-button {
+        margin-inline-start: calc(-1 * var(--space-s));
+    }
+}
+
+.data {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+
+    ul {
+        margin: 0;
+        padding-inline-start: var(--space-l);
+    }
+}
+
+.note {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}

@@ -1,11 +1,11 @@
 <header class="page-header">
-    <a class="text-button" routerLink="/categories">Annuler</a>
+    <a class="text-button" routerLink="/settings/categories">Annuler</a>
 </header>
 
 @if (view() === "missing") {
     <div class="message" role="alert">
         <p>Cette catégorie n'a pas pu être chargée.</p>
-        <a class="button" routerLink="/categories">Retour aux catégories</a>
+        <a class="button" routerLink="/settings/categories">Retour aux catégories</a>
     </div>
 } @else if (view() === "loading") {
     <p class="message appear-late" role="status">Chargement…</p>

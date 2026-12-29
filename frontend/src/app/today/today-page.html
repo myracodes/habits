@@ -40,12 +40,14 @@
                     <path d="M12 5v14M5 12h14" />
                 </svg>
             </a>
-            <!-- Signing out is rare: on a page of its own, with the user's e-mail. -->
-            <a class="button icon account" routerLink="/account" aria-label="Compte">
+            <!-- What is rarely changed (account, categories, archives): on pages of their own. -->
+            <a class="button icon settings" routerLink="/settings" aria-label="Paramètres">
                 <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <!-- A head and shoulders. -->
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21a8 8 0 0 1 16 0" />
+                    <!-- A cog with eight teeth, around its axle. -->
+                    <path
+                        d="M10.43 5.18L10.51 2.62L13.49 2.62L13.57 5.18A7 7 0 0 1 15.71 6.06L17.58 4.31L19.69 6.42L17.94 8.29A7 7 0 0 1 18.82 10.43L21.38 10.51L21.38 13.49L18.82 13.57A7 7 0 0 1 17.94 15.71L19.69 17.58L17.58 19.69L15.71 17.94A7 7 0 0 1 13.57 18.82L13.49 21.38L10.51 21.38L10.43 18.82A7 7 0 0 1 8.29 17.94L6.42 19.69L4.31 17.58L6.06 15.71A7 7 0 0 1 5.18 13.57L2.62 13.49L2.62 10.51L5.18 10.43A7 7 0 0 1 6.06 8.29L4.31 6.42L6.42 4.31L8.29 6.06A7 7 0 0 1 10.43 5.18Z"
+                    />
+                    <circle cx="12" cy="12" r="3" />
                 </svg>
             </a>
         </div>
@@ -116,24 +118,17 @@
         } @else {
             <p class="message">Rien de prévu aujourd'hui.</p>
         }
-        <footer class="legend">
-            <!-- For the eyes: screen readers hear the category of each habit in its row. -->
-            @if (legend().length > 0) {
-                <ul class="legend-list" aria-hidden="true">
-                    @for (category of legend(); track category.id) {
-                        <li [attr.data-colour]="category.colour">
-                            <span class="swatch"></span>{{ category.name }}
-                        </li>
-                    }
-                </ul>
-            }
-            <div class="links">
-                <a class="text-button" routerLink="/categories">Gérer les catégories</a>
-                @if (hasArchives()) {
-                    <a class="text-button" routerLink="/archives">Habitudes archivées</a>
+        <!-- What the colours of the rows mean. For the eyes: screen readers hear the category
+             of each habit in its row. -->
+        @if (legend().length > 0) {
+            <ul class="legend-list" aria-hidden="true">
+                @for (category of legend(); track category.id) {
+                    <li [attr.data-colour]="category.colour">
+                        <span class="swatch"></span>{{ category.name }}
+                    </li>
                 }
-            </div>
-        </footer>
+            </ul>
+        }
     } @else {
         <div class="message">
             @if (hasArchives()) {
@@ -142,9 +137,6 @@
             } @else {
                 <p>Aucune habitude pour l'instant.</p>
                 <a class="button" routerLink="/habits/new">Créer ta première habitude</a>
-            }
-            @if (hasArchives()) {
-                <a class="text-button" routerLink="/archives">Habitudes archivées</a>
             }
         </div>
     }

@@ -46,24 +46,42 @@ export const routes: Routes = [
                 path: "badges",
                 loadComponent: () => import("./badges/badges-page").then((m) => m.BadgesPage),
             },
-            {
-                path: "account",
-                loadComponent: () => import("./account/account-page").then((m) => m.AccountPage),
-            },
             { path: "habits/new", loadComponent: habitFormPage },
             // The :habitId parameter is given to the page's habitId input (withComponentInputBinding).
             { path: "habits/:habitId", loadComponent: habitFormPage },
             {
-                path: "categories",
-                loadComponent: () =>
-                    import("./categories/categories-page").then((m) => m.CategoriesPage),
+                // The settings list, and the pages it opens under its own address.
+                path: "settings",
+                children: [
+                    {
+                        path: "",
+                        loadComponent: () =>
+                            import("./settings/settings-page").then((m) => m.SettingsPage),
+                    },
+                    {
+                        path: "account",
+                        loadComponent: () =>
+                            import("./account/account-page").then((m) => m.AccountPage),
+                    },
+                    {
+                        path: "categories",
+                        loadComponent: () =>
+                            import("./categories/categories-page").then((m) => m.CategoriesPage),
+                    },
+                    { path: "categories/new", loadComponent: categoryFormPage },
+                    { path: "categories/:categoryId", loadComponent: categoryFormPage },
+                    {
+                        path: "archives",
+                        loadComponent: () =>
+                            import("./archives/archives-page").then((m) => m.ArchivesPage),
+                    },
+                    {
+                        path: "about",
+                        loadComponent: () =>
+                            import("./settings/about-page").then((m) => m.AboutPage),
+                    },
+                ],
             },
-            { path: "categories/new", loadComponent: categoryFormPage },
-            {
-                path: "archives",
-                loadComponent: () => import("./archives/archives-page").then((m) => m.ArchivesPage),
-            },
-            { path: "categories/:categoryId", loadComponent: categoryFormPage },
         ],
     },
     { path: "**", redirectTo: "" },
