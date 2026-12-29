@@ -119,6 +119,188 @@ describe("AccountPage", () => {
         });
     });
 
+    describe("deleting the account", () => {
+        // jsdom has no modal windows yet: they open and close by their attribute, as in a browser.
+        const dialogs = HTMLDialogElement.prototype;
+        const { showModal, close } = dialogs;
+        beforeEach(() => {
+            dialogs.showModal = function (this: HTMLDialogElement) {
+                this.setAttribute("open", "");
+            };
+            dialogs.close = function (this: HTMLDialogElement) {
+                this.removeAttribute("open");
+            };
+        });
+        afterEach(() => {
+            dialogs.showModal = showModal;
+            dialogs.close = close;
+        });
+
+        function dialog(fixture: ComponentFixture<AccountPage>): HTMLDialogElement {
+            return fixture.nativeElement.querySelector("dialog");
+        }
+
+        function deleteButton(fixture: ComponentFixture<AccountPage>): HTMLButtonElement {
+            return dialog(fixture).querySelector("button.danger")!;
+        }
+
+        async function openDialog(fixture: ComponentFixture<AccountPage>): Promise<void> {
+            fixture.nativeElement.querySelector(".danger-zone button").click();
+            await fixture.whenStable();
+        }
+
+        async function typeEmail(
+            fixture: ComponentFixture<AccountPage>,
+            email: string,
+        ): Promise<void> {
+            const input: HTMLInputElement = dialog(fixture).querySelector("input")!;
+            input.value = email;
+            input.dispatchEvent(new Event("input"));
+            await fixture.whenStable();
+        }
+
+        async function confirmDeletion(fixture: ComponentFixture<AccountPage>): Promise<void> {
+            deleteButton(fixture).click();
+            await settle();
+            await fixture.whenStable();
+        }
+
+        it("opens a window that says what will be lost for good", async () => {
+            const fixture = await renderPage();
+            expect(dialog(fixture).open).toBe(false);
+
+            await openDialog(fixture);
+
+            expect(dialog(fixture).open).toBe(true);
+            const text = dialog(fixture).textContent!;
+            expect(text).toContain("Supprimer ton compte\u00a0?");
+            expect(text).toContain("C'est définitif\u00a0: rien ne pourra être récupéré.");
+            expect(text).toContain("tes habitudes et tout leur historique");
+            expect(text).toContain("ton compte\u00a0: ton e-mail et ton mot de passe.");
+            expect(text).toContain(`tape ton e-mail\u00a0: ${FakeAuth.email}`);
+        });
+
+        it("only lets the user delete once the account's e-mail is typed", async () => {
+            const fixture = await renderPage();
+            await openDialog(fixture);
+            expect(deleteButton(fixture).disabled).toBe(true);
+
+            await typeEmail(fixture, "someone@example.com");
+            expect(deleteButton(fixture).disabled).toBe(true);
+
+            await typeEmail(fixture, ` ${FakeAuth.email.toUpperCase()} `);
+            expect(deleteButton(fixture).disabled).toBe(false);
+        });
+
+        it("deletes the account on the server, then signs out", async () => {
+            const fixture = await renderPage();
+            await openDialog(fixture);
+            await typeEmail(fixture, FakeAuth.email);
+
+            deleteButton(fixture).click();
+            await settle();
+            backend.expectOne({ method: "DELETE", url: "/api/account" }).flush(null, {
+                status: 204,
+                statusText: "No Content",
+            });
+            await settle();
+            await fixture.whenStable();
+
+            expect(TestBed.inject(Auth).signedIn()).toBe(false);
+            expect(dialog(fixture).open).toBe(false);
+        });
+
+        it("says that the changes not sent yet will be lost, and drops them first", async () => {
+            const fixture = await renderPage();
+            await leaveOneChangeUnsent();
+            await openDialog(fixture);
+            expect(dialog(fixture).textContent).toContain(
+                "1 modification pas encore envoyée sera perdue aussi.",
+            );
+            await typeEmail(fixture, FakeAuth.email);
+
+            await confirmDeletion(fixture);
+
+            expect(TestBed.inject(HabitStore).pendingCount()).toBe(0);
+            expect(await TestBed.inject(LocalStore).get("outbox")).toEqual([]);
+            backend.expectOne({ method: "DELETE", url: "/api/account" }).flush(null, {
+                status: 204,
+                statusText: "No Content",
+            });
+            await settle();
+        });
+
+        it("stays signed in and says so when the server could not delete everything", async () => {
+            const fixture = await renderPage();
+            await openDialog(fixture);
+            await typeEmail(fixture, FakeAuth.email);
+
+            await confirmDeletion(fixture);
+            backend
+                .expectOne({ method: "DELETE", url: "/api/account" })
+                .flush(null, { status: 503, statusText: "Service Unavailable" });
+            await settle();
+            // What is left is asked again, to show it.
+            backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, []));
+            await settle();
+            await fixture.whenStable();
+
+            expect(TestBed.inject(Auth).signedIn()).toBe(true);
+            expect(dialog(fixture).querySelector("[role=alert]")?.textContent).toBe(
+                "Ton compte n'a pas pu être supprimé. Vérifie ta connexion, puis réessaie.",
+            );
+        });
+
+        it("explains that the demo account cannot be deleted", async () => {
+            const fixture = await renderPage();
+            await openDialog(fixture);
+            await typeEmail(fixture, FakeAuth.email);
+
+            await confirmDeletion(fixture);
+            backend
+                .expectOne({ method: "DELETE", url: "/api/account" })
+                .flush(null, { status: 409, statusText: "Conflict" });
+            await settle();
+            // What is left is asked again, to show it.
+            backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, []));
+            await settle();
+            await fixture.whenStable();
+
+            expect(TestBed.inject(Auth).signedIn()).toBe(true);
+            expect(dialog(fixture).querySelector("[role=alert]")?.textContent).toBe(
+                "Le compte de démonstration ne peut pas être supprimé.",
+            );
+        });
+
+        it("closes without deleting anything when cancelled", async () => {
+            const fixture = await renderPage();
+            await openDialog(fixture);
+            await typeEmail(fixture, FakeAuth.email);
+
+            const cancel = [...dialog(fixture).querySelectorAll("button")].find(
+                (button) => button.textContent!.trim() === "Annuler",
+            )!;
+            expect(cancel.hasAttribute("autofocus")).toBe(true);
+            cancel.click();
+            await fixture.whenStable();
+
+            expect(dialog(fixture).open).toBe(false);
+            expect(TestBed.inject(Auth).signedIn()).toBe(true);
+        });
+
+        it("starts empty when opened again", async () => {
+            const fixture = await renderPage();
+            await openDialog(fixture);
+            await typeEmail(fixture, FakeAuth.email);
+            dialog(fixture).close();
+
+            await openDialog(fixture);
+
+            expect(dialog(fixture).querySelector("input")!.value).toBe("");
+            expect(deleteButton(fixture).disabled).toBe(true);
+        });
+    });
+
     describe("version", () => {
         function versionText(fixture: ComponentFixture<AccountPage>): string {
             return fixture.nativeElement.querySelector(".version p").textContent.trim();

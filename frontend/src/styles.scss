@@ -59,6 +59,8 @@
     --color-accent: #816fc3;
     --color-success: #166534;
     --color-danger: #8c1730;
+    // Behind a modal window: the page, darkened.
+    --color-backdrop: rgb(51 45 74 / 55%);
     // How much of a day was done, on the dashboards' calendars: violet while in progress, like
     // the rings, green when all is done, like their check. Text on each: at least 7:1.
     // "some" is the periwinkle mixed with the surface: half in light, a quarter in dark.
@@ -100,6 +102,7 @@
         --color-accent: var(--color-periwinkle);
         --color-success: #86e0a3;
         --color-danger: #ffb0bb;
+        --color-backdrop: rgb(0 0 0 / 65%);
         --color-completion-some: #4d445e;
         --color-on-completion-some: var(--color-text);
         --shadow-soft: 0 2px 16px rgb(0 0 0 / 35%);
@@ -304,6 +307,13 @@ h1 {
         min-height: var(--control-height-large);
         font-weight: 700;
         background: var(--gradient-rainbow);
+    }
+
+    // An action that destroys for good, e.g. deleting the account: plain red, nothing playful.
+    // The surface's colour on the danger's: at least 9:1, in light and dark.
+    &.danger {
+        color: var(--color-surface);
+        background: var(--color-danger);
     }
 
     // An action shown as an icon (.line-icon): a square as tall as the other controls.

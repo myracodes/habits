@@ -1,0 +1,68 @@
+<!-- A native modal window: it keeps the focus inside, and Escape closes it. -->
+<dialog
+    #dialog
+    class="dialog"
+    aria-labelledby="delete-account-dialog-title"
+    aria-describedby="delete-account-warning"
+    (cancel)="onCancel($event)"
+>
+    <!-- The card is inside: its red edge, drawn just outside its border, stays within the window. -->
+    <form class="card form" [formRoot]="confirmForm">
+        <h2 id="delete-account-dialog-title">Supprimer ton compte&nbsp;?</h2>
+
+        <div class="warning" id="delete-account-warning">
+            <p><strong>C'est définitif&nbsp;: rien ne pourra être récupéré.</strong></p>
+            <p>Seront effacés&nbsp;:</p>
+            <ul>
+                <li>tes habitudes et tout leur historique&nbsp;;</li>
+                <li>tes catégories, tes points et tes badges&nbsp;;</li>
+                <li>ton compte&nbsp;: ton e-mail et ton mot de passe.</li>
+            </ul>
+            @if (pendingLabel(); as pending) {
+                <p>{{ pending }}</p>
+            }
+        </div>
+
+        <div class="field">
+            <p id="delete-account-hint">
+                Pour confirmer, tape ton e-mail&nbsp;:
+                <strong class="email">{{ auth.email() }}</strong>
+            </p>
+            <label class="visually-hidden" for="delete-account-email">E-mail du compte</label>
+            <input
+                id="delete-account-email"
+                type="email"
+                placeholder="E-mail"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                aria-describedby="delete-account-hint"
+                [formField]="confirmForm.email"
+            />
+        </div>
+
+        @if (failure(); as message) {
+            <p class="field-error" role="alert">{{ message }}</p>
+        }
+
+        <div class="actions">
+            <button
+                class="button danger"
+                type="submit"
+                [disabled]="!confirmForm().valid() || confirmForm().submitting()"
+            >
+                {{ confirmForm().submitting() ? "Suppression…" : "Supprimer définitivement" }}
+            </button>
+            <!-- autofocus: the window opens on the way out, not on the deletion. -->
+            <button
+                class="text-button"
+                type="button"
+                autofocus
+                [disabled]="confirmForm().submitting()"
+                (click)="close()"
+            >
+                Annuler
+            </button>
+        </div>
+    </form>
+</dialog>

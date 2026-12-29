@@ -246,6 +246,22 @@ export class HabitStore {
         }
     }
 
+    /**
+     * Deletes the account and all its data on the server, for good, without waiting in the outbox:
+     * the user waits for the answer. The changes not sent yet are dropped first. Rejects when the
+     * server could not do it all: the screen then asks it again for what is left. Once it is done,
+     * signing out forgets the rest, on the phone.
+     */
+    async deleteAccount(): Promise<void> {
+        await this.outbox.discard();
+        try {
+            await this.api.deleteAccount();
+        } catch (error) {
+            void this.refresh();
+            throw error;
+        }
+    }
+
     forgetRefused(): void {
         this.outbox.forgetRefused();
     }

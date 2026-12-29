@@ -5,6 +5,7 @@ import { Auth } from "../auth/auth";
 import { HabitStore } from "../habits/habit-store";
 import { APP_VERSION } from "../shared/app-version";
 import { formatFrenchDate } from "../shared/locale";
+import { DeleteAccountDialog } from "./delete-account-dialog";
 
 const UPDATE_MESSAGES: Record<UpdateCheck | "checking", string> = {
     checking: "Recherche d'une mise à jour…",
@@ -16,11 +17,12 @@ const UPDATE_MESSAGES: Record<UpdateCheck | "checking", string> = {
 
 /**
  * Who is signed in on this phone, and the way to sign out: rare, so out of the today page. Also, out
- * of the way, the version of the app, and the way to be sure it is the latest.
+ * of the way, the deletion of the account, and the version of the app with the way to be sure it is
+ * the latest.
  */
 @Component({
     selector: "app-account-page",
-    imports: [RouterLink],
+    imports: [RouterLink, DeleteAccountDialog],
     templateUrl: "./account-page.html",
     styleUrl: "./account-page.scss",
 })

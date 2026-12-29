@@ -70,6 +70,11 @@ export class HabitApi {
         return firstValueFrom(this.http.delete<void>(this.url(`categories/${id}`)));
     }
 
+    /** Deletes the signed-in user's account and all their data, for good. */
+    deleteAccount(): Promise<void> {
+        return firstValueFrom(this.http.delete<void>(this.url("account")));
+    }
+
     private url(path: string): string {
         return `${this.api}/api/${path}`;
     }

@@ -1,0 +1,59 @@
+// Centred by the browser, above everything else. The window itself is invisible: it only holds the
+// card, and scrolls it on a small screen.
+.dialog {
+    width: min(100% - 2 * var(--space-m), 26rem);
+    max-height: calc(100% - 2 * var(--space-m));
+    padding: 1px;
+    color: var(--color-text);
+    background: none;
+    border: none;
+
+    &::backdrop {
+        background: var(--color-backdrop);
+    }
+}
+
+h2 {
+    font-size: 1.25rem;
+    color: var(--color-danger);
+}
+
+.warning {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+
+    p,
+    ul {
+        margin: 0;
+    }
+
+    ul {
+        padding-inline-start: var(--space-l);
+    }
+}
+
+// A red edge: this card is about danger.
+.card {
+    --card-edge: var(--color-danger);
+}
+
+// An address has no spaces to break at: it may break anywhere rather than overflow.
+.email {
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+
+    .button {
+        width: 100%;
+        min-height: var(--control-height-large);
+    }
+
+    .text-button {
+        align-self: center;
+    }
+}

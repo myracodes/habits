@@ -97,6 +97,15 @@ export class Outbox {
         this.currentState.set("idle");
     }
 
+    /**
+     * Drops the changes not sent yet, on the phone too, e.g. before the account is deleted: sent
+     * after it, they would store data again.
+     */
+    async discard(): Promise<void> {
+        this.forget();
+        await this.save();
+    }
+
     /** Sends the pending changes, one at a time, in order. Does nothing if it is already sending. */
     async flush(): Promise<void> {
         if (!this.loaded || this.sending) {

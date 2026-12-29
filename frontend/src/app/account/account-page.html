@@ -14,6 +14,16 @@
     <button class="button sign-out" type="button" (click)="signOut()">Se déconnecter</button>
 </section>
 
+<!-- Apart, with a red edge: the only action of the app that cannot be undone. -->
+<section class="card danger-zone" aria-labelledby="delete-account-title">
+    <h2 id="delete-account-title">Supprimer mon compte</h2>
+    <p class="note">Efface ton compte et toutes tes données, pour de bon.</p>
+    <button class="text-button danger" type="button" (click)="deleteDialog.open()">
+        Supprimer mon compte…
+    </button>
+</section>
+<app-delete-account-dialog #deleteDialog />
+
 <!-- Out of the card, small: rarely needed, but easy to find. -->
 <footer class="version">
     <p>{{ version }}</p>
