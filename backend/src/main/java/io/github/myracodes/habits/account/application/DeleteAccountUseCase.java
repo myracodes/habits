@@ -1,0 +1,54 @@
+package io.github.myracodes.habits.account.application;
+
+import io.github.myracodes.habits.account.application.port.SignInAccounts;
+import io.github.myracodes.habits.habit.application.port.CategoryRepository;
+import io.github.myracodes.habits.habit.application.port.CheckInRepository;
+import io.github.myracodes.habits.habit.application.port.HabitRepository;
+import io.github.myracodes.habits.habit.domain.Category;
+import io.github.myracodes.habits.habit.domain.Habit;
+import io.github.myracodes.habits.user.domain.UserId;
+import java.util.Optional;
+
+/**
+ * Deletes the user's account and everything they stored: habits, check-ins, categories.
+ *
+ * <p>The data go first, the sign-in account last. If something fails on the way, the user can still
+ * sign in and ask again, and the request finishes the work: deleting is idempotent. In the other
+ * order, a failure would leave data that nobody can sign in to delete.
+ */
+public class DeleteAccountUseCase {
+
+    private final HabitRepository habits;
+    private final CheckInRepository checkIns;
+    private final CategoryRepository categories;
+    private final SignInAccounts accounts;
+    private final Optional<UserId> demoAccount;
+
+    public DeleteAccountUseCase(
+            HabitRepository habits,
+            CheckInRepository checkIns,
+            CategoryRepository categories,
+            SignInAccounts accounts,
+            Optional<UserId> demoAccount) {
+        this.habits = habits;
+        this.checkIns = checkIns;
+        this.categories = categories;
+        this.accounts = accounts;
+        this.demoAccount = demoAccount;
+    }
+
+    public void delete(UserId user) {
+        if (demoAccount.filter(user::equals).isPresent()) {
+            throw new DemoAccountException();
+        }
+        for (Habit habit : habits.findAllOwnedBy(user)) {
+            checkIns.deleteByHabitId(habit.getId());
+            habits.deleteById(habit.getId());
+        }
+        for (Category category : categories.findAllOwnedBy(user)) {
+            categories.deleteById(category.getId());
+        }
+        accounts.delete(user);
+    }
+
+}

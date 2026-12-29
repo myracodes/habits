@@ -24,3 +24,11 @@ services:
         sync: false
       - key: DATABASE_PASSWORD
         sync: false
+      # Supabase's secret key, which lets the API delete a user's account. A secret, typed in
+      # Render's dashboard only.
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      # The id of the demo account, which cannot be deleted. Not a secret, but kept out of the
+      # repository.
+      - key: DEMO_USER_ID
+        sync: false
