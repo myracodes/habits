@@ -17,13 +17,13 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ShgLQPl_5Zlc2XaSLVA09w_wFAChnd_
 const WAKE_UP_ATTEMPTS = 24;
 const WAKE_UP_PAUSE_MS = 10_000;
 
-const token = await signIn(required("DEMO_EMAIL"), required("DEMO_PASSWORD"));
+const { token, userId } = await signIn(required("DEMO_EMAIL"), required("DEMO_PASSWORD"));
 const days = Number(process.env["DEMO_DAYS"] || "7");
 if (!Number.isInteger(days) || days < 1) {
     throw new Error(`DEMO_DAYS must be a whole number of days, not ${process.env["DEMO_DAYS"]}`);
 }
 const today = dayInParis(new Date());
-const report = await seed(httpApi(token), today, days);
+const report = await seed(httpApi(token), userId, today, days);
 console.log(`${report.checkIns} check-ins sent, for the ${days} days up to ${today}.`);
 
 function required(name: string): string {
@@ -35,7 +35,7 @@ function required(name: string): string {
 }
 
 /** Signs in to Supabase Auth with the password, as the app does: gives the access token. */
-async function signIn(email: string, password: string): Promise<string> {
+async function signIn(email: string, password: string): Promise<{ token: string; userId: string }> {
     const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
         method: "POST",
         headers: { apikey: SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
@@ -44,8 +44,8 @@ async function signIn(email: string, password: string): Promise<string> {
     if (!response.ok) {
         throw new Error(`Supabase refused to sign in: ${response.status}`);
     }
-    const session = (await response.json()) as { access_token: string };
-    return session.access_token;
+    const session = (await response.json()) as { access_token: string; user: { id: string } };
+    return { token: session.access_token, userId: session.user.id };
 }
 
 function httpApi(token: string): Api {

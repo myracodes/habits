@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { checkInId, habitId, nameBasedUuid } from "./ids.ts";
+import { demoIds, nameBasedUuid } from "./ids.ts";
+
+const { checkInId, habitId } = demoIds("2b7e1f0a-5c3d-4e8f-9a1b-6c4d2e8f0a1b");
 
 describe("ids", () => {
     it("are name-based UUIDs, as in RFC 9562", () => {
@@ -15,6 +17,16 @@ describe("ids", () => {
     it("are the same on every run", () => {
         assert.equal(habitId("meditate"), habitId("meditate"));
         assert.equal(checkInId("water", "2026-12-22", 2), checkInId("water", "2026-12-22", 2));
+    });
+
+    it("differ for each demo user, so that a new demo account never names another's data", () => {
+        const otherUser = demoIds("7d3c9b2e-1a4f-4c6d-8e0b-3f5a7c9e1d2b");
+
+        assert.notEqual(habitId("meditate"), otherUser.habitId("meditate"));
+        assert.notEqual(
+            checkInId("water", "2026-12-22", 1),
+            otherUser.checkInId("water", "2026-12-22", 1),
+        );
     });
 
     it("differ for each habit, day and rank", () => {

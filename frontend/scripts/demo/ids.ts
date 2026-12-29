@@ -1,27 +1,34 @@
 /**
  * The demo's ids are computed from what they name, not drawn at random: every run sends the same
  * ids, so the API's idempotent writes store each habit, category and check-in once.
+ *
+ * They are computed within the demo user's own id: an id is the same for every run of one demo
+ * account, but another account (a new demo account, say) gets its own. Otherwise its requests would
+ * name the old account's data, which the API answers as not found.
  */
 import { createHash } from "node:crypto";
 import type { Day } from "./days.ts";
 
-/** A namespace of our own for name-based UUIDs (version 5, RFC 9562). */
-const DEMO_NAMESPACE = "6f1e5b52-3c0a-4d8e-9a57-2b8f3e1c7d40";
-
-export function categoryId(categoryKey: string): string {
-    return nameBasedUuid(`category/${categoryKey}`);
+/** The ids of one demo user's data. */
+export interface DemoIds {
+    categoryId(categoryKey: string): string;
+    habitId(habitKey: string): string;
+    /** The id of the habit's check-in on that day: the first, the second... */
+    checkInId(habitKey: string, day: Day, rank: number): string;
 }
 
-export function habitId(habitKey: string): string {
-    return nameBasedUuid(`habit/${habitKey}`);
+/** @param userId the demo user's id, a UUID: the namespace of the ids. */
+export function demoIds(userId: string): DemoIds {
+    return {
+        categoryId: (categoryKey) => nameBasedUuid(`category/${categoryKey}`, userId),
+        habitId: (habitKey) => nameBasedUuid(`habit/${habitKey}`, userId),
+        checkInId: (habitKey, day, rank) =>
+            nameBasedUuid(`check-in/${habitKey}/${day}/${rank}`, userId),
+    };
 }
 
-/** The id of the habit's check-in on that day: the first, the second... */
-export function checkInId(habitKey: string, day: Day, rank: number): string {
-    return nameBasedUuid(`check-in/${habitKey}/${day}/${rank}`);
-}
-
-export function nameBasedUuid(name: string, namespace = DEMO_NAMESPACE): string {
+/** A name-based UUID (version 5, RFC 9562): the same name in the same namespace gives the same id. */
+export function nameBasedUuid(name: string, namespace: string): string {
     const namespaceBytes = Buffer.from(namespace.replaceAll("-", ""), "hex");
     const bytes = createHash("sha1").update(namespaceBytes).update(name).digest().subarray(0, 16);
     bytes[6] = (bytes[6]! & 0x0f) | 0x50; // version 5

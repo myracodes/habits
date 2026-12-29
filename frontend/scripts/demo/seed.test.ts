@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { addDays, type Day } from "./days.ts";
-import { categoryId, habitId } from "./ids.ts";
+import { demoIds } from "./ids.ts";
 import { DEMO_CATEGORIES, DEMO_HABITS } from "./scenario.ts";
 import { type Api, seed } from "./seed.ts";
 
 const TODAY: Day = "2026-12-22";
+const DEMO_USER = "2b7e1f0a-5c3d-4e8f-9a1b-6c4d2e8f0a1b";
+const { categoryId, habitId } = demoIds(DEMO_USER);
 const PIANO = habitId("piano");
 
 /** The API's behaviour that matters here: idempotent writes, and no new check-in on an archived habit. */
@@ -66,7 +68,7 @@ describe("seed", () => {
     it("writes the categories and the habits, in their categories", async () => {
         const api = new FakeApi();
 
-        await seed(api, TODAY, 7);
+        await seed(api, DEMO_USER, TODAY, 7);
 
         assert.equal(api.categories.size, DEMO_CATEGORIES.length);
         assert.deepEqual(api.categories.get(categoryId("mind")), {
@@ -89,7 +91,7 @@ describe("seed", () => {
     it("checks in the followed habits on the days asked only", async () => {
         const api = new FakeApi();
 
-        await seed(api, TODAY, 7);
+        await seed(api, DEMO_USER, TODAY, 7);
 
         const days = [...api.checkIns.values()]
             .filter((checkIn) => checkIn.habitId !== PIANO)
@@ -108,13 +110,13 @@ describe("seed", () => {
 
     it("sends the same check-ins on the next run, and only adds the new day", async () => {
         const api = new FakeApi();
-        await seed(api, TODAY, 7);
+        await seed(api, DEMO_USER, TODAY, 7);
         const first = new Set(api.checkIns.keys());
 
-        await seed(api, TODAY, 7);
+        await seed(api, DEMO_USER, TODAY, 7);
         assert.deepEqual(new Set(api.checkIns.keys()), first);
 
-        await seed(api, addDays(TODAY, 1), 7);
+        await seed(api, DEMO_USER, addDays(TODAY, 1), 7);
         assert.ok([...first].every((id) => api.checkIns.has(id)));
         assert.ok(api.checkInsOf("meditate").includes(addDays(TODAY, 1)));
     });
@@ -122,8 +124,8 @@ describe("seed", () => {
     it("archives the piano two weeks ago, after its history, and keeps that day on later runs", async () => {
         const api = new FakeApi();
 
-        await seed(api, TODAY, 7);
-        await seed(api, addDays(TODAY, 30), 7);
+        await seed(api, DEMO_USER, TODAY, 7);
+        await seed(api, DEMO_USER, addDays(TODAY, 30), 7);
 
         assert.equal(api.habits.get(PIANO)?.archivedOn, "2026-12-08");
         const days = api.checkInsOf("piano");
@@ -133,10 +135,10 @@ describe("seed", () => {
 
     it("follows again a habit that a visitor archived", async () => {
         const api = new FakeApi();
-        await seed(api, TODAY, 7);
+        await seed(api, DEMO_USER, TODAY, 7);
         api.habits.get(habitId("read"))!.archivedOn = TODAY;
 
-        await seed(api, addDays(TODAY, 1), 7);
+        await seed(api, DEMO_USER, addDays(TODAY, 1), 7);
 
         assert.equal(api.habits.get(habitId("read"))?.archivedOn, null);
         assert.ok(!api.deleted.includes(`/api/habits/${PIANO}/archive`));

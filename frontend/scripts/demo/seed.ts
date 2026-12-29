@@ -4,7 +4,7 @@
  * what is missing, and puts back what a visitor changed (a name, an undone check-in, an archive).
  */
 import { addDays, type Day, daysFrom } from "./days.ts";
-import { categoryId, checkInId, habitId } from "./ids.ts";
+import { demoIds, type DemoIds } from "./ids.ts";
 import { checkInsOn, DEMO_CATEGORIES, DEMO_HABITS, type DemoHabit } from "./scenario.ts";
 
 /** The API, signed in as the demo user. Each call fails when the API refuses the request. */
@@ -24,8 +24,15 @@ export interface SeedReport {
     readonly checkIns: number;
 }
 
-/** Fills the `days` days up to `today`, today included. */
-export async function seed(api: Api, today: Day, days: number): Promise<SeedReport> {
+/** Fills the `days` days up to `today`, today included, for the demo user whose id is `userId`. */
+export async function seed(
+    api: Api,
+    userId: string,
+    today: Day,
+    days: number,
+): Promise<SeedReport> {
+    const ids = demoIds(userId);
+    const { categoryId, habitId } = ids;
     for (const [position, category] of DEMO_CATEGORIES.entries()) {
         await api.put(`/api/categories/${categoryId(category.key)}`, {
             name: category.name,
@@ -47,7 +54,7 @@ export async function seed(api: Api, today: Day, days: number): Promise<SeedRepo
         await api.delete(`/api/habits/${habitId(habit.key)}/archive`);
     }
     const checkIns = followed.flatMap((habit) =>
-        checkInsDuring(habit, daysFrom(addDays(today, 1 - days), today), today),
+        checkInsDuring(ids, habit, daysFrom(addDays(today, 1 - days), today), today),
     );
 
     // The archived habit gets its history once, before its archive: after it, no check-in is accepted.
@@ -62,7 +69,7 @@ export async function seed(api: Api, today: Day, days: number): Promise<SeedRepo
         }
         const archivedOn = addDays(today, -habit.archivedDaysAgo!);
         const history = daysFrom(addDays(archivedOn, 1 - ARCHIVED_HABIT_HISTORY_DAYS), archivedOn);
-        checkIns.push(...checkInsDuring(habit, history, today));
+        checkIns.push(...checkInsDuring(ids, habit, history, today));
         toArchive.push({ habit, day: archivedOn });
     }
 
@@ -81,7 +88,12 @@ interface CheckIn {
     readonly date: Day;
 }
 
-function checkInsDuring(habit: DemoHabit, days: readonly Day[], today: Day): CheckIn[] {
+function checkInsDuring(
+    { checkInId, habitId }: DemoIds,
+    habit: DemoHabit,
+    days: readonly Day[],
+    today: Day,
+): CheckIn[] {
     return days.flatMap((day) =>
         Array.from({ length: checkInsOn(habit, day, today) }, (_, index) => ({
             id: checkInId(habit.key, day, index + 1),
