@@ -11,12 +11,16 @@
         <h2 id="delete-account-dialog-title">Supprimer ton compte&nbsp;?</h2>
 
         <div class="warning" id="delete-account-warning">
-            <p><strong>C'est définitif&nbsp;: rien ne pourra être récupéré.</strong></p>
-            <p>Seront effacés&nbsp;:</p>
+            <p>
+                <strong
+                    >La suppression est définitive pour tous les éléments suivants&nbsp;:</strong
+                >
+            </p>
+
             <ul>
                 <li>tes habitudes et tout leur historique&nbsp;;</li>
                 <li>tes catégories, tes points et tes badges&nbsp;;</li>
-                <li>ton compte&nbsp;: ton e-mail et ton mot de passe.</li>
+                <li>ton compte&nbsp;: e-mail et mot de passe.</li>
             </ul>
             @if (pendingLabel(); as pending) {
                 <p>{{ pending }}</p>
@@ -25,7 +29,7 @@
 
         <div class="field">
             <p id="delete-account-hint">
-                Pour confirmer, tape ton e-mail&nbsp;:
+                Pour confirmer, tape l'e-mail du compte&nbsp;:
                 <strong class="email">{{ auth.email() }}</strong>
             </p>
             <label class="visually-hidden" for="delete-account-email">E-mail du compte</label>

@@ -174,10 +174,12 @@ describe("AccountPage", () => {
             expect(dialog(fixture).open).toBe(true);
             const text = dialog(fixture).textContent!;
             expect(text).toContain("Supprimer ton compte\u00a0?");
-            expect(text).toContain("C'est définitif\u00a0: rien ne pourra être récupéré.");
+            expect(text).toContain(
+                "La suppression est définitive pour tous les éléments suivants\u00a0:",
+            );
             expect(text).toContain("tes habitudes et tout leur historique");
-            expect(text).toContain("ton compte\u00a0: ton e-mail et ton mot de passe.");
-            expect(text).toContain(`tape ton e-mail\u00a0: ${FakeAuth.email}`);
+            expect(text).toContain("ton compte\u00a0: e-mail et mot de passe.");
+            expect(text).toContain(`tape l'e-mail du compte\u00a0: ${FakeAuth.email}`);
         });
 
         it("only lets the user delete once the account's e-mail is typed", async () => {
