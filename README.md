@@ -37,7 +37,7 @@ cd backend
 
 While the API runs, it restarts by itself in about a second whenever its compiled code changes (Spring Boot DevTools). VS Code compiles Java files on save; elsewhere, run `./mvnw compile`.
 
-The local PostgreSQL database is described in `compose.yaml`. Spring Boot starts it with Docker Compose when the API starts, and stops it when the API stops; its data is kept between runs. To delete that data: `docker compose down -v`.
+The local PostgreSQL database is described in `compose.yaml`. Spring Boot starts it with Docker Compose when the API starts, and stops it when the API stops; its data is kept between runs. To fill it with test data, or empty it, see [Local data](#local-data).
 
 ## Production image
 
@@ -131,6 +131,33 @@ The app never waits for the server, which may be asleep or out of reach:
 - the phone applies the server's rules too, streaks, points and badges included: a check-in that completes the day adds one to the streak, its points to the level and a badge if one is reached, at once;
 - the dashboards show the server's last answer for each range of days, also saved on the phone, with the current day, week or month of each habit taken from the phone: a check-in shows there at once, even offline;
 - the app itself is kept on the phone by a service worker: once installed on the home screen, it opens without network. A new version is downloaded in the background and used the next time the app comes back to the screen.
+
+## Local data
+
+The local database starts empty. `npm run dev-data` fills it with the live demo's data: a dozen habits in four categories, with a year of check-ins, which show the app's features (habits on chosen weekdays, weekly and monthly ones, one without a category, an archived one, streaks). It writes them through the API, as the app would, for the account it signs in with: your own, or the demo account.
+
+```bash
+cd backend
+./mvnw spring-boot:run   # the API and its database must run
+
+# in another terminal
+cd frontend
+npm run dev-data         # asks for the account's email and password: the password is neither shown nor kept
+npm start                # then sign in to the app with that account
+```
+
+The script only writes to the local API, never to Render's: development and production share their accounts (one Supabase project), so a real account never gets the demo's habits. Every write is idempotent: running it again adds the days up to today, and puts back what was changed in its habits, without doubling anything.
+
+To start again from an empty database, while the API runs:
+
+```bash
+cd backend
+sh scripts/reset-local-database.sh   # asks first, then deletes every account's habits, categories and check-ins
+```
+
+The tables and the migrations stay. To delete the database itself, the API stopped: `docker compose down -v`, in `backend/`; the migrations make it again when the API starts.
+
+The demo's habits, and what is done each day, are in `frontend/scripts/demo/scenario.ts`. The same scenario fills the live demo account every night (`.github/workflows/demo.yml`).
 
 ## API
 

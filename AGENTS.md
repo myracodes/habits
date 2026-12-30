@@ -83,7 +83,7 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - The schema only changes through Flyway migrations in `backend/src/main/resources/db/migration`, named `V<number>__<description>.sql`. Never edit a migration once committed: add a new one.
 - Writes are idempotent in the database too, with `ON CONFLICT`: two identical requests at the same time are stored once.
 - Tables live in the `habits` schema, never in `public`: Supabase's Data API publishes `public` to every browser, and the app must go through the Java API. Flyway creates the schema if it is missing (`spring.flyway.schemas`) and each connection uses it (`spring.datasource.hikari.schema`), so SQL names stay unqualified. `DatabaseSchemaTest` checks it.
-- Local database: `compose.yaml` in `backend/`, started and stopped by Spring Boot's Docker Compose support with `./mvnw spring-boot:run` (development only, not in tests or in the production jar). Keep the same PostgreSQL major version in `compose.yaml`, `TestcontainersConfiguration` and production.
+- Local database: `compose.yaml` in `backend/`, started and stopped by Spring Boot's Docker Compose support with `./mvnw spring-boot:run` (development only, not in tests or in the production jar). Keep the same PostgreSQL major version in `compose.yaml`, `TestcontainersConfiguration` and production. `backend/scripts/reset-local-database.sh` empties it (every table but Flyway's history) while the API runs, after asking; `npm run dev-data` fills it again.
 - Connection settings come from environment variables in production (`DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`). Never commit real credentials.
 
 ## Deployment
