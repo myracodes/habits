@@ -67,10 +67,18 @@ describe("the demo scenario", () => {
         assert.ok(counts.filter((count) => count === 3).length > LAST_YEAR.length * 0.8);
     });
 
-    it("does yoga only on its days", () => {
-        const weekdays = new Set(daysDone(habit("yoga"), LAST_YEAR).map(isoWeekday));
+    it("does each daily habit on its days only, e.g. yoga, Pilates, vitamins and Italian", () => {
+        const daily = DEMO_HABITS.filter(({ frequency }) => frequency.cadence === "DAILY");
 
-        assert.deepEqual([...weekdays].sort(), ["FRIDAY", "MONDAY", "WEDNESDAY"]);
+        for (const demoHabit of daily) {
+            const weekdaysDone = new Set(daysDone(demoHabit, LAST_YEAR).map(isoWeekday));
+
+            assert.deepEqual(
+                EVERY_DAY.filter((weekday) => weekdaysDone.has(weekday)),
+                EVERY_DAY.filter((weekday) => demoHabit.frequency.days.includes(weekday)),
+                demoHabit.key,
+            );
+        }
     });
 
     it("does sport at most three times a week", () => {

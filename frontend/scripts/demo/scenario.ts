@@ -49,8 +49,11 @@ export interface DemoHabit {
 export const DEMO_CATEGORIES: readonly DemoCategory[] = [
     { key: "health", name: "Santé", colour: "MINT" },
     { key: "mind", name: "Esprit", colour: "PERIWINKLE" },
+    { key: "skills", name: "Compétences", colour: "SKY" },
     { key: "home", name: "Maison", colour: "PEACH" },
 ];
+
+const MONDAY_TO_SATURDAY: readonly Weekday[] = EVERY_DAY.filter((day) => day !== "SUNDAY");
 
 /** Meditation is never missed since this day: its streak keeps growing. */
 const MEDITATION_STREAK_START: Day = "2026-11-01";
@@ -82,12 +85,37 @@ export const DEMO_HABITS: readonly DemoHabit[] = [
         early: 0,
     },
     {
+        key: "italian",
+        name: "Italien",
+        frequency: { times: 1, cadence: "DAILY", days: MONDAY_TO_SATURDAY },
+        category: "skills",
+        doneOn: (day) =>
+            isOneOf(day, MONDAY_TO_SATURDAY) && chance("italian", day) >= 0.12 ? 1 : 0,
+        early: 0,
+    },
+    {
         key: "yoga",
         name: "Yoga",
         frequency: { times: 1, cadence: "DAILY", days: ["MONDAY", "WEDNESDAY", "FRIDAY"] },
         category: "health",
         doneOn: (day) =>
             isOneOf(day, ["MONDAY", "WEDNESDAY", "FRIDAY"]) && chance("yoga", day) >= 0.15 ? 1 : 0,
+        early: 0,
+    },
+    {
+        key: "pilates",
+        name: "Pilates",
+        frequency: { times: 1, cadence: "DAILY", days: ["TUESDAY"] },
+        category: "health",
+        doneOn: (day) => (isOneOf(day, ["TUESDAY"]) && chance("pilates", day) >= 0.15 ? 1 : 0),
+        early: 0,
+    },
+    {
+        key: "vitamins",
+        name: "Vitamines",
+        frequency: { times: 1, cadence: "DAILY", days: ["MONDAY"] },
+        category: "health",
+        doneOn: (day) => (isOneOf(day, ["MONDAY"]) && chance("vitamins", day) >= 0.1 ? 1 : 0),
         early: 0,
     },
     {
@@ -133,7 +161,7 @@ export const DEMO_HABITS: readonly DemoHabit[] = [
         key: "piano",
         name: "Apprendre le piano",
         frequency: { times: 1, cadence: "DAILY", days: EVERY_DAY },
-        category: "mind",
+        category: "skills",
         doneOn: (day) => (chance("piano", day) < 0.25 ? 0 : 1),
         early: 0,
         archivedDaysAgo: 14,

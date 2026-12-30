@@ -2,14 +2,19 @@
  * Fills the demo account: `node scripts/demo/run.ts`, run every night and on demand by
  * .github/workflows/demo.yml.
  *
- * Environment: DEMO_EMAIL and DEMO_PASSWORD, the demo user's (secrets, never committed), and
- * DEMO_DAYS, how many days to fill up to today (7 by default).
+ * Environment: DEMO_EMAIL and DEMO_PASSWORD, the demo user's (secrets, never committed),
+ * DEMO_DAYS, how many days to fill up to today (7 by default), and DEMO_API_URL, the API to fill
+ * (the one on Render by default).
+ *
+ * The same data serve for development: with DEMO_API_URL=http://localhost:8080, the script fills
+ * the local database, through the API started by `./mvnw spring-boot:run`. Signed in to the app
+ * with the demo account, `ng serve` then shows what the live demo shows.
  */
 import { dayInParis } from "./days.ts";
 import { type Api, seed } from "./seed.ts";
 
 // The same public values as the app's: src/app/shared/api-url.ts and src/app/auth/supabase-project.ts.
-const API_URL = "https://myracodes-habits.onrender.com";
+const API_URL = process.env["DEMO_API_URL"] || "https://myracodes-habits.onrender.com";
 const SUPABASE_URL = "https://wrauevlvweylsuiidsut.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ShgLQPl_5Zlc2XaSLVA09w_wFAChnd_";
 
@@ -24,7 +29,9 @@ if (!Number.isInteger(days) || days < 1) {
 }
 const today = dayInParis(new Date());
 const report = await seed(httpApi(token), userId, today, days);
-console.log(`${report.checkIns} check-ins sent, for the ${days} days up to ${today}.`);
+console.log(
+    `${report.checkIns} check-ins sent to ${API_URL}, for the ${days} days up to ${today}.`,
+);
 
 function required(name: string): string {
     const value = process.env[name];
