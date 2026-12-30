@@ -11,7 +11,7 @@
             [attr.stroke-dasharray]="filled() + ' 100'"
         />
     }
-    @if (completed()) {
+    @if (showsCheck()) {
         <path class="check" d="M12 18.5l4 4 8-9" />
     }
 </svg>

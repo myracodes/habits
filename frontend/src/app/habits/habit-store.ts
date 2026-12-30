@@ -7,7 +7,7 @@ import { moved } from "./categories";
 import { categoriesOf, moveToDay } from "./day-overview";
 import { Category, DayOverview, Habit, HabitProgress } from "./habit";
 import { HabitApi } from "./habit-api";
-import { lastCheckIn } from "./habit-progress";
+import { lastCheckInOn } from "./habit-progress";
 import { Outbox } from "./outbox";
 
 /** loading: a request is on its way. failed: the server could not be reached. */
@@ -202,9 +202,9 @@ export class HabitStore {
         this.outbox.add({ type: "checkIn", checkIn: { id: crypto.randomUUID(), habitId, date } });
     }
 
-    /** Removes the last check-in of the habit's current period. */
+    /** Removes the habit's last check-in on the day shown on Today, like checkIn adds one there. */
     undo(habit: HabitProgress): void {
-        const checkIn = lastCheckIn(habit);
+        const checkIn = lastCheckInOn(habit, this.shownDay());
         if (checkIn !== undefined) {
             this.outbox.add({ type: "undoCheckIn", checkIn });
         }

@@ -2,10 +2,17 @@ import { TestBed } from "@angular/core/testing";
 import { ProgressRing } from "./progress-ring";
 
 describe("ProgressRing", () => {
-    async function renderRing(done: number, target: number): Promise<HTMLElement> {
+    async function renderRing(
+        done: number,
+        target: number,
+        checked?: boolean,
+    ): Promise<HTMLElement> {
         const fixture = TestBed.createComponent(ProgressRing);
         fixture.componentRef.setInput("done", done);
         fixture.componentRef.setInput("target", target);
+        if (checked !== undefined) {
+            fixture.componentRef.setInput("checked", checked);
+        }
         await fixture.whenStable();
         return fixture.nativeElement;
     }
@@ -29,6 +36,16 @@ describe("ProgressRing", () => {
     it("shows a check mark once the target is reached", async () => {
         expect((await renderRing(2, 3)).querySelector(".check")).toBeNull();
         expect((await renderRing(3, 3)).querySelector(".check")).not.toBeNull();
+    });
+
+    it("draws its check when the page says, whatever its colour", async () => {
+        const violetWithCheck = await renderRing(1, 3, true);
+        expect(violetWithCheck.querySelector(".check")).not.toBeNull();
+        expect(violetWithCheck.querySelector(".ring")!.classList).not.toContain("completed");
+
+        const greenWithoutCheck = await renderRing(3, 3, false);
+        expect(greenWithoutCheck.querySelector(".check")).toBeNull();
+        expect(greenWithoutCheck.querySelector(".ring")!.classList).toContain("completed");
     });
 
     it("is hidden from screen readers", async () => {

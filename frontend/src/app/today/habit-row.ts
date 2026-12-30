@@ -9,7 +9,7 @@ import {
     progressLabel,
     spokenDaysLabel,
 } from "../habits/habit-labels";
-import { completesPeriod } from "../habits/habit-progress";
+import { completesPeriod, isDoneOn, lastCheckInOn } from "../habits/habit-progress";
 import { ProgressRing } from "../shared/progress-ring";
 
 /** A little longer than the confetti's animation (habit-row.scss), which then disappears. */
@@ -17,10 +17,12 @@ const CELEBRATION_MS = 1000;
 const CONFETTI_PIECES = 12;
 
 /**
- * One habit of the day, on one row of the list: its progress, its streak, and for a weekly or
- * monthly habit the period it is about. A tap checks it in, the arrow beside it removes its last check-in. The tap
- * that completes the period is celebrated with confetti. While editing, the row is a link to the
- * habit's form instead, which says the days of a habit due on some days only.
+ * One habit of the day shown, on one row of the list: its progress, its streak, and for a weekly or
+ * monthly habit the period it is about. Its ring's colour tells the period, its check the day: a
+ * weekly habit checked in that day has its check before its week is complete. A tap checks it in on
+ * that day, the arrow beside it removes its last check-in of that day. The tap that completes the
+ * period is celebrated with confetti. While editing, the row is a link to the habit's form instead,
+ * which says the days of a habit due on some days only.
  */
 @Component({
     selector: "app-habit-row",
@@ -37,7 +39,9 @@ const CONFETTI_PIECES = 12;
 export class HabitRow {
     readonly habit = input.required<HabitProgress>();
     readonly category = input<Category>();
-    /** The phone's day, to count the days left in the week or the month. */
+    /** The day shown on Today: its check-ins, and the days left in the week or the month. */
+    readonly day = input.required<string>();
+    /** The phone's day, to say "fait aujourd'hui" or "fait ce jour-là". */
     readonly today = input.required<string>();
     readonly editing = input(false);
 
@@ -48,7 +52,7 @@ export class HabitRow {
         const habit = this.habit();
         // While editing, every habit is listed, even if not due today: its days say why.
         const days = this.editing() ? daysLabel(habit.frequency) : undefined;
-        return days ?? currentPeriodLabel(habit, this.today());
+        return days ?? currentPeriodLabel(habit, this.day());
     });
     protected readonly editLabel = computed(() => {
         const { name, frequency } = this.habit();
@@ -57,11 +61,15 @@ export class HabitRow {
             .join(", ");
     });
     protected readonly progress = computed(() =>
-        [progressLabel(this.habit(), this.today()), this.category()?.name]
+        [progressLabel(this.habit(), this.day(), this.today()), this.category()?.name]
             .filter((part) => part !== undefined)
             .join(", "),
     );
     protected readonly completed = computed(() => completedLabel(this.habit()));
+    protected readonly doneThatDay = computed(() => isDoneOn(this.habit(), this.day()));
+    protected readonly canUndo = computed(
+        () => lastCheckInOn(this.habit(), this.day()) !== undefined,
+    );
 
     protected readonly celebrating = signal(false);
     protected readonly confetti = Array.from({ length: CONFETTI_PIECES }, (_, index) => index);

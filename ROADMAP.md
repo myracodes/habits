@@ -47,7 +47,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10i | Demo account: filled every night through the API, so its habits always have check-ins up to today | ✅ |
 | 10j-1 | Account deletion, in the API: the user's data, then their Supabase account; the demo account is kept | ✅ |
 | 10j-2 | Account deletion, in the app: a red window that says what is lost, and deletes only once the account's e-mail is typed | ✅ |
-| 10k | The day shown on Today: a green check on the ring of a habit checked in that day, even before its week or month is complete; undo removes a check-in of that day only | ⬜ |
+| 10k | The day shown on Today: a green check on the ring of a habit checked in that day, even before its week or month is complete; undo removes a check-in of that day only | ✅ |
 | 10l | Settings page instead of the account, behind a cog icon: a list like the iPhone's Settings (account, categories, archived habits, information), each row opening its own page | ✅ |
 | 10m | The same header on every page: today's date, then home, the level and badges, a new habit and the settings, the one of the page shown marked; on Today, the day shown between the arrows and the edit button under the list; "Annuler" under "Enregistrer" in the forms | ✅ |
 | 11 | Backups | ❔ |
@@ -77,8 +77,8 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] Categories made by the user, e.g. Leisure or Health: one per habit, habits grouped by category
 - [x] Archive a habit without losing its history
 - [ ] Icon or colour per habit
-- [ ] See whether a weekly or monthly habit was checked in on the day shown: a green check on its ring, while the ring stays violet until the target of the period is reached. The ring's colour tells the period, the check tells the day; screen readers hear it in words ("fait aujourd'hui", "fait ce jour-là")
-- [ ] Undo a check-in of the day shown: the undo arrow only shows on a day with a check-in, and removes that day's, never one of another day of the period (for now, it removes the most recent of the period, e.g. Wednesday's when undoing a mistake on Monday)
+- [x] See whether a weekly or monthly habit was checked in on the day shown: a green check on its ring, while the ring stays violet until the target of the period is reached. The ring's colour tells the period, the check tells the day; screen readers hear it in words ("fait aujourd'hui", "fait ce jour-là")
+- [x] Undo a check-in of the day shown: the undo arrow only shows on a day with a check-in, and removes that day's, never one of another day of the period
 
 ### Look
 

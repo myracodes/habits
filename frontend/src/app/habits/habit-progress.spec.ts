@@ -5,12 +5,13 @@ import {
     completesPeriod,
     EarnedBefore,
     earnedBefore,
-    lastCheckIn,
+    isDoneOn,
+    lastCheckInOn,
     progressOf,
     withCheckIn,
     withoutCheckIn,
 } from "./habit-progress";
-import { earned } from "./testing";
+import { dailyHabit, earned, TEST_DAY } from "./testing";
 
 describe("habit progress on the phone", () => {
     const habitId = "0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a";
@@ -343,15 +344,41 @@ describe("habit progress on the phone", () => {
         });
     });
 
-    describe("lastCheckIn", () => {
-        it("is the most recent check-in of the period", () => {
+    describe("lastCheckInOn", () => {
+        it("is the most recent check-in of that day", () => {
+            const first = checkInOn("2026-12-12");
+            const second = checkInOn("2026-12-12");
+
+            expect(
+                lastCheckInOn(singing(checkInOn("2026-12-07"), first, second), "2026-12-12"),
+            ).toBe(second);
+        });
+
+        it("is never a check-in of another day of the period", () => {
+            const monday = checkInOn("2026-12-07");
             const saturday = checkInOn("2026-12-12");
 
-            expect(lastCheckIn(singing(checkInOn("2026-12-07"), saturday))).toBe(saturday);
+            expect(lastCheckInOn(singing(monday, saturday), "2026-12-07")).toBe(monday);
+            expect(lastCheckInOn(singing(monday, saturday), "2026-12-10")).toBeUndefined();
         });
 
         it("is undefined without check-ins", () => {
-            expect(lastCheckIn(singing())).toBeUndefined();
+            expect(lastCheckInOn(singing(), "2026-12-12")).toBeUndefined();
+        });
+    });
+
+    describe("isDoneOn", () => {
+        it("is true for a weekly habit on a day it was checked in, before its week is complete", () => {
+            const habit = singing(checkInOn("2026-12-07"));
+
+            expect(habit.progress.completed).toBe(false);
+            expect(isDoneOn(habit, "2026-12-07")).toBe(true);
+            expect(isDoneOn(habit, "2026-12-08")).toBe(false);
+        });
+
+        it("is true for a daily habit once its day is complete, not at its first check-in", () => {
+            expect(isDoneOn(dailyHabit("Drink water", 1, 3), TEST_DAY)).toBe(false);
+            expect(isDoneOn(dailyHabit("Drink water", 3, 3), TEST_DAY)).toBe(true);
         });
     });
 });

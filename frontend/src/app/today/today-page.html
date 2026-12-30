@@ -48,7 +48,8 @@
                         <app-habit-row
                             [habit]="habit"
                             [category]="row.category"
-                            [today]="store.shownDay()"
+                            [day]="store.shownDay()"
+                            [today]="store.day()"
                             [editing]="editing()"
                             (checkIn)="store.checkIn(habit.id)"
                             (undo)="store.undo(habit)"

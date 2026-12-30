@@ -7,7 +7,7 @@ import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
 import { Category, DayOverview, HabitProgress } from "../habits/habit";
 import { HabitStore } from "../habits/habit-store";
-import { dailyHabit, dueOn, settle, TEST_DAY } from "../habits/testing";
+import { dailyHabit, dueOn, settle, TEST_DAY, weeklyHabit } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { TodayPage } from "./today-page";
@@ -430,6 +430,21 @@ describe("TodayPage", () => {
             await go(fixture, "Jour suivant", "2026-12-14", [vitamins]);
             expect(shownDay(fixture)).toBe("Après-demain, lundi 14 décembre");
             expect(text(fixture)).not.toContain("Vitamins");
+        });
+
+        it("undoes a check-in of the day shown, never one of another day of its week", async () => {
+            // Sung on Thursday 10 and today, Saturday 12.
+            const sing = weeklyHabit("Sing", 3, "2026-12-10", TEST_DAY);
+            const fixture = await renderPageWith(sing);
+            await go(fixture, "Jour précédent", YESTERDAY, [sing]);
+            expect(fixture.nativeElement.querySelector("button.undo")).toBeNull();
+            await go(fixture, "Jour précédent", "2026-12-10", [sing]);
+
+            click(fixture, "button.undo");
+            await settle();
+
+            const thursday = sing.progress.checkIns.find(({ date }) => date === "2026-12-10")!;
+            backend.expectOne({ method: "DELETE", url: `/api/check-ins/${thursday.id}` });
         });
 
         it("offers to try again when the day cannot be loaded", async () => {

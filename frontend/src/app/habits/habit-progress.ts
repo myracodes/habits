@@ -88,9 +88,24 @@ export function completesPeriod({ progress }: HabitProgress): boolean {
     return !progress.completed && progress.done + 1 >= progress.target;
 }
 
-/** The check-in that "undo" removes: the most recent one of the period. */
-export function lastCheckIn(habit: HabitProgress): CheckIn | undefined {
-    return habit.progress.checkIns.at(-1);
+/**
+ * The check-in that "undo" removes on that day: the most recent one of the day, never one of
+ * another day of the period, e.g. Wednesday's when undoing a mistake on Monday.
+ */
+export function lastCheckInOn(habit: HabitProgress, day: string): CheckIn | undefined {
+    return habit.progress.checkIns.filter(({ date }) => date === day).at(-1);
+}
+
+/**
+ * Whether the habit is done on that day, as its check says. A daily habit's period is its day: done
+ * once its target is reached. A weekly or monthly habit is done on the days it was checked in, even
+ * before its period is complete.
+ */
+export function isDoneOn(habit: HabitProgress, day: string): boolean {
+    if (habit.frequency.cadence === "DAILY") {
+        return habit.progress.completed;
+    }
+    return lastCheckInOn(habit, day) !== undefined;
 }
 
 /** What the habit achieved before its current period. */

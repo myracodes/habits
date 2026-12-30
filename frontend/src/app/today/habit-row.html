@@ -1,7 +1,11 @@
 <!-- Written once, shown inside the button or inside the link. -->
 <ng-template #summary>
     <span class="ring">
-        <app-progress-ring [done]="habit().progress.done" [target]="habit().progress.target" />
+        <app-progress-ring
+            [done]="habit().progress.done"
+            [target]="habit().progress.target"
+            [checked]="doneThatDay()"
+        />
         @if (celebrating()) {
             <span class="confetti" aria-hidden="true">
                 @for (piece of confetti; track piece) {
@@ -36,7 +40,8 @@
         <span class="visually-hidden">Marquer comme fait&nbsp;:</span>
         <ng-container [ngTemplateOutlet]="summary" />
     </button>
-    @if (habit().progress.done > 0) {
+    <!-- Only on a day with a check-in: it removes that day's, never one of another day. -->
+    @if (canUndo()) {
         <button
             class="undo"
             type="button"

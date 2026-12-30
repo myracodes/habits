@@ -9,9 +9,11 @@ describe("HabitRow", () => {
         TestBed.configureTestingModule({ providers: [provideRouter([])] });
     });
 
-    async function renderRow(habit: HabitProgress, editing = false) {
+    /** The row of the habit on the day shown, today by default. */
+    async function renderRow(habit: HabitProgress, editing = false, day = TEST_DAY) {
         const fixture = TestBed.createComponent(HabitRow);
         fixture.componentRef.setInput("habit", habit);
+        fixture.componentRef.setInput("day", day);
         fixture.componentRef.setInput("today", TEST_DAY);
         fixture.componentRef.setInput("editing", editing);
         await fixture.whenStable();
@@ -40,8 +42,56 @@ describe("HabitRow", () => {
         expect(row.querySelector(".count")?.textContent).toBe("1/2");
         expect(row.querySelector(".period")?.textContent).toBe("cette semaine · 2 j restants");
         expect(row.querySelector("button.main")?.textContent).toContain(
-            "1 sur 2 cette semaine, 2 jours restants",
+            "1 sur 2 cette semaine, fait aujourd'hui, 2 jours restants",
         );
+    });
+
+    describe("the check of the day shown", () => {
+        // TEST_DAY is Saturday 12 December 2026, in the week from Monday 7.
+        const MONDAY = "2026-12-07";
+
+        function ring(row: HTMLElement): { completed: boolean; checked: boolean } {
+            return {
+                completed: row.querySelector("svg.ring")!.classList.contains("completed"),
+                checked: row.querySelector(".ring .check") !== null,
+            };
+        }
+
+        function spoken(row: HTMLElement): string {
+            return row.querySelector("button.main .visually-hidden:last-child")!.textContent!;
+        }
+
+        it("is drawn for a weekly habit done that day, before its week is complete", async () => {
+            const row = element(await renderRow(weeklyHabit("Sing", 3, MONDAY, TEST_DAY)));
+
+            expect(ring(row)).toEqual({ completed: false, checked: true });
+            expect(spoken(row)).toContain("2 sur 3 cette semaine, fait aujourd'hui");
+        });
+
+        it("is not drawn on a day the habit was not done, even once its week is complete", async () => {
+            const row = element(await renderRow(weeklyHabit("Sing", 1, MONDAY)));
+
+            expect(ring(row)).toEqual({ completed: true, checked: false });
+            expect(spoken(row)).not.toContain("fait");
+        });
+
+        it("says another day was done, once there", async () => {
+            const row = element(await renderRow(weeklyHabit("Sing", 3, MONDAY), false, MONDAY));
+
+            expect(ring(row)).toEqual({ completed: false, checked: true });
+            expect(spoken(row)).toContain("1 sur 3 cette semaine, fait ce jour-là");
+        });
+
+        it("is drawn for a daily habit once its day is complete, as before", async () => {
+            expect(ring(element(await renderRow(dailyHabit("Drink water", 1, 3))))).toEqual({
+                completed: false,
+                checked: false,
+            });
+            expect(ring(element(await renderRow(dailyHabit("Drink water", 3, 3))))).toEqual({
+                completed: true,
+                checked: true,
+            });
+        });
     });
 
     it("shows the streak, if there is one", async () => {
@@ -150,6 +200,15 @@ describe("HabitRow", () => {
             fixture.detectChanges();
             expect(celebration(fixture)).toEqual({ confetti: 0, spoken: "" });
         });
+    });
+
+    it("offers to undo only on a day with a check-in, not for one of another day", async () => {
+        const sing = weeklyHabit("Sing", 3, "2026-12-07");
+
+        expect(element(await renderRow(sing)).querySelector(".undo")).toBeNull();
+        expect(
+            element(await renderRow(sing, false, "2026-12-07")).querySelector(".undo"),
+        ).not.toBeNull();
     });
 
     it("offers to undo only when there is a check-in to undo", async () => {

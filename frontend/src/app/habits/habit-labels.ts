@@ -8,6 +8,7 @@ import {
     PeriodRow,
     PeriodRowSummary,
 } from "./calendar";
+import { isDoneOn } from "./habit-progress";
 import { daysLeftIn } from "./period";
 import { WeekDay, WeekSummary } from "./week";
 import { LOCALE } from "../shared/locale";
@@ -84,14 +85,17 @@ export function completedLabel({ name, frequency }: HabitProgress): string {
 }
 
 /**
- * A habit of the day, for screen readers, which hear it after its name: "2 sur 3 aujourd'hui,
- * 5 jours d'affilée", "1 sur 2 cette semaine, 5 jours restants".
+ * A habit of the day shown, for screen readers, which hear it after its name: "2 sur 3 aujourd'hui,
+ * 5 jours d'affilée", "1 sur 2 cette semaine, fait aujourd'hui, 5 jours restants". What the check
+ * of a weekly or monthly habit says, in words: done on the day shown, today or another day.
  */
-export function progressLabel(habit: HabitProgress, today: string): string {
+export function progressLabel(habit: HabitProgress, day: string, today = day): string {
     const { frequency, progress, streak } = habit;
-    const left = daysLeft(habit, today);
+    const left = daysLeft(habit, day);
+    const doneThatDay = frequency.cadence !== "DAILY" && isDoneOn(habit, day);
     return [
         `${progress.done} sur ${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`,
+        ...(doneThatDay ? [day === today ? "fait aujourd'hui" : "fait ce jour-là"] : []),
         ...(left === undefined ? [] : [left === 1 ? LAST_DAY : `${left} jours restants`]),
         ...(streak > 0 ? [inARow(streak, frequency.cadence)] : []),
     ].join(", ");

@@ -8,7 +8,7 @@ import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { Category, DayOverview, HabitProgress } from "./habit";
 import { HabitStore } from "./habit-store";
-import { dailyHabit, settle, TEST_DAY } from "./testing";
+import { dailyHabit, settle, TEST_DAY, weeklyHabit } from "./testing";
 
 describe("HabitStore", () => {
     const dayUrl = `/api/days/${TEST_DAY}`;
@@ -204,7 +204,7 @@ describe("HabitStore", () => {
             expect(request.request.body).toEqual({ habitId: water.id, date: TEST_DAY });
         });
 
-        it("removes the last check-in of the period on undo", async () => {
+        it("removes today's last check-in on undo", async () => {
             const store = await startStore();
             const water = dailyHabit("Drink water", 2, 3);
             await refreshWith(store, overviewOf(water));
@@ -215,6 +215,23 @@ describe("HabitStore", () => {
             await settle();
             const lastCheckIn = water.progress.checkIns[1];
             backend.expectOne({ method: "DELETE", url: `/api/check-ins/${lastCheckIn.id}` });
+        });
+
+        it("removes a check-in of the day shown on undo, not a later one of its week", async () => {
+            const store = await startStore();
+            const sing = weeklyHabit("Sing", 3, "2026-12-10", TEST_DAY);
+            await refreshWith(store, overviewOf(sing));
+            store.showDay("2026-12-10");
+            backend
+                .expectOne("/api/days/2026-12-10")
+                .flush(moveToDay(overviewOf(sing), "2026-12-10"));
+            await settle();
+
+            store.undo(store.shownOverview()!.habits[0]);
+            await settle();
+
+            const thursday = sing.progress.checkIns.find(({ date }) => date === "2026-12-10")!;
+            backend.expectOne({ method: "DELETE", url: `/api/check-ins/${thursday.id}` });
         });
 
         it("archives a habit on the phone's day, and restores it", async () => {

@@ -18,6 +18,7 @@ import {
     weekSummaryLabel,
 } from "./habit-labels";
 import { CalendarDay, CalendarMonth, PeriodCell, PeriodRow } from "./calendar";
+import { weeklyHabit } from "./testing";
 
 function habit(done: number, target: number, cadence: Cadence, streak = 0): HabitProgress {
     return {
@@ -60,6 +61,18 @@ describe("progressLabel", () => {
         expect(progressLabel(habit(0, 1, "WEEKLY"), "2026-12-13")).toBe(
             "0 sur 1 cette semaine, dernier jour",
         );
+    });
+
+    it("says a weekly habit was done on the day shown, today or another day", () => {
+        const sing = weeklyHabit("Sing", 3, today);
+
+        expect(progressLabel(sing, today)).toBe(
+            "1 sur 3 cette semaine, fait aujourd'hui, 5 jours restants",
+        );
+        expect(progressLabel(sing, today, "2026-12-12")).toBe(
+            "1 sur 3 cette semaine, fait ce jour-là, 5 jours restants",
+        );
+        expect(progressLabel(sing, "2026-12-10")).toBe("1 sur 3 cette semaine, 4 jours restants");
     });
 
     it("adds the streak, if there is one", () => {
