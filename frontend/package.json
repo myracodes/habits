@@ -7,6 +7,7 @@
     "build": "ng build",
     "test": "ng test --watch=false && npm run test:demo",
     "test:demo": "tsc -p scripts/demo && node --test 'scripts/demo/*.test.ts'",
+    "dev-data": "node scripts/demo/dev.ts",
     "test:watch": "ng test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

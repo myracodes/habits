@@ -139,7 +139,7 @@ The app never waits for the server: the server may be asleep (a minute or two to
 ### Data and backups
 
 - [x] Local development: PostgreSQL in Docker
-- [x] Development data: the demo's scenario, sent to the local API by the demo script (`DEMO_API_URL=http://localhost:8080`), for the demo account
+- [x] Development data: the demo's scenario, sent to the local API by `npm run dev-data`, for the account typed in, one's own included
 - [x] Production: Supabase PostgreSQL (free plan: 500 MB, paused after 7 days without activity, no automatic backups), through its session pooler, with the API's own role
 - [ ] Scheduled export of the database (e.g. GitHub Actions and `pg_dump`), stored privately and encrypted, never in a public repository. To decide: a nightly export to a private repository, a manual export now and then, or none for now
 - [ ] Export my data (JSON or CSV)
