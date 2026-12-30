@@ -13,7 +13,6 @@ import { daysOf, EVERY_DAY } from "../habits/frequency";
 import { Cadence, DayOfWeek, Habit } from "../habits/habit";
 import { chosenDaysLabel, DAY_NAMES } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
-import { PageActions } from "../shared/page-actions";
 
 /** What the form edits: a habit's fields, before they are saved. */
 interface HabitFormModel {
@@ -42,7 +41,7 @@ const WHOLE_NUMBER = "Saisis un nombre entier, 1 ou plus.";
 /** Creates a habit (/habits/new), or edits or deletes one (/habits/{habitId}). */
 @Component({
     selector: "app-habit-form-page",
-    imports: [FormField, FormRoot, RouterLink, PageActions],
+    imports: [FormField, FormRoot, RouterLink],
     templateUrl: "./habit-form-page.html",
     styleUrl: "./habit-form-page.scss",
 })

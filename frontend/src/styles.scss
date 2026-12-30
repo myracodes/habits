@@ -211,13 +211,11 @@ h1 {
     }
 }
 
-// The header of a page opened from another one: a way back ("Cancel", "Back") on the left, the
-// round buttons of every page (app-page-actions) on the right.
+// Under the header of every page, in the pages of the settings: the way back to the list.
 .page-header {
     display: flex;
     gap: var(--space-xs);
     align-items: center;
-    justify-content: space-between;
 
     // Aligns the text of the link with the title, despite its tap padding.
     .text-button {

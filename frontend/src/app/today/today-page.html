@@ -1,31 +1,6 @@
 <header class="header">
-    <!-- The day is the title: "Aujourd'hui" is already written in the tab bar. -->
-    <div class="title-row">
-        <h1>{{ date() }}</h1>
-        <!-- The round buttons of every page, with the one that only Today needs: edit its list. -->
-        <app-page-actions>
-            @if (store.overview()?.habits?.length) {
-                <button
-                    class="button icon edit"
-                    type="button"
-                    [attr.aria-label]="editing() ? 'Terminer' : 'Modifier les habitudes'"
-                    (click)="editing.set(!editing())"
-                >
-                    <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        @if (editing()) {
-                            <!-- A check mark: done editing. -->
-                            <path d="m5 12.5 4.5 4.5L19 7.5" />
-                        } @else {
-                            <!-- A pencil. -->
-                            <path d="M4 20h4L19 9l-4-4L4 16z" />
-                            <path d="m13 7 4 4" />
-                        }
-                    </svg>
-                </button>
-            }
-        </app-page-actions>
-    </div>
-    <!-- The day shown, between the arrows that change it, like the dashboards. -->
+    <!-- The day shown, between the arrows that change it, like the dashboards: the page's title.
+         The house of the header brings it back to today. -->
     <div class="day-switch">
         <button
             class="text-button arrow"
@@ -35,14 +10,7 @@
         >
             ‹
         </button>
-        <!-- The title says which day: away from today, the way back takes the place of the name. -->
-        @if (isToday()) {
-            <p class="relative-day" aria-hidden="true">Aujourd'hui</p>
-        } @else {
-            <button class="text-button back" type="button" (click)="store.showToday()">
-                Revenir à aujourd'hui
-            </button>
-        }
+        <h1 class="shown-day">{{ shownDayName() }}</h1>
         <button
             class="text-button arrow"
             type="button"
@@ -91,17 +59,23 @@
         } @else {
             <p class="message">Rien de prévu aujourd'hui.</p>
         }
-        <!-- What the colours of the rows mean. For the eyes: screen readers hear the category
-             of each habit in its row. -->
-        @if (legend().length > 0) {
-            <ul class="legend-list" aria-hidden="true">
-                @for (category of legend(); track category.id) {
-                    <li [attr.data-colour]="category.colour">
-                        <span class="swatch"></span>{{ category.name }}
-                    </li>
-                }
-            </ul>
-        }
+        <footer class="legend">
+            <!-- What the colours of the rows mean. For the eyes: screen readers hear the category
+                 of each habit in its row. -->
+            @if (legend().length > 0) {
+                <ul class="legend-list" aria-hidden="true">
+                    @for (category of legend(); track category.id) {
+                        <li [attr.data-colour]="category.colour">
+                            <span class="swatch"></span>{{ category.name }}
+                        </li>
+                    }
+                </ul>
+            }
+            <!-- Next to the list it changes: while editing, each habit opens its form. -->
+            <button class="text-button edit" type="button" (click)="editing.set(!editing())">
+                {{ editing() ? "Terminer" : "Modifier les habitudes" }}
+            </button>
+        </footer>
     } @else {
         <div class="message">
             @if (hasArchives()) {

@@ -83,18 +83,10 @@ describe("TodayPage", () => {
     }
 
     describe("showing the day", () => {
-        it("shows the phone's current day as the title", async () => {
+        it("is titled Aujourd'hui: the header of every page says the date", async () => {
             const fixture = await renderPageWith();
 
-            expect(fixture.nativeElement.querySelector("h1").textContent).toBe("samedi 12 déc.");
-        });
-
-        it("writes the first day of a month as French does", async () => {
-            vi.setSystemTime(new Date(2027, 0, 1, 9, 0));
-            const fixture = await renderPage();
-            await answer(fixture, dayOverview("2027-01-01", []));
-
-            expect(text(fixture)).toContain("vendredi 1er janv.");
+            expect(fixture.nativeElement.querySelector("h1").textContent).toBe("Aujourd'hui");
         });
 
         it("shows each habit with its progress, in the order sent by the server", async () => {
@@ -110,26 +102,9 @@ describe("TodayPage", () => {
             expect(items[1].textContent).toContain("Stretch");
         });
 
-        it("opens the level and the badges with a button named for screen readers", async () => {
-            const fixture = await renderPageWith(dailyHabit("Drink water", 3, 3));
-
-            const trophy = fixture.nativeElement.querySelector("header a.level");
-            expect(trophy.getAttribute("href")).toBe("/badges");
-            expect(trophy.getAttribute("aria-label")).toBe("Niveau et badges");
-        });
-
-        it("opens the settings, even without habits", async () => {
-            const fixture = await renderPageWith();
-
-            const link = fixture.nativeElement.querySelector("header a.settings");
-            expect(link.getAttribute("href")).toBe("/settings");
-            expect(link.getAttribute("aria-label")).toBe("Paramètres");
-        });
-
         it("offers to create the first habit when there is none", async () => {
             const fixture = await renderPageWith();
 
-            expect(fixture.nativeElement.querySelector("header a.level")).toBeNull();
             expect(text(fixture)).toContain("Aucune habitude pour l'instant.");
             const link = fixture.nativeElement.querySelector(".message a.button");
             expect(link.textContent).toContain("Créer ta première habitude");
@@ -182,14 +157,16 @@ describe("TodayPage", () => {
             expect(status(fixture)).toBe("Hors ligne · données enregistrées sur ce téléphone");
         });
 
-        it("shows the new day when the app comes back on screen the next morning", async () => {
+        it("shows the new day once it is reloaded the next morning", async () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 3, 3));
 
             vi.setSystemTime(new Date(2026, 11, 13, 8, 0));
-            document.dispatchEvent(new Event("visibilitychange"));
+            void TestBed.inject(HabitStore).refresh();
             await answer(fixture, dayOverview("2026-12-13", [dailyHabit("Drink water", 0, 3)]));
 
-            expect(text(fixture)).toContain("dimanche 13 déc.");
+            expect(fixture.nativeElement.querySelector("[aria-live=polite]").textContent).toBe(
+                "Aujourd'hui, dimanche 13 décembre",
+            );
             expect(text(fixture)).toContain("0/3");
         });
 
@@ -197,16 +174,6 @@ describe("TodayPage", () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
             window.dispatchEvent(new Event("online"));
-            await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
-
-            expect(text(fixture)).toContain("2/3");
-        });
-
-        it("reloads the day when the app comes back on screen the same day", async () => {
-            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
-
-            vi.setSystemTime(new Date(2026, 11, 12, 18, 0));
-            document.dispatchEvent(new Event("visibilitychange"));
             await answer(fixture, dayOverview(TEST_DAY, [dailyHabit("Drink water", 2, 3)]));
 
             expect(text(fixture)).toContain("2/3");
@@ -323,7 +290,7 @@ describe("TodayPage", () => {
         it("shows every habit while editing, with the days of those due on some days only", async () => {
             const fixture = await renderPageWith(...habits());
 
-            click(fixture, "header button.edit");
+            click(fixture, "button.edit");
             await update(fixture);
 
             expect(names(fixture)).toEqual(["Vitamins", "Yoga", "Piano"]);
@@ -341,7 +308,7 @@ describe("TodayPage", () => {
 
             expect(text(fixture)).toContain("Rien de prévu aujourd'hui.");
             expect(text(fixture)).not.toContain("Créer ta première habitude");
-            expect(fixture.nativeElement.querySelector("header button.edit")).not.toBeNull();
+            expect(fixture.nativeElement.querySelector("button.edit")).not.toBeNull();
         });
     });
 
@@ -355,7 +322,7 @@ describe("TodayPage", () => {
             );
 
             expect(text(fixture)).not.toContain("Piano");
-            click(fixture, "header button.edit");
+            click(fixture, "button.edit");
             await update(fixture);
             expect(text(fixture)).not.toContain("Piano");
             expect(text(fixture)).toContain("Read");
@@ -385,22 +352,14 @@ describe("TodayPage", () => {
             const habit = dailyHabit("Drink water", 1, 3);
             const fixture = await renderPageWith(habit);
 
-            const pencil = fixture.nativeElement.querySelector("header button.edit");
-            expect(pencil.getAttribute("aria-label")).toBe("Modifier les habitudes");
-            click(fixture, "header button.edit");
+            const edit = fixture.nativeElement.querySelector(".legend button.edit");
+            expect(edit.textContent.trim()).toBe("Modifier les habitudes");
+            click(fixture, "button.edit");
 
             expect(fixture.nativeElement.querySelector("li a").getAttribute("href")).toBe(
                 `/habits/${habit.id}`,
             );
-            expect(pencil.getAttribute("aria-label")).toBe("Terminer");
-        });
-
-        it("offers to create a habit, with a button named for screen readers", async () => {
-            const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
-
-            const link = fixture.nativeElement.querySelector("header a.new-habit");
-            expect(link.getAttribute("href")).toBe("/habits/new");
-            expect(link.getAttribute("aria-label")).toBe("Nouvelle habitude");
+            expect(edit.textContent.trim()).toBe("Terminer");
         });
     });
 
@@ -424,14 +383,13 @@ describe("TodayPage", () => {
             await answer(fixture, moveToDay(dayOverview(TEST_DAY, habits), day));
         }
 
-        it("shows today between the arrows, without a way back", async () => {
+        it("shows today between the arrows", async () => {
             const fixture = await renderPageWith(dailyHabit("Drink water", 1, 3));
 
-            expect(fixture.nativeElement.querySelector(".relative-day").textContent).toBe(
+            expect(fixture.nativeElement.querySelector(".day-switch h1").textContent).toBe(
                 "Aujourd'hui",
             );
             expect(shownDay(fixture)).toBe("Aujourd'hui, samedi 12 décembre");
-            expect(fixture.nativeElement.querySelector("button.back")).toBeNull();
         });
 
         it("opens the day before, with its habits, and says which day it is", async () => {
@@ -440,11 +398,10 @@ describe("TodayPage", () => {
 
             await go(fixture, "Jour précédent", YESTERDAY, [water]);
 
-            expect(fixture.nativeElement.querySelector("h1").textContent).toBe("vendredi 11 déc.");
-            expect(shownDay(fixture)).toBe("Hier, vendredi 11 décembre");
-            expect(fixture.nativeElement.querySelector("button.back").textContent.trim()).toBe(
-                "Revenir à aujourd'hui",
+            expect(fixture.nativeElement.querySelector(".day-switch h1").textContent).toBe(
+                "vendredi 11 déc.",
             );
+            expect(shownDay(fixture)).toBe("Hier, vendredi 11 décembre");
             expect(fixture.nativeElement.querySelector(".count").textContent).toBe("0/3");
         });
 
@@ -473,21 +430,6 @@ describe("TodayPage", () => {
             await go(fixture, "Jour suivant", "2026-12-14", [vitamins]);
             expect(shownDay(fixture)).toBe("Après-demain, lundi 14 décembre");
             expect(text(fixture)).not.toContain("Vitamins");
-        });
-
-        it("comes back to today in one tap", async () => {
-            const water = dailyHabit("Drink water", 1, 3);
-            const fixture = await renderPageWith(water);
-            await go(fixture, "Jour précédent", YESTERDAY, [water]);
-            await go(fixture, "Jour précédent", "2026-12-10", [water]);
-            expect(shownDay(fixture)).toBe("Avant-hier, jeudi 10 décembre");
-
-            click(fixture, "button.back");
-            await answer(fixture, dayOverview(TEST_DAY, [water]));
-
-            expect(shownDay(fixture)).toBe("Aujourd'hui, samedi 12 décembre");
-            expect(fixture.nativeElement.querySelector("h1").textContent).toBe("samedi 12 déc.");
-            expect(fixture.nativeElement.querySelector(".count").textContent).toBe("1/3");
         });
 
         it("offers to try again when the day cannot be loaded", async () => {
@@ -582,7 +524,7 @@ describe("TodayPage", () => {
         it("names the category in the links to edit the habits", async () => {
             const fixture = await renderPageIn(inCategory(dailyHabit("Vitamins", 0, 1), health));
 
-            click(fixture, "header button.edit");
+            click(fixture, "button.edit");
 
             expect(rows(fixture)[0].querySelector("a")!.getAttribute("aria-label")).toBe(
                 "Modifier Vitamins, Health",

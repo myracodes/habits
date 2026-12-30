@@ -168,12 +168,4 @@ describe("BadgesPage", () => {
 
         expect(shownTiles(fixture)).toHaveLength(6);
     });
-
-    it("links back to today", async () => {
-        const fixture = await renderPageWith(piano());
-
-        const back = fixture.nativeElement.querySelector("header a");
-        expect(back.textContent).toBe("Retour");
-        expect(back.getAttribute("href")).toBe("/");
-    });
 });

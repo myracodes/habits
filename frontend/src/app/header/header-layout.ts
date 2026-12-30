@@ -1,0 +1,50 @@
+import { Component, computed, DOCUMENT, inject } from "@angular/core";
+import { RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
+import { HabitStore } from "../habits/habit-store";
+import { formatFrenchDate } from "../shared/locale";
+
+/**
+ * Every signed-in page, under the same header: today's date, then the round buttons, always in the
+ * same order (home, level and badges, new habit, settings). The button of the page shown is marked.
+ * Like a layout route in React Router, as the tab bar.
+ */
+@Component({
+    selector: "app-header-layout",
+    imports: [RouterLink, RouterLinkActive, RouterOutlet],
+    templateUrl: "./header-layout.html",
+    styleUrl: "./header-layout.scss",
+    host: { "(document:visibilitychange)": "refreshIfVisible()" },
+})
+export class HeaderLayout {
+    private readonly document = inject(DOCUMENT);
+    protected readonly store = inject(HabitStore);
+
+    /** "mercredi 16 déc.", "mardi 1er déc.": short, next to the buttons. */
+    protected readonly date = computed(() => formatFrenchDate(this.store.day(), "EEEE d MMM"));
+    /** Where the date leads, then the date in words: "Aujourd'hui, mercredi 16 décembre". */
+    protected readonly dateLabel = computed(
+        () => `Aujourd'hui, ${formatFrenchDate(this.store.day(), "EEEE d MMMM")}`,
+    );
+    /** The level is a small bonus, not the point: shown once there is a habit to earn it with. */
+    protected readonly hasHabits = computed(() => (this.store.overview()?.habits.length ?? 0) > 0);
+
+    /**
+     * On Today, showing another day, the house and the date bring it back to today. From another
+     * page, opening Today does it already.
+     */
+    protected goHome(onToday: boolean): void {
+        if (onToday) {
+            this.store.showToday();
+        }
+    }
+
+    /**
+     * On the phone, the app can stay open in the background for days, on any page. When it comes
+     * back on screen, the date and the habits are those of the current day, with fresh data.
+     */
+    protected refreshIfVisible(): void {
+        if (this.document.visibilityState === "visible") {
+            void this.store.refresh();
+        }
+    }
+}

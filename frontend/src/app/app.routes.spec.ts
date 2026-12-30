@@ -151,7 +151,7 @@ describe("routes", () => {
             expect(page.categoryId()).toBe(categoryId);
         });
 
-        it("shows the round buttons at the top of every page", async () => {
+        it("shows the same header on every page: today's date and the round buttons", async () => {
             for (const url of [
                 "/",
                 "/week",
@@ -168,10 +168,11 @@ describe("routes", () => {
             ]) {
                 await harness.navigateByUrl(url);
 
-                const settings = harness.fixture.nativeElement.querySelector(
-                    "header app-page-actions a.settings",
-                );
-                expect(settings, url).not.toBeNull();
+                const header = harness.fixture.nativeElement.querySelectorAll("header.app-header");
+                expect(header.length, url).toBe(1);
+                expect(header[0].querySelector("time"), url).not.toBeNull();
+                expect(header[0].querySelector("a.home"), url).not.toBeNull();
+                expect(header[0].querySelector("a.settings"), url).not.toBeNull();
             }
         });
 
@@ -203,6 +204,8 @@ describe("routes", () => {
         ])("opens the sign-in page instead of %s", async (url) => {
             expect(await harness.navigateByUrl(url, SignInPage)).toBeInstanceOf(SignInPage);
             expect(TestBed.inject(Router).url).toBe("/sign-in");
+            // The header is for signed-in pages only.
+            expect(harness.fixture.nativeElement.querySelector("header.app-header")).toBeNull();
         });
     });
 });

@@ -5,7 +5,6 @@ import { CATEGORY_COLOURS, nextPosition } from "../habits/categories";
 import { CategoryColour } from "../habits/habit";
 import { COLOUR_NAMES } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
-import { PageActions } from "../shared/page-actions";
 
 /** What the form edits: a category's fields, before they are saved. */
 interface CategoryFormModel {
@@ -19,7 +18,7 @@ const MAX_NAME_LENGTH = 50;
 /** Creates a category (/categories/new), or edits or deletes one (/categories/{categoryId}). */
 @Component({
     selector: "app-category-form-page",
-    imports: [FormField, FormRoot, RouterLink, PageActions],
+    imports: [FormField, FormRoot, RouterLink],
     templateUrl: "./category-form-page.html",
     styleUrl: "./category-form-page.scss",
 })

@@ -1,14 +1,8 @@
-import { provideHttpClient } from "@angular/common/http";
-import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { AppUpdates, UpdateCheck } from "../app-updates";
-import { Auth } from "../auth/auth";
-import { FakeAuth } from "../auth/fake-auth";
 import { settle } from "../habits/testing";
 import { APP_VERSION, AppVersion } from "../shared/app-version";
-import { LocalStore } from "../shared/local-store";
-import { MemoryStore } from "../shared/memory-store";
 import { AboutPage } from "./about-page";
 
 describe("AboutPage", () => {
@@ -21,10 +15,6 @@ describe("AboutPage", () => {
         TestBed.configureTestingModule({
             providers: [
                 provideRouter([]),
-                provideHttpClient(),
-                provideHttpClientTesting(),
-                { provide: LocalStore, useClass: MemoryStore },
-                { provide: Auth, useClass: FakeAuth },
                 { provide: AppUpdates, useValue: { updateNow } },
                 // Read when the page is made: a test can set it before.
                 { provide: APP_VERSION, useFactory: () => version },

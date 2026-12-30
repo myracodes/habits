@@ -1,4 +1,3 @@
-import { DOCUMENT } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { byCategory } from "../habits/categories";
@@ -8,7 +7,6 @@ import { relativeDayLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
 import { dayAfter, daysSince } from "../habits/period";
 import { formatFrenchDate } from "../shared/locale";
-import { PageActions } from "../shared/page-actions";
 import { HabitRow } from "./habit-row";
 
 /**
@@ -17,22 +15,22 @@ import { HabitRow } from "./habit-row";
  */
 @Component({
     selector: "app-today-page",
-    imports: [HabitRow, RouterLink, PageActions],
+    imports: [HabitRow, RouterLink],
     templateUrl: "./today-page.html",
     styleUrl: "./today-page.scss",
     host: {
-        "(document:visibilitychange)": "refreshIfVisible()",
         // The phone tells the page when it gets its network back.
         "(window:online)": "store.refresh()",
     },
 })
 export class TodayPage {
-    private readonly document = inject(DOCUMENT);
     protected readonly store = inject(HabitStore);
 
-    /** "mercredi 16 déc.", "mardi 1er déc.": short, next to the buttons. */
-    protected readonly date = computed(() => formatFrenchDate(this.store.shownDay(), "EEEE d MMM"));
-    protected readonly isToday = computed(() => this.store.shownDay() === this.store.day());
+    /** The title, between the arrows: "Aujourd'hui", or another day, "mercredi 16 déc.". */
+    protected readonly shownDayName = computed(() => {
+        const day = this.store.shownDay();
+        return day === this.store.day() ? "Aujourd'hui" : formatFrenchDate(day, "EEEE d MMM");
+    });
     /** Said when the day changes: "Hier, vendredi 11 décembre", "Dans 3 jours, ...". */
     protected readonly spokenDay = computed(() => {
         const day = this.store.shownDay();
@@ -96,15 +94,5 @@ export class TodayPage {
         this.store.forgetRefused();
         // What the phone shows may be outdated, e.g. a habit deleted on another device.
         void this.store.refresh();
-    }
-
-    /**
-     * On the phone, the app can stay open in the background for days.
-     * When it comes back on screen, show the current day with fresh data.
-     */
-    protected refreshIfVisible(): void {
-        if (this.document.visibilityState === "visible") {
-            void this.store.refresh();
-        }
     }
 }

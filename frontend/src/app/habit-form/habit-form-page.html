@@ -1,8 +1,3 @@
-<header class="page-header">
-    <a class="text-button" routerLink="/">Annuler</a>
-    <app-page-actions />
-</header>
-
 @if (view() === "missing") {
     <div class="message" role="alert">
         <p>Cette habitude n'a pas pu être chargée.</p>
@@ -112,6 +107,8 @@
             <button class="button primary" type="submit" [disabled]="habitForm().submitting()">
                 {{ habitForm().submitting() ? "Enregistrement…" : "Enregistrer" }}
             </button>
+            <!-- Leaves without saving. -->
+            <a class="text-button" routerLink="/">Annuler</a>
             @if (habitId()) {
                 <!-- Archived, it keeps its history: the gentler way to stop a habit, first. -->
                 <button class="text-button" type="button" (click)="archive()">

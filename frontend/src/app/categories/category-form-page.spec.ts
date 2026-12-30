@@ -122,6 +122,17 @@ describe("CategoryFormPage", () => {
     }
 
     describe("creating a category", () => {
+        it("can be left without saving, back to the categories, from under the save button", async () => {
+            const fixture = await renderForm();
+
+            const actions = [...fixture.nativeElement.querySelectorAll(".actions > *")];
+            expect(actions.map((action) => action.textContent.trim())).toEqual([
+                "Enregistrer",
+                "Annuler",
+            ]);
+            expect(actions[1].getAttribute("href")).toBe("/settings/categories");
+        });
+
         it("offers the eight colours, the first one not taken yet chosen", async () => {
             await knowing(health, leisure);
             const fixture = await renderForm();

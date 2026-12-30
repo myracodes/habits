@@ -2,7 +2,6 @@ import { Component, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { HabitStore } from "../habits/habit-store";
-import { PageActions } from "../shared/page-actions";
 import { DeleteAccountDialog } from "./delete-account-dialog";
 
 /**
@@ -11,7 +10,7 @@ import { DeleteAccountDialog } from "./delete-account-dialog";
  */
 @Component({
     selector: "app-account-page",
-    imports: [RouterLink, DeleteAccountDialog, PageActions],
+    imports: [RouterLink, DeleteAccountDialog],
     templateUrl: "./account-page.html",
     styleUrl: "./account-page.scss",
 })

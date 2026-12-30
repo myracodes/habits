@@ -129,6 +129,17 @@ describe("HabitFormPage", () => {
     }
 
     describe("creating a habit", () => {
+        it("can be left without saving, from under the save button", async () => {
+            const fixture = await renderNewHabitForm();
+
+            const actions = [...fixture.nativeElement.querySelectorAll(".actions > *")];
+            expect(actions.map((action) => action.textContent.trim())).toEqual([
+                "Enregistrer",
+                "Annuler",
+            ]);
+            expect(actions[1].getAttribute("href")).toBe("/");
+        });
+
         it("starts empty, once a day", async () => {
             const fixture = await renderNewHabitForm();
 

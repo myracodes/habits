@@ -1,8 +1,3 @@
-<header class="page-header">
-    <a class="text-button" routerLink="/settings/categories">Annuler</a>
-    <app-page-actions />
-</header>
-
 @if (view() === "missing") {
     <div class="message" role="alert">
         <p>Cette catégorie n'a pas pu être chargée.</p>
@@ -58,6 +53,8 @@
             <button class="button primary" type="submit" [disabled]="categoryForm().submitting()">
                 {{ categoryForm().submitting() ? "Enregistrement…" : "Enregistrer" }}
             </button>
+            <!-- Leaves without saving. -->
+            <a class="text-button" routerLink="/settings/categories">Annuler</a>
             @if (categoryId()) {
                 <button class="text-button danger" type="button" (click)="delete()">
                     Supprimer la catégorie

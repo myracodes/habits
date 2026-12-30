@@ -3,12 +3,11 @@ import { RouterLink } from "@angular/router";
 import { Category } from "../habits/habit";
 import { habitCountLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
-import { PageActions } from "../shared/page-actions";
 
 /** The user's categories, in their order: to open one, move it, or add one. */
 @Component({
     selector: "app-categories-page",
-    imports: [RouterLink, PageActions],
+    imports: [RouterLink],
     templateUrl: "./categories-page.html",
     styleUrl: "./categories-page.scss",
 })

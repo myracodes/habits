@@ -1,10 +1,8 @@
 import { Component, input, output } from "@angular/core";
-import { PageActions } from "./page-actions";
 
 /** The top of a dashboard: its title, the range shown between the arrows that change it, and whether it is offline. */
 @Component({
     selector: "app-dashboard-header",
-    imports: [PageActions],
     templateUrl: "./dashboard-header.html",
     styleUrl: "./dashboard-header.scss",
 })

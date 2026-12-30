@@ -3,7 +3,6 @@ import { RouterLink } from "@angular/router";
 import { AppUpdates, UpdateCheck } from "../app-updates";
 import { APP_VERSION } from "../shared/app-version";
 import { formatFrenchDate } from "../shared/locale";
-import { PageActions } from "../shared/page-actions";
 
 const UPDATE_MESSAGES: Record<UpdateCheck | "checking", string> = {
     checking: "Recherche d'une mise à jour…",
@@ -19,7 +18,7 @@ const UPDATE_MESSAGES: Record<UpdateCheck | "checking", string> = {
  */
 @Component({
     selector: "app-about-page",
-    imports: [RouterLink, PageActions],
+    imports: [RouterLink],
     templateUrl: "./about-page.html",
     styleUrl: "./about-page.scss",
 })

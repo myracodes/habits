@@ -1,5 +1,6 @@
 import { Routes } from "@angular/router";
 import { signedIn, signedOut } from "./auth/auth-guards";
+import { HeaderLayout } from "./header/header-layout";
 import { TabsLayout } from "./tabs/tabs-layout";
 import { TodayPage } from "./today/today-page";
 
@@ -18,8 +19,9 @@ export const routes: Routes = [
         canActivate: [signedOut],
     },
     {
-        // No page of its own: its guard protects every page below.
+        // Its guard protects every page below, shown under the same header.
         path: "",
+        component: HeaderLayout,
         canActivate: [signedIn],
         children: [
             {
