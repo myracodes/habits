@@ -1,7 +1,14 @@
-import { categoriesOf, dayOverview, moveToDay, withHabit, withoutHabit } from "./day-overview";
-import { Category, CheckIn, DayOverview, Habit } from "./habit";
+import {
+    categoriesOf,
+    dayOverview,
+    moveToDay,
+    pausesOf,
+    withHabit,
+    withoutHabit,
+} from "./day-overview";
+import { Category, CheckIn, DayOverview, Habit, Pause } from "./habit";
 import { progressOf } from "./habit-progress";
-import { earned } from "./testing";
+import { earned, pauseOver } from "./testing";
 
 describe("day overview on the phone", () => {
     const water: Habit = {
@@ -52,6 +59,13 @@ describe("day overview on the phone", () => {
 
             expect(sunday.date).toBe("2026-12-13");
             expect(sunday.habits.map(({ progress }) => progress.done)).toEqual([0, 1]);
+        });
+
+        it("keeps the pauses", () => {
+            const holiday = pauseOver("2026-12-20", "2026-12-28");
+            const overview = dayOverview("2026-12-12", saturday().habits, [], [holiday]);
+
+            expect(pausesOf(moveToDay(overview, "2026-12-13"))).toEqual([holiday]);
         });
 
         it("keeps the categories", () => {
@@ -118,6 +132,48 @@ describe("day overview on the phone", () => {
                         badges,
                     });
                 }
+            });
+
+            describe("with a pause", () => {
+                /** The streak of water on `day`: 4 days in a row, then `done` out of 3 on Saturday 12. */
+                function streakOn(day: string, done: number, ...pauses: Pause[]): number {
+                    const { date, habits } = waterOnSaturday(done, 4);
+                    return moveToDay(dayOverview(date, habits, [], pauses), day).habits[0].streak;
+                }
+
+                it("goes on after a day missed during the pause", () => {
+                    const sickDay = pauseOver("2026-12-12", "2026-12-12", "SICKNESS");
+
+                    expect(streakOn("2026-12-13", 2, sickDay)).toBe(4);
+                });
+
+                it("goes on over the days of the pause that the phone does not know", () => {
+                    const holiday = pauseOver("2026-12-13", "2026-12-19");
+
+                    expect(streakOn("2026-12-16", 3, holiday)).toBe(5);
+                    expect(streakOn("2026-12-20", 3, holiday)).toBe(5);
+                    // Saturday was missed, before the holiday.
+                    expect(streakOn("2026-12-20", 2, holiday)).toBe(0);
+                });
+
+                it("starts again from zero when a day outside the pause is skipped", () => {
+                    const holiday = pauseOver("2026-12-13", "2026-12-19");
+
+                    expect(streakOn("2026-12-21", 3, holiday)).toBe(0);
+                });
+
+                it("goes on after a week with a single day of pause", () => {
+                    const overview = dayOverview(
+                        "2026-12-12",
+                        [progressOf(sing, "2026-12-12", [], earned({ streak: 3 }))],
+                        [],
+                        [pauseOver("2026-12-07", "2026-12-07")],
+                    );
+
+                    expect(moveToDay(overview, "2026-12-14").habits[0].streak).toBe(3);
+                    // The week after had no pause.
+                    expect(moveToDay(overview, "2026-12-21").habits[0].streak).toBe(0);
+                });
             });
 
             describe("of a habit due on Sundays only", () => {

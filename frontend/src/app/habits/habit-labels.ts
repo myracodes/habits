@@ -1,5 +1,13 @@
 import { daysOf, EVERY_DAY, isDueEveryDay } from "./frequency";
-import { Badge, Cadence, CategoryColour, DayOfWeek, Frequency, HabitProgress } from "./habit";
+import {
+    Badge,
+    Cadence,
+    CategoryColour,
+    DayOfWeek,
+    Frequency,
+    HabitProgress,
+    PauseReason,
+} from "./habit";
 import {
     CalendarDay,
     CalendarMonth,
@@ -58,6 +66,13 @@ export const COLOUR_NAMES: Record<CategoryColour, string> = {
     SKY: "ciel",
     MINT: "menthe",
 };
+
+/** Why the user takes a pause: shown next to its icon, or said instead of it to screen readers. */
+export const PAUSE_REASONS: Record<PauseReason, string> = {
+    HOLIDAY: "Vacances",
+    SICKNESS: "Maladie",
+};
+
 const LAST_DAY = "dernier jour";
 const DAY = PERIOD.DAILY;
 const DAILY_HABIT_DONE: Word = {
@@ -237,6 +252,11 @@ export function periodRowSummaryLabel(
 /** How many habits a category has: "0 habitude", "3 habitudes". */
 export function habitCountLabel(habits: number): string {
     return count(habits, HABIT);
+}
+
+/** How long a pause is: "1 jour", "9 jours". */
+export function dayCountLabel(days: number): string {
+    return count(days, DAY);
 }
 
 /** The day shown on Today, from the phone's day: "Hier", "Aujourd'hui", "Dans 3 jours". */

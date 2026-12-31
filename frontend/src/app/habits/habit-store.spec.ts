@@ -8,7 +8,7 @@ import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { Category, DayOverview, HabitProgress } from "./habit";
 import { HabitStore } from "./habit-store";
-import { dailyHabit, settle, TEST_DAY, weeklyHabit } from "./testing";
+import { dailyHabit, pauseOver, settle, TEST_DAY, weeklyHabit } from "./testing";
 
 describe("HabitStore", () => {
     const dayUrl = `/api/days/${TEST_DAY}`;
@@ -302,6 +302,64 @@ describe("HabitStore", () => {
             backend.expectOne({ method: "PUT", url: `/api/categories/${health.id}` }).flush(health);
             await settle();
             backend.expectOne({ method: "DELETE", url: `/api/categories/${leisure.id}` });
+        });
+
+        it("shows a change of the pauses at once, then asks the server for the streaks", async () => {
+            const store = await startStore();
+            const piano = dailyHabit("Piano", 0, 1);
+            await refreshWith(store, overviewOf(piano));
+            const sickDay = pauseOver("2026-12-11", "2026-12-11", "SICKNESS");
+
+            store.savePause(sickDay);
+
+            expect(store.pauses()).toEqual([sickDay]);
+            expect(store.pause(sickDay.id)).toEqual(sickDay);
+            await settle();
+            backend.expectOne({ method: "PUT", url: `/api/pauses/${sickDay.id}` }).flush(sickDay);
+            await settle();
+            TestBed.tick(); // runs the effect that asks again
+            // The day missed yesterday no longer breaks the streak: only the server can tell.
+            const repaired = { ...piano, streak: 6 };
+            backend.expectOne(dayUrl).flush(dayOverview(TEST_DAY, [repaired], [], [sickDay]));
+            await settle();
+
+            expect(store.habit(piano.id)?.streak).toBe(6);
+
+            store.deletePause(sickDay.id);
+
+            expect(store.pauses()).toEqual([]);
+            await settle();
+            backend
+                .expectOne({ method: "DELETE", url: `/api/pauses/${sickDay.id}` })
+                .flush(null, NO_CONTENT);
+            await settle();
+            TestBed.tick();
+            backend.expectOne(dayUrl).flush(overviewOf(piano));
+            await settle();
+
+            expect(store.habit(piano.id)?.streak).toBe(0);
+        });
+
+        it("asks again when the server answered before it had the pause", async () => {
+            const store = await startStore();
+            const sickDay = pauseOver("2026-12-11", "2026-12-11", "SICKNESS");
+            await refreshWith(store, overviewOf());
+
+            store.savePause(sickDay);
+            await settle();
+            await refreshWith(store, overviewOf());
+            backend.expectOne({ method: "PUT", url: `/api/pauses/${sickDay.id}` }).flush(sickDay);
+            await settle();
+            TestBed.tick();
+
+            expect(store.pauses()).toEqual([sickDay]);
+            backend.expectOne(dayUrl).flush(dayOverview(TEST_DAY, [], [], [sickDay]));
+            await settle();
+            TestBed.tick();
+
+            // The answer has the pause: nothing more to ask.
+            expect(store.pauses()).toEqual([sickDay]);
+            backend.expectNone(dayUrl);
         });
 
         it("moves a category by saving each one whose place changes", async () => {

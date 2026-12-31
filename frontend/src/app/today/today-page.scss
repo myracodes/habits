@@ -89,6 +89,13 @@
     text-decoration: none;
 }
 
+// The day, then the icon of its pause, if any.
+.shown {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+}
+
 // The day shown, smaller than other titles: the habits get the room.
 .shown-day {
     font-size: 1rem;

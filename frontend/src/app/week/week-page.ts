@@ -7,7 +7,7 @@ import { HabitStore } from "../habits/habit-store";
 import { contains, periodAfter, periodBefore, periodContaining } from "../habits/period";
 import { WeekDay, weekRows, WeekSummary } from "../habits/week";
 import { DashboardHeader } from "../shared/dashboard-header";
-import { formatFrenchDate } from "../shared/locale";
+import { formatDayRange, formatFrenchDate } from "../shared/locale";
 import { dashboardHistory } from "../shared/dashboard-history";
 import { ProgressRing } from "../shared/progress-ring";
 
@@ -30,15 +30,7 @@ export class WeekPage {
     });
 
     /** "7 – 13 décembre", "30 novembre – 6 décembre", with the year when it is not this one. */
-    protected readonly title = computed(() => {
-        const { start, end } = this.week();
-        const year = (day: string) => day.slice(0, 4);
-        const month = (day: string) => day.slice(0, 7);
-        const endFormat = year(end) === year(this.store.day()) ? "d MMMM" : "d MMMM y";
-        const startFormat =
-            month(start) === month(end) ? "d" : year(start) === year(end) ? "d MMMM" : "d MMMM y";
-        return `${this.format(start, startFormat)} – ${this.format(end, endFormat)}`;
-    });
+    protected readonly title = computed(() => formatDayRange(this.week(), this.store.day()));
 
     protected previousWeek(): void {
         this.week.update((week) => periodBefore("WEEKLY", week));

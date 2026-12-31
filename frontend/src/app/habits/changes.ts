@@ -6,8 +6,10 @@ import {
     withHabit,
     withoutCategory,
     withoutHabit,
+    withoutPause,
+    withPause,
 } from "./day-overview";
-import { Category, CheckIn, DayOverview, Habit } from "./habit";
+import { Category, CheckIn, DayOverview, Habit, Pause } from "./habit";
 import { withCheckIn, withoutCheckIn } from "./habit-progress";
 
 /**
@@ -23,7 +25,9 @@ export type Change =
     | { readonly type: "archiveHabit"; readonly habitId: string; readonly day: string }
     | { readonly type: "restoreHabit"; readonly habitId: string }
     | { readonly type: "saveCategory"; readonly category: Category }
-    | { readonly type: "deleteCategory"; readonly categoryId: string };
+    | { readonly type: "deleteCategory"; readonly categoryId: string }
+    | { readonly type: "savePause"; readonly pause: Pause }
+    | { readonly type: "deletePause"; readonly pauseId: string };
 
 /**
  * The overview as it will be once the server has the change.
@@ -52,5 +56,17 @@ export function applyChange(overview: DayOverview, change: Change): DayOverview 
             return withCategory(overview, change.category);
         case "deleteCategory":
             return withoutCategory(overview, change.categoryId);
+        case "savePause":
+            return withPause(overview, change.pause);
+        case "deletePause":
+            return withoutPause(overview, change.pauseId);
     }
+}
+
+/**
+ * Whether the change may repair or break the streaks of the past: only the server, which knows every
+ * check-in, can tell them.
+ */
+export function changesPastStreaks({ type }: Change): boolean {
+    return type === "savePause" || type === "deletePause";
 }

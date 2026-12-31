@@ -207,6 +207,12 @@ function send(api: HabitApi, change: Change): Promise<unknown> {
         }
         case "deleteCategory":
             return api.deleteCategory(change.categoryId);
+        case "savePause": {
+            const { id, reason, start, end } = change.pause;
+            return api.savePause(id, { reason, start, end });
+        }
+        case "deletePause":
+            return api.deletePause(change.pauseId);
     }
 }
 

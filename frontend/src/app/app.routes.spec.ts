@@ -16,6 +16,8 @@ import { BadgesPage } from "./badges/badges-page";
 import { CategoriesPage } from "./categories/categories-page";
 import { CategoryFormPage } from "./categories/category-form-page";
 import { HabitFormPage } from "./habit-form/habit-form-page";
+import { PauseFormPage } from "./pauses/pause-form-page";
+import { PausesPage } from "./pauses/pauses-page";
 import { LocalStore } from "./shared/local-store";
 import { MemoryStore } from "./shared/memory-store";
 import { AboutPage } from "./settings/about-page";
@@ -138,6 +140,8 @@ describe("routes", () => {
             ["/settings/categories", CategoriesPage],
             ["/settings/categories/new", CategoryFormPage],
             ["/settings/archives", ArchivesPage],
+            ["/settings/pauses", PausesPage],
+            ["/settings/pauses/new", PauseFormPage],
             ["/settings/about", AboutPage],
         ])("opens %s, in the settings", async (url, page) => {
             expect(await open(url, page)).toBeInstanceOf(page);
@@ -149,6 +153,14 @@ describe("routes", () => {
             const page = await open(`/settings/categories/${categoryId}`, CategoryFormPage);
 
             expect(page.categoryId()).toBe(categoryId);
+        });
+
+        it("opens the form of the pause whose id is in the address", async () => {
+            const pauseId = "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b";
+
+            const page = await open(`/settings/pauses/${pauseId}`, PauseFormPage);
+
+            expect(page.pauseId()).toBe(pauseId);
         });
 
         it("shows the same header on every page: today's date and the round buttons", async () => {
@@ -164,6 +176,8 @@ describe("routes", () => {
                 "/settings/categories",
                 "/settings/categories/new",
                 "/settings/archives",
+                "/settings/pauses",
+                "/settings/pauses/new",
                 "/settings/about",
             ]) {
                 await harness.navigateByUrl(url);

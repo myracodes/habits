@@ -7,7 +7,7 @@ import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
 import { Category, DayOverview, HabitProgress } from "../habits/habit";
 import { HabitStore } from "../habits/habit-store";
-import { dailyHabit, dueOn, settle, TEST_DAY, weeklyHabit } from "../habits/testing";
+import { dailyHabit, dueOn, pauseOver, settle, TEST_DAY, weeklyHabit } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { TodayPage } from "./today-page";
@@ -461,6 +461,43 @@ describe("TodayPage", () => {
 
             expect(text(fixture)).toContain("Drink water");
             expect(shownDay(fixture)).toBe("Hier, vendredi 11 décembre");
+        });
+    });
+
+    describe("pauses", () => {
+        /** What tells the pause of the day shown: its icon for the eyes, its reason for screen readers. */
+        function pauseShown(fixture: ComponentFixture<TodayPage>): [boolean, string | undefined] {
+            const title: HTMLElement = fixture.nativeElement.querySelector(".shown");
+            return [
+                title.querySelector("app-pause-icon[aria-hidden=true] svg") !== null,
+                title.querySelector(".visually-hidden")?.textContent ?? undefined,
+            ];
+        }
+
+        it("shows the pause of the day next to its name, and changes nothing else", async () => {
+            const water = dailyHabit("Drink water", 1, 3);
+            const fixture = await renderPage();
+            await answer(
+                fixture,
+                dayOverview(TEST_DAY, [water], [], [pauseOver(TEST_DAY, TEST_DAY, "SICKNESS")]),
+            );
+
+            expect(pauseShown(fixture)).toEqual([true, "Maladie"]);
+            expect(fixture.nativeElement.querySelector("h1").textContent).toBe("Aujourd'hui");
+            expect(fixture.nativeElement.querySelector(".count").textContent).toBe("1/3");
+        });
+
+        it("follows the day shown", async () => {
+            const holiday = pauseOver("2026-12-13", "2026-12-20");
+            const fixture = await renderPage();
+            await answer(fixture, dayOverview(TEST_DAY, [], [], [holiday]));
+
+            expect(pauseShown(fixture)).toEqual([false, undefined]);
+
+            click(fixture, 'button[aria-label="Jour suivant"]');
+            await answer(fixture, dayOverview("2026-12-13", [], [], [holiday]));
+
+            expect(pauseShown(fixture)).toEqual([true, "Vacances"]);
         });
     });
 

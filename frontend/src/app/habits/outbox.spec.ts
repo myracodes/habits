@@ -6,6 +6,7 @@ import { MemoryStore } from "../shared/memory-store";
 import { Change } from "./changes";
 import { Category, CheckIn, Habit } from "./habit";
 import { Outbox } from "./outbox";
+import { pauseOver } from "./testing";
 
 describe("Outbox", () => {
     const checkIn: CheckIn = {
@@ -129,6 +130,25 @@ describe("Outbox", () => {
             await wait();
 
             backend.expectOne({ method: "DELETE", url: `/api/categories/${categoryId}` });
+        });
+
+        it("sends a pause as a PUT on its id, and its deletion as a DELETE", async () => {
+            const outbox = await startOutbox();
+            const { id, ...days } = pauseOver("2026-12-20", "2026-12-28");
+
+            outbox.add({ type: "savePause", pause: { id, ...days } });
+            outbox.add({ type: "deletePause", pauseId: id });
+            await wait();
+
+            const request = backend.expectOne({ method: "PUT", url: `/api/pauses/${id}` });
+            expect(request.request.body).toEqual({
+                reason: "HOLIDAY",
+                start: "2026-12-20",
+                end: "2026-12-28",
+            });
+            request.flush({ id, ...days });
+            await wait();
+            backend.expectOne({ method: "DELETE", url: `/api/pauses/${id}` });
         });
 
         it("sends the deletion of a habit as a DELETE", async () => {

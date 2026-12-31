@@ -24,3 +24,25 @@ export function formatFrenchDate(day: string, format: string): string {
     // 'er' between quotes: a text, not a date field.
     return formatDate(day, isFirstOfMonth ? format.replace(/\bd\b/, "d'er'") : format, LOCALE);
 }
+
+/**
+ * Days in a row, written short: "7 – 13 décembre", "30 novembre – 6 décembre", "12 décembre" for a
+ * single one, with the year when it is not today's. A line may only end after the dash: the spaces
+ * within a date are no-break ones.
+ */
+export function formatDayRange(
+    { start, end }: { readonly start: string; readonly end: string },
+    today: string,
+): string {
+    const year = (day: string) => day.slice(0, 4);
+    const month = (day: string) => day.slice(0, 7);
+    const format = (day: string, format: string) =>
+        formatFrenchDate(day, format).replaceAll(" ", "\u00a0");
+    const last = format(end, year(end) === year(today) ? "d MMMM" : "d MMMM y");
+    if (start === end) {
+        return last;
+    }
+    const startFormat =
+        month(start) === month(end) ? "d" : year(start) === year(end) ? "d MMMM" : "d MMMM y";
+    return `${format(start, startFormat)}\u00a0– ${last}`;
+}

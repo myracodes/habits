@@ -1,0 +1,53 @@
+<header class="page-header">
+    <a class="text-button" routerLink="/settings">Retour</a>
+</header>
+
+<section class="card pauses" aria-labelledby="pauses-title">
+    <!-- In the card, like the categories: a page this small needs no big title. -->
+    <h1 id="pauses-title">Pauses de série</h1>
+    @switch (view()) {
+        @case ("loading") {
+            <p class="note appear-late" role="status">Chargement…</p>
+        }
+        @case ("failed") {
+            <div class="note" role="alert">
+                <p>Le serveur est injoignable.</p>
+                <button class="text-button" type="button" (click)="store.refresh()">
+                    Réessayer
+                </button>
+            </div>
+        }
+        @default {
+            <p class="note">
+                En vacances ou malade, une habitude loupée ne casse pas ta série. Celles que tu
+                coches comptent comme d'habitude.
+            </p>
+            @if (rows().length > 0) {
+                <ul class="pause-list">
+                    @for (row of rows(); track row.pause.id) {
+                        <li>
+                            <a class="pause" [routerLink]="['/settings/pauses', row.pause.id]">
+                                <span class="tile" [class]="row.pause.reason.toLowerCase()">
+                                    <app-pause-icon [reason]="row.pause.reason" />
+                                </span>
+                                <span class="text">
+                                    <span class="top">
+                                        <span class="name">{{ row.reason }}</span>
+                                        @if (row.state; as state) {
+                                            <span class="state">{{ state }}</span>
+                                        }
+                                    </span>
+                                    <span class="days">{{ row.days }}</span>
+                                </span>
+                                <span class="chevron" aria-hidden="true">›</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            } @else {
+                <p class="note">Aucune pause pour l'instant.</p>
+            }
+            <a class="button primary" routerLink="/settings/pauses/new">Nouvelle pause</a>
+        }
+    }
+</section>

@@ -1,25 +1,41 @@
 import { experienceOf } from "./experience";
-import { Category, DayOverview, Habit, HabitProgress } from "./habit";
+import { Category, DayOverview, Habit, HabitProgress, Pause } from "./habit";
 import { duePeriodBefore, isDueOn } from "./frequency";
 import { EarnedBefore, earnedBefore, progressOf } from "./habit-progress";
+import { byStart, isPausedDuring } from "./pauses";
 import { periodContaining } from "./period";
 
 // Changes to a day's overview made on the phone, with the backend's rules (GetDayOverviewUseCase).
 // Each function returns a new overview: the one it is given never changes.
 
-/** The overview of these habits and categories, with the experience their points add up to. */
+/** The overview of these habits, categories and pauses, with the experience the points add up to. */
 export function dayOverview(
     date: string,
     habits: readonly HabitProgress[],
     categories: readonly Category[] = [],
+    pauses: readonly Pause[] = [],
 ): DayOverview {
     const points = habits.reduce((sum, habit) => sum + habit.points, 0);
-    return { date, habits, experience: experienceOf(points), categories };
+    return { date, habits, experience: experienceOf(points), categories, pauses };
+}
+
+/** The overview with these parts changed, and the others kept. */
+function changed(
+    overview: DayOverview,
+    parts: Partial<Omit<DayOverview, "experience">>,
+): DayOverview {
+    const { date, habits, categories, pauses } = { ...overview, ...parts };
+    return dayOverview(date, habits, categories, pauses);
 }
 
 /** The user's categories, in their order: none in what the phone saved before they existed. */
 export function categoriesOf(overview: DayOverview): readonly Category[] {
     return overview.categories ?? [];
+}
+
+/** The user's pauses, the oldest first: none in what the phone saved before they existed. */
+export function pausesOf(overview: DayOverview): readonly Pause[] {
+    return overview.pauses ?? [];
 }
 
 /**
@@ -30,13 +46,18 @@ export function moveToDay(overview: DayOverview, day: string): DayOverview {
     if (overview.date === day) {
         return overview;
     }
-    return dayOverview(
-        day,
-        overview.habits.map((habit) =>
-            progressOf(habit, day, habit.progress.checkIns, earnedBeforePeriodOf(habit, day)),
+    const pauses = pausesOf(overview);
+    return changed(overview, {
+        date: day,
+        habits: overview.habits.map((habit) =>
+            progressOf(
+                habit,
+                day,
+                habit.progress.checkIns,
+                earnedBeforePeriodOf(habit, day, pauses),
+            ),
         ),
-        categoriesOf(overview),
-    );
+    });
 }
 
 /**
@@ -46,9 +67,13 @@ export function moveToDay(overview: DayOverview, day: string): DayOverview {
  * from zero until the server answers.
  *
  * Days the habit is not due are skipped: on such a day, the streak tells up to the due day before,
- * and goes on until the next due day.
+ * and goes on until the next due day. So are the periods missed during a pause, like Habit.streak.
  */
-function earnedBeforePeriodOf(habit: HabitProgress, day: string): EarnedBefore {
+function earnedBeforePeriodOf(
+    habit: HabitProgress,
+    day: string,
+    pauses: readonly Pause[],
+): EarnedBefore {
     const { frequency } = habit;
     const { periodStart, periodEnd, completed } = habit.progress;
     const period = periodContaining(frequency.cadence, day);
@@ -59,8 +84,13 @@ function earnedBeforePeriodOf(habit: HabitProgress, day: string): EarnedBefore {
     const knownIsDue = isDueOn(frequency, periodStart);
     // The last period the streak has judged, and the streak once it was over.
     const lastJudged = knownIsDue ? known : duePeriodBefore(frequency, known);
-    const streakAfterIt = knownIsDue && !completed ? 0 : habit.streak;
-    const followsIt = duePeriodBefore(frequency, period).start === lastJudged.start;
+    const missed = knownIsDue && !completed && !isPausedDuring(pauses, known);
+    const streakAfterIt = missed ? 0 : habit.streak;
+    let before = duePeriodBefore(frequency, period);
+    while (before.start > lastJudged.start && isPausedDuring(pauses, before)) {
+        before = duePeriodBefore(frequency, before);
+    }
+    const followsIt = before.start === lastJudged.start;
     return {
         streak: followsIt ? streakAfterIt : 0,
         bestStreak: habit.bestStreak,
@@ -82,7 +112,7 @@ export function withHabit(overview: DayOverview, habit: Habit): DayOverview {
         existing === undefined ? undefined : earnedBefore(existing),
     );
     const others = overview.habits.filter(({ id }) => id !== habit.id);
-    return dayOverview(overview.date, byName([...others, updated]), categoriesOf(overview));
+    return changed(overview, { habits: byName([...others, updated]) });
 }
 
 /** Whether the habit is followed: not archived. */
@@ -102,11 +132,7 @@ export function restored<T extends Habit>(habit: T): T {
 
 /** The overview without this habit: its points go with it, like its check-ins on the server. */
 export function withoutHabit(overview: DayOverview, habitId: string): DayOverview {
-    return dayOverview(
-        overview.date,
-        overview.habits.filter(({ id }) => id !== habitId),
-        categoriesOf(overview),
-    );
+    return changed(overview, { habits: overview.habits.filter(({ id }) => id !== habitId) });
 }
 
 export function updateHabit(
@@ -114,28 +140,39 @@ export function updateHabit(
     habitId: string,
     update: (habit: HabitProgress) => HabitProgress,
 ): DayOverview {
-    return dayOverview(
-        overview.date,
-        overview.habits.map((habit) => (habit.id === habitId ? update(habit) : habit)),
-        categoriesOf(overview),
-    );
+    return changed(overview, {
+        habits: overview.habits.map((habit) => (habit.id === habitId ? update(habit) : habit)),
+    });
 }
 
 /** The overview with this category added, or updated if it is already there. */
 export function withCategory(overview: DayOverview, category: Category): DayOverview {
     const others = categoriesOf(overview).filter(({ id }) => id !== category.id);
-    return dayOverview(overview.date, overview.habits, byPosition([...others, category]));
+    return changed(overview, { categories: byPosition([...others, category]) });
 }
 
 /** The overview without this category: its habits stay, in no category, as on the server. */
 export function withoutCategory(overview: DayOverview, categoryId: string): DayOverview {
-    return dayOverview(
-        overview.date,
-        overview.habits.map((habit) =>
+    return changed(overview, {
+        habits: overview.habits.map((habit) =>
             habit.categoryId === categoryId ? { ...habit, categoryId: null } : habit,
         ),
-        categoriesOf(overview).filter(({ id }) => id !== categoryId),
-    );
+        categories: categoriesOf(overview).filter(({ id }) => id !== categoryId),
+    });
+}
+
+/**
+ * The overview with this pause added, or updated if it is already there. The streaks stay as they
+ * are until the server answers: it knows the periods of the past, which the pause may repair.
+ */
+export function withPause(overview: DayOverview, pause: Pause): DayOverview {
+    const others = pausesOf(overview).filter(({ id }) => id !== pause.id);
+    return changed(overview, { pauses: byStart([...others, pause]) });
+}
+
+/** The overview without this pause; its streaks too wait for the server's answer. */
+export function withoutPause(overview: DayOverview, pauseId: string): DayOverview {
+    return changed(overview, { pauses: pausesOf(overview).filter(({ id }) => id !== pauseId) });
 }
 
 /** Sorted by name, ignoring case, like the server (Java's String.CASE_INSENSITIVE_ORDER). */

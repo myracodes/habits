@@ -1,0 +1,83 @@
+@if (view() === "missing") {
+    <div class="message" role="alert">
+        <p>Cette pause n'a pas pu être chargée.</p>
+        <a class="button" routerLink="/settings/pauses">Retour aux pauses</a>
+    </div>
+} @else if (view() === "loading") {
+    <p class="message appear-late" role="status">Chargement…</p>
+} @else {
+    <!-- [formRoot] sends the form on submit, after marking every field as touched. -->
+    <form class="card form" [formRoot]="pauseForm" aria-labelledby="pause-form-title">
+        <h1 id="pause-form-title">{{ pauseId() ? "Modifier la pause" : "Nouvelle pause" }}</h1>
+
+        <fieldset class="field">
+            <!-- "Vacances" and "Maladie" say what it is on screen. -->
+            <legend class="visually-hidden">Raison</legend>
+            <div class="reasons">
+                @for (reason of reasons; track reason) {
+                    <!-- A radio button, drawn as a button with its icon. -->
+                    <label class="reason">
+                        <input
+                            class="visually-hidden"
+                            type="radio"
+                            name="reason"
+                            [checked]="pauseForm.reason().value() === reason"
+                            (change)="chooseReason(reason)"
+                        />
+                        <app-pause-icon [reason]="reason" />
+                        {{ reasonNames[reason] }}
+                    </label>
+                }
+            </div>
+        </fieldset>
+
+        @let startErrors = pauseForm.start().touched() ? pauseForm.start().errors() : [];
+        @let endErrors = pauseForm.end().touched() ? pauseForm.end().errors() : [];
+        <div class="field">
+            <div class="days">
+                <!-- "Du" and "au" name the days on screen; the labels say it in full to screen readers. -->
+                <span aria-hidden="true">Du</span>
+                <label class="visually-hidden" for="pause-start">Premier jour</label>
+                <input
+                    id="pause-start"
+                    type="date"
+                    [formField]="pauseForm.start"
+                    [attr.aria-invalid]="startErrors.length > 0"
+                    [attr.aria-describedby]="startErrors.length > 0 ? 'pause-start-error' : null"
+                    (change)="moveEnd()"
+                />
+                <span aria-hidden="true">au</span>
+                <label class="visually-hidden" for="pause-end">Dernier jour</label>
+                <input
+                    id="pause-end"
+                    type="date"
+                    [formField]="pauseForm.end"
+                    [attr.aria-invalid]="endErrors.length > 0"
+                    [attr.aria-describedby]="endErrors.length > 0 ? 'pause-end-error' : null"
+                />
+            </div>
+            @if (startErrors.length > 0) {
+                <p class="field-error" id="pause-start-error">{{ startErrors[0].message }}</p>
+            }
+            @if (endErrors.length > 0) {
+                <p class="field-error" id="pause-end-error">{{ endErrors[0].message }}</p>
+            }
+            @if (length(); as length) {
+                <p class="length">{{ length }}</p>
+            }
+        </div>
+
+        <div class="actions">
+            <button class="button primary" type="submit" [disabled]="pauseForm().submitting()">
+                {{ pauseForm().submitting() ? "Enregistrement…" : "Enregistrer" }}
+            </button>
+            <!-- Leaves without saving. -->
+            <a class="text-button" routerLink="/settings/pauses">Annuler</a>
+            @if (pauseId()) {
+                <button class="text-button danger" type="button" (click)="delete()">
+                    Supprimer la pause
+                </button>
+            }
+        </div>
+    </form>
+}

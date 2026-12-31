@@ -184,7 +184,7 @@ describe("WeekPage", () => {
             element(fixture).querySelector<HTMLButtonElement>(
                 'button[aria-label="Semaine suivante"]',
             )!;
-        expect(range()).toBe("7 – 13 décembre");
+        expect(range()).toBe("7\u00a0– 13\u00a0décembre");
         expect(next().disabled).toBe(true);
 
         await click(fixture, "Semaine précédente");
@@ -193,7 +193,7 @@ describe("WeekPage", () => {
             .flush({ from: "2026-11-30", to: "2026-12-06", habits: [] });
         await update(fixture);
 
-        expect(range()).toBe("30 novembre – 6 décembre");
+        expect(range()).toBe("30\u00a0novembre\u00a0– 6\u00a0décembre");
         expect(days(fixture)[0]).toBe("lundi 30 novembre\u00a0: pas encore suivie");
         expect(next().disabled).toBe(false);
 
@@ -201,7 +201,7 @@ describe("WeekPage", () => {
         backend.expectOne(urlOf(TEST_WEEK)).flush(weekHistory(waterWeek));
         await update(fixture);
 
-        expect(range()).toBe("7 – 13 décembre");
+        expect(range()).toBe("7\u00a0– 13\u00a0décembre");
     });
 
     it("writes the year of a week in another year", async () => {
@@ -216,17 +216,17 @@ describe("WeekPage", () => {
 
         answer("2027-01-04", "2027-01-10");
         await update(fixture);
-        expect(range()).toBe("4 – 10 janvier");
+        expect(range()).toBe("4\u00a0– 10\u00a0janvier");
 
         await click(fixture, "Semaine précédente");
         answer("2026-12-28", "2027-01-03");
         await update(fixture);
-        expect(range()).toBe("28 décembre 2026 – 3 janvier");
+        expect(range()).toBe("28\u00a0décembre\u00a02026\u00a0– 3\u00a0janvier");
 
         await click(fixture, "Semaine précédente");
         answer("2026-12-21", "2026-12-27");
         await update(fixture);
-        expect(range()).toBe("21 – 27 décembre 2026");
+        expect(range()).toBe("21\u00a0– 27\u00a0décembre\u00a02026");
     });
 
     it("keeps showing a week already seen when the server cannot be reached", async () => {

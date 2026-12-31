@@ -3,10 +3,12 @@ import { RouterLink } from "@angular/router";
 import { byCategory } from "../habits/categories";
 import { isFollowed } from "../habits/day-overview";
 import { isDueOn } from "../habits/frequency";
-import { relativeDayLabel } from "../habits/habit-labels";
+import { PAUSE_REASONS, relativeDayLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
+import { pauseOn } from "../habits/pauses";
 import { dayAfter, daysSince } from "../habits/period";
 import { formatFrenchDate } from "../shared/locale";
+import { PauseIcon } from "../shared/pause-icon";
 import { HabitRow } from "./habit-row";
 
 /**
@@ -15,7 +17,7 @@ import { HabitRow } from "./habit-row";
  */
 @Component({
     selector: "app-today-page",
-    imports: [HabitRow, RouterLink],
+    imports: [HabitRow, PauseIcon, RouterLink],
     templateUrl: "./today-page.html",
     styleUrl: "./today-page.scss",
     host: {
@@ -37,6 +39,9 @@ export class TodayPage {
         const relative = relativeDayLabel(daysSince(this.store.day(), day));
         return `${relative}, ${formatFrenchDate(day, "EEEE d MMMM")}`;
     });
+    protected readonly pauseReasons = PAUSE_REASONS;
+    /** The pause of the day shown, if any: a holiday or a sick day. The rest of the page is the same. */
+    protected readonly pause = computed(() => pauseOn(this.store.pauses(), this.store.shownDay()));
     protected readonly editing = signal(false);
     /** The habits due today; all of them while editing, to change any. */
     /** The habits followed on the day shown: archived ones are not. */

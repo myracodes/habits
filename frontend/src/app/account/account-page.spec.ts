@@ -169,6 +169,7 @@ describe("AccountPage", () => {
                 "La suppression est définitive pour tous les éléments suivants\u00a0:",
             );
             expect(text).toContain("tes habitudes et tout leur historique");
+            expect(text).toContain("tes pauses de série");
             expect(text).toContain("ton compte\u00a0: e-mail et mot de passe.");
             expect(text).toContain(`tape l'e-mail du compte\u00a0: ${FakeAuth.email}`);
         });

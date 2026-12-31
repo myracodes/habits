@@ -42,9 +42,10 @@ describe("AboutPage", () => {
 
         const data = fixture.nativeElement.querySelector(".data");
         expect(data.querySelector("h2").textContent).toBe("Tes données");
-        expect([...data.querySelectorAll("li")].map((item) => item.textContent)).toEqual([
+        expect([...data.querySelectorAll("li")].map((item) => item.textContent.trim())).toEqual([
             "ton e-mail et le jour de ta dernière connexion\u00a0;",
-            "tes habitudes, tes catégories et les jours où tu les as faites.",
+            "tes habitudes, tes catégories et les jours où tu les as faites\u00a0;",
+            "tes pauses de série\u00a0: leurs dates, et si c'est des vacances ou une maladie.",
         ]);
     });
 

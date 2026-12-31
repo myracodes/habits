@@ -10,6 +10,8 @@ import {
     HabitHistory,
     HabitProgress,
     History,
+    Pause,
+    PauseReason,
     PeriodSummary,
 } from "./habit";
 import { EarnedBefore } from "./habit-progress";
@@ -101,6 +103,11 @@ export function dueOn<T extends { readonly frequency: Frequency }>(
     ...days: DayOfWeek[]
 ): T {
     return { ...habit, frequency: { ...habit.frequency, days } };
+}
+
+/** A pause from one day to another, both included; a holiday unless told otherwise. */
+export function pauseOver(start: string, end: string, reason: PauseReason = "HOLIDAY"): Pause {
+    return { id: crypto.randomUUID(), reason, start, end };
 }
 
 /** A period of the history: `done` check-ins out of `target`. */

@@ -2,10 +2,10 @@ import { computed, effect, inject, Injectable, signal, untracked } from "@angula
 import { Auth } from "../auth/auth";
 import { LocalStore } from "../shared/local-store";
 import { toLocalIsoDate } from "../shared/local-date";
-import { applyChange } from "./changes";
+import { applyChange, changesPastStreaks } from "./changes";
 import { moved } from "./categories";
-import { categoriesOf, moveToDay } from "./day-overview";
-import { Category, DayOverview, Habit, HabitProgress } from "./habit";
+import { categoriesOf, moveToDay, pausesOf } from "./day-overview";
+import { Category, DayOverview, Habit, HabitProgress, Pause } from "./habit";
 import { HabitApi } from "./habit-api";
 import { lastCheckInOn } from "./habit-progress";
 import { Outbox } from "./outbox";
@@ -90,6 +90,12 @@ export class HabitStore {
         return overview === undefined ? [] : categoriesOf(overview);
     });
 
+    /** The user's pauses, the oldest first, with the changes not sent yet. */
+    readonly pauses = computed(() => {
+        const overview = this.overview();
+        return overview === undefined ? [] : pausesOf(overview);
+    });
+
     /** The day shown on Today: the phone's day, or another one opened with the arrows. */
     readonly shownDay = computed(() => this.otherDay() ?? this.day());
 
@@ -131,6 +137,16 @@ export class HabitStore {
         // The outbox has just reached the server: if the day could not be loaded, ask again.
         effect(() => {
             if (this.outbox.state() === "idle" && untracked(this.shownRefreshState) === "failed") {
+                untracked(() => void this.refresh());
+            }
+        });
+        // The server has just got a pause that its last answer did not know: it asks for the streaks
+        // again, as the phone cannot judge the periods of the past.
+        effect(() => {
+            const confirmedSince = this.outbox
+                .confirmed()
+                .slice(this.snapshot()?.confirmedBefore ?? 0);
+            if (this.outbox.state() === "idle" && confirmedSince.some(changesPastStreaks)) {
                 untracked(() => void this.refresh());
             }
         });
@@ -244,6 +260,18 @@ export class HabitStore {
         for (const category of moved(this.categories(), categoryId, offset)) {
             this.saveCategory(category);
         }
+    }
+
+    pause(pauseId: string): Pause | undefined {
+        return this.pauses().find(({ id }) => id === pauseId);
+    }
+
+    savePause(pause: Pause): void {
+        this.outbox.add({ type: "savePause", pause });
+    }
+
+    deletePause(pauseId: string): void {
+        this.outbox.add({ type: "deletePause", pauseId });
     }
 
     /**

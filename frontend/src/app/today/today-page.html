@@ -10,7 +10,14 @@
         >
             ‹
         </button>
-        <h1 class="shown-day">{{ shownDayName() }}</h1>
+        <div class="shown">
+            <h1 class="shown-day">{{ shownDayName() }}</h1>
+            <!-- Why a habit missed that day does not break its streak. -->
+            @if (pause(); as pause) {
+                <app-pause-icon [reason]="pause.reason" />
+                <span class="visually-hidden">{{ pauseReasons[pause.reason] }}</span>
+            }
+        </div>
         <button
             class="text-button arrow"
             type="button"

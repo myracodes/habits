@@ -27,6 +27,7 @@ describe("SettingsPage", () => {
             ["Compte", "/settings/account"],
             ["Catégories", "/settings/categories"],
             ["Habitudes archivées", "/settings/archives"],
+            ["Pauses de série", "/settings/pauses"],
             ["Infos", "/settings/about"],
         ]);
     });

@@ -9,8 +9,10 @@ import {
     DayOverview,
     Habit,
     History,
+    Pause,
     SaveCategoryRequest,
     SaveHabitRequest,
+    SavePauseRequest,
 } from "./habit";
 import { Period } from "./period";
 
@@ -68,6 +70,14 @@ export class HabitApi {
 
     deleteCategory(id: string): Promise<void> {
         return firstValueFrom(this.http.delete<void>(this.url(`categories/${id}`)));
+    }
+
+    savePause(id: string, request: SavePauseRequest): Promise<Pause> {
+        return firstValueFrom(this.http.put<Pause>(this.url(`pauses/${id}`), request));
+    }
+
+    deletePause(id: string): Promise<void> {
+        return firstValueFrom(this.http.delete<void>(this.url(`pauses/${id}`)));
     }
 
     /** Deletes the signed-in user's account and all their data, for good. */

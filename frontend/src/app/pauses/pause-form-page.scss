@@ -1,0 +1,100 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+// Like the habit form.
+h1 {
+    font-size: 1.25rem;
+}
+
+.reasons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-s);
+}
+
+// Like the days of the habit form: ticked, a full colour; not ticked, only a dashed outline and
+// fainter letters.
+.reason {
+    // Keeps the hidden radio button inside its button.
+    position: relative;
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height-large);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-control);
+    transition: transform 0.15s ease;
+
+    &:active {
+        transform: scale(0.96);
+    }
+
+    &:has(input:checked) {
+        font-weight: 700;
+        color: var(--color-on-pastel);
+        background: var(--gradient-candy);
+        border-color: transparent;
+        // The gradient also under the transparent border: no line around the button.
+        background-origin: border-box;
+        box-shadow: var(--shadow-soft);
+    }
+
+    &:has(input:focus-visible) {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+// One day under the other: side by side, two dates would be cut on a phone.
+.days {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-s) var(--space-m);
+    align-items: center;
+
+    input {
+        // Without its own look, a date field on the iPhone follows the width and height it is given.
+        appearance: none;
+        width: 100%;
+        min-width: 0;
+        text-align: start;
+
+        // Safari centres the date in the field.
+        &::-webkit-date-and-time-value {
+            text-align: start;
+        }
+    }
+}
+
+.length {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    align-items: center;
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    align-items: center;
+    padding: var(--space-xl) 0;
+    color: var(--color-text-muted);
+    text-align: center;
+}

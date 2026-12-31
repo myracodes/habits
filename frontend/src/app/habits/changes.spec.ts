@@ -1,7 +1,8 @@
-import { categoriesOf, dayOverview } from "./day-overview";
+import { categoriesOf, dayOverview, pausesOf } from "./day-overview";
 import { applyChange, Change } from "./changes";
 import { Category, CheckIn, DayOverview, Habit } from "./habit";
 import { progressOf } from "./habit-progress";
+import { pauseOver } from "./testing";
 
 describe("applyChange", () => {
     const day = "2026-12-12";
@@ -23,6 +24,9 @@ describe("applyChange", () => {
         colour: "ROSE",
         position: 1,
     };
+
+    const holiday = pauseOver("2026-12-20", "2026-12-28");
+    const sickDay = pauseOver("2026-12-02", "2026-12-02", "SICKNESS");
 
     function overviewWith(...checkIns: CheckIn[]): DayOverview {
         return dayOverview(day, [progressOf(water, day, checkIns)]);
@@ -120,6 +124,28 @@ describe("applyChange", () => {
         ]);
     });
 
+    it("adds a saved pause, oldest first, or changes it", () => {
+        const withBoth = [holiday, sickDay].reduce<DayOverview>(
+            (current, pause) => applyChange(current, { type: "savePause", pause }),
+            overviewWith(),
+        );
+
+        expect(pausesOf(withBoth)).toEqual([sickDay, holiday]);
+
+        const shorter = { ...holiday, end: "2026-12-22" };
+        const changed = applyChange(withBoth, { type: "savePause", pause: shorter });
+
+        expect(pausesOf(changed)).toEqual([sickDay, shorter]);
+    });
+
+    it("removes a deleted pause", () => {
+        const overview = dayOverview(day, [], [], [sickDay, holiday]);
+
+        const changed = applyChange(overview, { type: "deletePause", pauseId: sickDay.id });
+
+        expect(pausesOf(changed)).toEqual([holiday]);
+    });
+
     it("archives a habit after a day, and keeps that day when it is archived again", () => {
         const once = applyChange(overviewWith(), { type: "archiveHabit", habitId: water.id, day });
         const again = applyChange(once, {
@@ -167,19 +193,39 @@ describe("applyChange", () => {
         { type: "deleteHabit", habitId: water.id },
         { type: "archiveHabit", habitId: water.id, day },
         { type: "restoreHabit", habitId: water.id },
-    ])("keeps the categories when $type changes the habits", (change) => {
-        const overview = dayOverview(day, [progressOf(water, day, [morning])], [health, leisure]);
+        { type: "savePause", pause: holiday },
+    ])("keeps the categories and the pauses when $type changes something else", (change) => {
+        const overview = dayOverview(
+            day,
+            [progressOf(water, day, [morning])],
+            [health, leisure],
+            [holiday],
+        );
 
         expect(categoriesOf(applyChange(overview, change))).toEqual([health, leisure]);
+        expect(pausesOf(applyChange(overview, change))).toEqual([holiday]);
     });
 
-    it("reads no category in an overview saved before categories existed", () => {
-        const { categories: _, ...saved } = overviewWith();
+    it("keeps the pauses when the categories change", () => {
+        const overview = dayOverview(day, [], [health, leisure], [holiday]);
+
+        for (const change of [
+            { type: "saveCategory", category: { ...health, name: "Body" } },
+            { type: "deleteCategory", categoryId: health.id },
+        ] as const) {
+            expect(pausesOf(applyChange(overview, change))).toEqual([holiday]);
+        }
+    });
+
+    it("reads no category nor pause in an overview saved before they existed", () => {
+        const { categories: _, pauses: __, ...saved } = overviewWith();
 
         const overview = applyChange(saved, { type: "checkIn", checkIn: morning });
 
         expect(categoriesOf(saved)).toEqual([]);
+        expect(pausesOf(saved)).toEqual([]);
         expect(overview.categories).toEqual([]);
+        expect(overview.pauses).toEqual([]);
     });
 
     // The server may already have a change whose answer was lost: applying it again must not count it twice.
@@ -192,6 +238,8 @@ describe("applyChange", () => {
         { type: "restoreHabit", habitId: water.id },
         { type: "saveCategory", category: health },
         { type: "deleteCategory", categoryId: health.id },
+        { type: "savePause", pause: holiday },
+        { type: "deletePause", pauseId: holiday.id },
     ])("gives the same result when $type is applied twice", (change) => {
         const once = applyChange(overviewWith(morning), change);
 

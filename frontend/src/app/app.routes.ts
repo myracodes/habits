@@ -8,6 +8,7 @@ import { TodayPage } from "./today/today-page";
 const habitFormPage = () => import("./habit-form/habit-form-page").then((m) => m.HabitFormPage);
 const categoryFormPage = () =>
     import("./categories/category-form-page").then((m) => m.CategoryFormPage);
+const pauseFormPage = () => import("./pauses/pause-form-page").then((m) => m.PauseFormPage);
 
 // Today, the page opened every day, is in the first download. The other pages are loaded
 // apart (loadComponent), just after the app starts (PreloadAllModules, in app.config.ts):
@@ -77,6 +78,13 @@ export const routes: Routes = [
                         loadComponent: () =>
                             import("./archives/archives-page").then((m) => m.ArchivesPage),
                     },
+                    {
+                        path: "pauses",
+                        loadComponent: () =>
+                            import("./pauses/pauses-page").then((m) => m.PausesPage),
+                    },
+                    { path: "pauses/new", loadComponent: pauseFormPage },
+                    { path: "pauses/:pauseId", loadComponent: pauseFormPage },
                     {
                         path: "about",
                         loadComponent: () =>

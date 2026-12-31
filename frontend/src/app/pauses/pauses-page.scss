@@ -1,0 +1,100 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+.pauses {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    padding: var(--space-m);
+}
+
+// Like the title of the forms.
+h1 {
+    font-size: 1.25rem;
+}
+
+.pause-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li + li {
+        border-top: 1px solid var(--color-line);
+    }
+}
+
+// The whole row opens the pause, like a row of the settings.
+.pause {
+    display: flex;
+    gap: var(--space-m);
+    align-items: center;
+    min-height: var(--tap-size);
+    padding: var(--space-s) 0;
+    color: var(--color-text);
+    text-decoration: none;
+    border-radius: var(--radius-tile);
+
+    &:focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+}
+
+// The icon on a pastel disc, like those of the settings.
+.tile {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    color: var(--color-on-pastel);
+    border-radius: 50%;
+
+    &.holiday {
+        background-color: var(--color-celadon);
+    }
+
+    &.sickness {
+        background-color: var(--color-baby-blue-ice);
+    }
+}
+
+.text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+// The state next to the reason: the days get the whole width of their line.
+.top {
+    display: flex;
+    gap: var(--space-s);
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.name {
+    font-weight: 600;
+}
+
+.days,
+.state,
+.note {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.state {
+    flex-shrink: 0;
+}
+
+.chevron {
+    flex-shrink: 0;
+    font-size: 1.5rem;
+    color: var(--color-text-muted);
+}
