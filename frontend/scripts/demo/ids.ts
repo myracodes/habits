@@ -1,6 +1,6 @@
 /**
  * The demo's ids are computed from what they name, not drawn at random: every run sends the same
- * ids, so the API's idempotent writes store each habit, category and check-in once.
+ * ids, so the API's idempotent writes store each habit, category, pause and check-in once.
  *
  * They are computed within the demo user's own id: an id is the same for every run of one demo
  * account, but another account (a new demo account, say) gets its own. Otherwise its requests would
@@ -13,6 +13,8 @@ import type { Day } from "./days.ts";
 export interface DemoIds {
     categoryId(categoryKey: string): string;
     habitId(habitKey: string): string;
+    /** The id of the pause that year: each year has its own. */
+    pauseId(pauseKey: string, year: string): string;
     /** The id of the habit's check-in on that day: the first, the second... */
     checkInId(habitKey: string, day: Day, rank: number): string;
 }
@@ -22,6 +24,7 @@ export function demoIds(userId: string): DemoIds {
     return {
         categoryId: (categoryKey) => nameBasedUuid(`category/${categoryKey}`, userId),
         habitId: (habitKey) => nameBasedUuid(`habit/${habitKey}`, userId),
+        pauseId: (pauseKey, year) => nameBasedUuid(`pause/${pauseKey}/${year}`, userId),
         checkInId: (habitKey, day, rank) =>
             nameBasedUuid(`check-in/${habitKey}/${day}/${rank}`, userId),
     };

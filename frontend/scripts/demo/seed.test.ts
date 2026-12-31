@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { addDays, type Day } from "./days.ts";
 import { demoIds } from "./ids.ts";
-import { DEMO_CATEGORIES, DEMO_HABITS } from "./scenario.ts";
+import { checkInsOn, DEMO_CATEGORIES, DEMO_HABITS } from "./scenario.ts";
 import { type Api, seed } from "./seed.ts";
 
 const TODAY: Day = "2026-12-22";
 const DEMO_USER = "2b7e1f0a-5c3d-4e8f-9a1b-6c4d2e8f0a1b";
-const { categoryId, habitId } = demoIds(DEMO_USER);
+const { categoryId, checkInId, habitId } = demoIds(DEMO_USER);
 const PIANO = habitId("piano");
 
 /** The API's behaviour that matters here: idempotent writes, and no new check-in on an archived habit. */
@@ -15,6 +15,7 @@ class FakeApi implements Api {
     readonly categories = new Map<string, unknown>();
     readonly habits = new Map<string, { body: unknown; archivedOn: Day | null }>();
     readonly checkIns = new Map<string, { habitId: string; date: Day }>();
+    readonly pauses = new Map<string, { reason: string; start: Day; end: Day }>();
     readonly deleted: string[] = [];
 
     async get<T>(path: string): Promise<T> {
@@ -26,6 +27,9 @@ class FakeApi implements Api {
     async put(path: string, body: unknown): Promise<void> {
         if (path.startsWith("/api/categories/")) {
             this.categories.set(this.id(path, /^\/api\/categories\/([^/]+)$/), body);
+        } else if (path.startsWith("/api/pauses/")) {
+            const id = this.id(path, /^\/api\/pauses\/([^/]+)$/);
+            this.pauses.set(id, body as { reason: string; start: Day; end: Day });
         } else if (path.endsWith("/archive")) {
             const habit = this.habits.get(this.id(path, /^\/api\/habits\/([^/]+)\/archive$/))!;
             habit.archivedOn ??= (body as { day: Day }).day;
@@ -45,6 +49,10 @@ class FakeApi implements Api {
 
     async delete(path: string): Promise<void> {
         this.deleted.push(path);
+        if (path.startsWith("/api/check-ins/")) {
+            this.checkIns.delete(this.id(path, /^\/api\/check-ins\/([^/]+)$/));
+            return;
+        }
         const habit = this.habits.get(this.id(path, /^\/api\/habits\/([^/]+)\/archive$/));
         if (habit) {
             habit.archivedOn = null;
@@ -131,6 +139,38 @@ describe("seed", () => {
         const days = api.checkInsOf("piano");
         assert.ok(days.length > 60);
         assert.ok(days.every((day) => day <= "2026-12-08"));
+    });
+
+    it("writes the pauses of the days asked, and those to come this year, once each", async () => {
+        const api = new FakeApi();
+
+        await seed(api, DEMO_USER, "2027-01-03", 7); // since 28 December
+        await seed(api, DEMO_USER, "2027-01-04", 7);
+
+        assert.deepEqual(
+            [...api.pauses.values()],
+            [
+                { reason: "HOLIDAY", start: "2026-12-24", end: "2026-12-31" },
+                { reason: "HOLIDAY", start: "2027-08-03", end: "2027-08-16" },
+                { reason: "SICKNESS", start: "2027-11-17", end: "2027-11-18" },
+                { reason: "HOLIDAY", start: "2027-12-24", end: "2027-12-31" },
+            ],
+        );
+    });
+
+    it("takes back what was sent for a day of pause that is now missed", async () => {
+        const read = DEMO_HABITS.find(({ key }) => key === "read")!;
+        const missed = ["2026-12-24", "2026-12-25", "2026-12-26"].find(
+            (day) => checkInsOn(read, day, "2026-12-27") === 0,
+        )!;
+        const api = new FakeApi();
+        const sentBefore = checkInId("read", missed, 1);
+        api.checkIns.set(sentBefore, { habitId: habitId("read"), date: missed });
+
+        await seed(api, DEMO_USER, "2026-12-27", 7);
+
+        assert.ok(!api.checkIns.has(sentBefore));
+        assert.ok(api.checkInsOf("meditate").includes(missed));
     });
 
     it("follows again a habit that a visitor archived", async () => {

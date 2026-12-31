@@ -42,9 +42,25 @@ export interface DemoHabit {
     readonly doneOn: (day: Day) => number;
     /** How many of them are done before the script runs, at night: today's share. */
     readonly early: number;
+    /** Only for the habit kept during the pauses: the others are mostly missed. */
+    readonly evenOnPause?: true;
     /** Only for the archived habit: how long before the first run it was archived. */
     readonly archivedDaysAgo?: number;
 }
+
+/** Holidays or sick days that come back every year, both days included, written 08-03. */
+export interface DemoPause {
+    readonly key: string;
+    readonly reason: "HOLIDAY" | "SICKNESS";
+    readonly from: string;
+    readonly to: string;
+}
+
+export const DEMO_PAUSES: readonly DemoPause[] = [
+    { key: "summer", reason: "HOLIDAY", from: "08-03", to: "08-16" },
+    { key: "flu", reason: "SICKNESS", from: "11-17", to: "11-18" },
+    { key: "christmas", reason: "HOLIDAY", from: "12-24", to: "12-31" },
+];
 
 export const DEMO_CATEGORIES: readonly DemoCategory[] = [
     { key: "health", name: "Santé", colour: "MINT" },
@@ -74,6 +90,7 @@ export const DEMO_HABITS: readonly DemoHabit[] = [
         category: "mind",
         doneOn: (day) => (day < MEDITATION_STREAK_START && chance("meditate", day) < 0.15 ? 0 : 1),
         early: 1,
+        evenOnPause: true,
     },
     {
         key: "read",
@@ -173,8 +190,18 @@ export function checkInsOn(habit: DemoHabit, day: Day, today: Day): number {
     if (day > today) {
         return 0;
     }
-    const done = habit.doneOn(day);
+    const done = isMissedOnPause(habit, day) ? 0 : habit.doneOn(day);
     return day === today ? Math.min(done, habit.early) : done;
+}
+
+/** Whether the day is one of a pause, whatever the year. */
+export function isPaused(day: Day): boolean {
+    const dayOfYear = day.slice("2026-".length);
+    return DEMO_PAUSES.some(({ from, to }) => dayOfYear >= from && dayOfYear <= to);
+}
+
+function isMissedOnPause(habit: DemoHabit, day: Day): boolean {
+    return isPaused(day) && !habit.evenOnPause && chance(`pause/${habit.key}`, day) < 0.7;
 }
 
 /** The same number from 0 (included) to 1 (excluded) for the same habit and day, on every run. */

@@ -1,10 +1,23 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { addDays, type Day, daysFrom, isoWeekday } from "./days.ts";
-import { checkInsOn, DEMO_CATEGORIES, DEMO_HABITS, type DemoHabit, EVERY_DAY } from "./scenario.ts";
+import {
+    checkInsOn,
+    DEMO_CATEGORIES,
+    DEMO_HABITS,
+    type DemoHabit,
+    EVERY_DAY,
+    isPaused,
+} from "./scenario.ts";
 
 const TODAY: Day = "2026-12-22";
 const LAST_YEAR = daysFrom(addDays(TODAY, -365), addDays(TODAY, -1));
+/** Last year without its holidays and its sick days. */
+const USUAL_DAYS = LAST_YEAR.filter((day) => !isPaused(day));
+/** The Mondays of last year's weeks without a day of pause. */
+const USUAL_WEEKS = daysFrom("2025-12-22", "2026-12-20")
+    .filter((day) => isoWeekday(day) === "MONDAY")
+    .filter((monday) => !daysFrom(monday, addDays(monday, 6)).some(isPaused));
 
 function habit(key: string): DemoHabit {
     return DEMO_HABITS.find((demoHabit) => demoHabit.key === key)!;
@@ -55,16 +68,16 @@ describe("the demo scenario", () => {
     });
 
     it("misses a day now and then, as a person would", () => {
-        const done = daysDone(habit("read"), LAST_YEAR).length / LAST_YEAR.length;
+        const done = daysDone(habit("read"), USUAL_DAYS).length / USUAL_DAYS.length;
 
         assert.ok(done > 0.85 && done < 0.99, `read on ${Math.round(done * 100)}% of the days`);
     });
 
     it("drinks water three times on most days, never more", () => {
-        const counts = LAST_YEAR.map((day) => checkInsOn(habit("water"), day, TODAY));
+        const counts = USUAL_DAYS.map((day) => checkInsOn(habit("water"), day, TODAY));
 
         assert.ok(counts.every((count) => count === 2 || count === 3));
-        assert.ok(counts.filter((count) => count === 3).length > LAST_YEAR.length * 0.8);
+        assert.ok(counts.filter((count) => count === 3).length > USUAL_DAYS.length * 0.8);
     });
 
     it("does each daily habit on its days only, e.g. yoga, Pilates, vitamins and Italian", () => {
@@ -85,14 +98,15 @@ describe("the demo scenario", () => {
         const perWeek = Map.groupBy(daysDone(habit("sport"), LAST_YEAR), weekOf);
 
         assert.ok([...perWeek.values()].every((days) => days.length <= 3));
-        assert.ok([...perWeek.values()].filter((days) => days.length === 3).length > 30);
+        const fullWeeks = USUAL_WEEKS.filter((monday) => perWeek.get(monday)?.length === 3);
+        assert.ok(fullWeeks.length > USUAL_WEEKS.length / 2, `${fullWeeks.length} full weeks`);
     });
 
     it("waters the plants once a week, on Saturday or else on Sunday", () => {
         const done = daysDone(habit("plants"), daysFrom("2025-12-22", "2026-12-20"));
         const perWeek = Map.groupBy(done, weekOf);
 
-        assert.equal(perWeek.size, 52);
+        assert.ok(USUAL_WEEKS.every((monday) => perWeek.has(monday)));
         assert.ok([...perWeek.values()].every((days) => days.length === 1));
         assert.ok(done.some((day) => isoWeekday(day) === "SUNDAY"));
     });
@@ -101,6 +115,24 @@ describe("the demo scenario", () => {
         assert.equal(daysDone(habit("budget"), LAST_YEAR).length, 12);
         assert.ok(
             daysDone(habit("grandma"), LAST_YEAR).every((day) => isoWeekday(day) === "SUNDAY"),
+        );
+    });
+
+    it("misses most of its habits on holiday and when sick, but never meditation", () => {
+        const paused = daysFrom("2026-01-01", TODAY).filter(isPaused);
+        const others = DEMO_HABITS.filter(({ evenOnPause }) => !evenOnPause);
+        const doneIn = (days: readonly Day[]) =>
+            others.flatMap((demoHabit) => daysDone(demoHabit, days)).length / days.length;
+
+        assert.deepEqual(paused, [
+            ...daysFrom("2026-08-03", "2026-08-16"),
+            ...daysFrom("2026-11-17", "2026-11-18"),
+        ]);
+        assert.ok(doneIn(paused) < doneIn(USUAL_DAYS) / 2);
+        assert.ok(doneIn(paused) > 0);
+        assert.deepEqual(
+            daysDone(habit("meditate"), daysFrom("2026-11-17", "2026-11-18")),
+            daysFrom("2026-11-17", "2026-11-18"),
         );
     });
 
