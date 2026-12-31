@@ -8,7 +8,6 @@ import {
     hasDailyHabits,
     levelOfDay,
     levelOfPeriod,
-    pauseReasonsOf,
     PeriodCell,
     periodRows,
 } from "./calendar";
@@ -174,17 +173,6 @@ describe("the days of a pause", () => {
             done: 2,
             followed: 2,
         });
-    });
-
-    it("give the legend each reason once", () => {
-        const days = calendarDays(monthHistory(water), TEST_MONTH, today, [
-            pauseOver("2026-12-09", "2026-12-10"),
-            pauseOver("2026-12-11", "2026-12-11", "SICKNESS"),
-            pauseOver("2026-12-20", "2026-12-24"),
-        ]);
-
-        expect(pauseReasonsOf(days)).toEqual(["HOLIDAY", "SICKNESS"]);
-        expect(pauseReasonsOf(calendarDays(monthHistory(water), TEST_MONTH, today))).toEqual([]);
     });
 });
 

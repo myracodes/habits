@@ -31,13 +31,15 @@
                         >
                             <span aria-hidden="true">{{ day.date | date: "d" }}</span>
                             @if (day.pause; as pause) {
-                                <app-pause-icon [reason]="pause" small />
+                                <span class="pause" aria-hidden="true">{{
+                                    pauseLetters[pause]
+                                }}</span>
                             }
                             <span class="visually-hidden">{{ dayLabel(day) }}</span>
                         </li>
                     }
                 </ol>
-                <app-completion-legend [pauses]="view.pauses" />
+                <app-completion-legend />
             </section>
         }
         @if (view.rows.length > 0) {
@@ -55,9 +57,12 @@
                                 <li class="period" [class]="period.state">
                                     <!-- Missed during a pause: skipped, so it looks done. -->
                                     @if (!period.completed && period.pause; as pause) {
-                                        <span class="paused" [class]="levelOfPeriod(period)">
-                                            <app-pause-icon [reason]="pause" small />
-                                        </span>
+                                        <span
+                                            class="paused"
+                                            [class]="levelOfPeriod(period)"
+                                            aria-hidden="true"
+                                            >{{ pauseLetters[pause] }}</span
+                                        >
                                     } @else if (period.state === "followed") {
                                         <app-progress-ring
                                             [done]="period.done"

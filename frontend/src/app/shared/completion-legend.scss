@@ -18,9 +18,13 @@
 }
 
 .swatch {
-    padding: 1px;
+    display: grid;
+    place-items: center;
     width: 0.875rem;
     height: 0.875rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1;
 
     @include calendar.completion-levels;
 }

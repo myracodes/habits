@@ -7,7 +7,7 @@ import { contains, daysIn, Period, periodsOverlapping } from "./period";
 // weekly and monthly habits apart, period by period.
 //
 // During a pause, what is done counts as usual, and what is missed is skipped: it looks done, with
-// the icon of the pause, and is left out of the counts.
+// the letter of the pause, and is left out of the counts.
 
 /**
  * A day of the calendar, for the daily habits together.
@@ -46,7 +46,7 @@ export interface CalendarMonth extends Period {
     readonly days: readonly CalendarDay[];
     readonly done: number;
     readonly followed: number;
-    /** How many days of the month have the icon of a pause. */
+    /** How many days of the month are paused. */
     readonly paused: number;
 }
 
@@ -158,11 +158,6 @@ export function levelOfPeriod(period: PeriodCell): CompletionLevel | PeriodCell[
         return period.state;
     }
     return period.pause === undefined ? completionLevel(period.done, period.target) : "all";
-}
-
-/** The reasons of the pauses these days have, each one once: what the legend explains. */
-export function pauseReasonsOf(days: readonly CalendarDay[]): PauseReason[] {
-    return [...new Set(days.flatMap(({ pause }) => pause ?? []))];
 }
 
 /** Undefined when no day was followed, apart from those missed during a pause. */

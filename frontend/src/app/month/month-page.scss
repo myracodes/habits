@@ -48,15 +48,16 @@
 
     &.today {
         font-weight: 700;
-        text-decoration: underline;
-        text-underline-offset: 0.2em;
+        // Around the day, as on the year: a line under the number would cut it from its letter.
+        outline: 2px solid var(--color-text);
+        outline-offset: 1px;
     }
 
-    // The icon of a pause, under the number: together, they fit the square of a small phone.
-    app-pause-icon {
-        width: 0.875rem;
-        height: 0.875rem;
-        margin-top: 0.125rem;
+    // The letter of a pause, under the number.
+    .pause {
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1;
     }
 
     @include calendar.completion-levels;
@@ -84,19 +85,17 @@
     }
 }
 
-// The icon of a pause instead of a ring, on the colour of what is done once the pause started.
+// The letter of a pause instead of a ring, on the colour of what is done once the pause started.
 .paused {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 1.75rem;
     height: 1.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
     color: var(--color-text-muted);
-
-    app-pause-icon {
-        width: 1.125rem;
-        height: 1.125rem;
-    }
 
     @include calendar.completion-levels;
 

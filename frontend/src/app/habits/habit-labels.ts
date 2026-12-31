@@ -72,6 +72,11 @@ export const PAUSE_REASONS: Record<PauseReason, string> = {
     HOLIDAY: "Vacances",
     SICKNESS: "Maladie",
 };
+/** The same in the calendars, where an icon would be too small to read: their legend explains them. */
+export const PAUSE_LETTERS: Record<PauseReason, string> = {
+    HOLIDAY: "v",
+    SICKNESS: "m",
+};
 
 const LAST_DAY = "dernier jour";
 const DAY = PERIOD.DAILY;

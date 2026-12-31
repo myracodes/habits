@@ -265,7 +265,7 @@ describe("YearPage", () => {
         expect(cards[1].classList).toContain("completed");
     });
 
-    it("shows the days, weeks and months of a pause as done, with its icon", async () => {
+    it("shows the days, weeks and months of a pause as done, with its letter", async () => {
         const singing = weeklyHabit("Sing", 2);
         const calling = monthlyHabit("Call grandma", 4);
         const serverSinging = habitHistory(singing, {}, [
@@ -286,15 +286,15 @@ describe("YearPage", () => {
         const colours = (squares: Element[]) =>
             squares.map((square) => [
                 square.className,
-                square.querySelector("app-pause-icon") !== null,
+                square.querySelector(".pause")?.textContent,
             ]);
         expect(colours(daysOf(months(fixture)[11]).slice(9, 15))).toEqual([
-            ["day most", false],
-            ["day all paused", true],
-            ["day all today paused", true],
-            ["day future paused", true],
-            ["day future paused", true],
-            ["day future", false],
+            ["day most", undefined],
+            ["day all paused", "v"],
+            ["day all today paused", "v"],
+            ["day future paused", "v"],
+            ["day future paused", "v"],
+            ["day future", undefined],
         ]);
         expect(textOf(fixture, ".month > .visually-hidden")[11]).toBe(
             "décembre\u00a0: toutes les habitudes quotidiennes faites 1 jour sur 2, 4 jours de pause",
@@ -303,16 +303,15 @@ describe("YearPage", () => {
             (row) => colours([...row.querySelectorAll(".square")]),
         );
         expect(ofCalling.slice(10)).toEqual([
-            ["square all", false],
-            ["square all paused", true],
+            ["square all", undefined],
+            ["square all paused", "v"],
         ]);
         expect(ofSinging.slice(48, 52)).toEqual([
-            ["square none", false],
-            ["square all paused", true],
-            ["square future paused", true],
-            ["square future", false],
+            ["square none", undefined],
+            ["square all paused", "v"],
+            ["square future paused", "v"],
+            ["square future", undefined],
         ]);
-        expect(textOf(fixture, "app-completion-legend li").at(-1)).toBe("Vacances");
     });
 
     it("goes back to the years before, and forward to this year, not further", async () => {

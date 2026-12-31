@@ -10,7 +10,6 @@ import {
     hasDailyHabits,
     levelOfDay,
     levelOfPeriod,
-    pauseReasonsOf,
     PeriodCell,
     PeriodRow,
     periodRows,
@@ -20,6 +19,7 @@ import { Cadence } from "../habits/habit";
 import {
     calendarMonthLabel,
     calendarSummaryLabel,
+    PAUSE_LETTERS,
     periodCellLabel,
     periodRowSummaryLabel,
 } from "../habits/habit-labels";
@@ -29,7 +29,6 @@ import { CompletionLegend } from "../shared/completion-legend";
 import { DashboardHeader } from "../shared/dashboard-header";
 import { formatFrenchDate } from "../shared/locale";
 import { dashboardHistory } from "../shared/dashboard-history";
-import { PauseIcon } from "../shared/pause-icon";
 
 /**
  * A year: a small calendar per month, each day coloured by how much of the daily habits was done,
@@ -37,7 +36,7 @@ import { PauseIcon } from "../shared/pause-icon";
  */
 @Component({
     selector: "app-year-page",
-    imports: [CompletionLegend, DashboardHeader, DatePipe, PauseIcon, RouterLink],
+    imports: [CompletionLegend, DashboardHeader, DatePipe, RouterLink],
     templateUrl: "./year-page.html",
     styleUrl: "./year-page.scss",
 })
@@ -63,7 +62,6 @@ export class YearPage {
             hasHabits: history.habits.length > 0,
             months: hasDailyHabits(history) ? months : undefined,
             summary: calendarSummary(days),
-            pauses: pauseReasonsOf(days),
             rows: periodRows(history, this.range(), today, pauses),
         };
     });
@@ -86,6 +84,7 @@ export class YearPage {
         return levelOfDay(day, this.store.day());
     }
     protected readonly levelOfPeriod = levelOfPeriod;
+    protected readonly pauseLetters = PAUSE_LETTERS;
 
     /** For screen readers: "janvier : toutes les habitudes quotidiennes faites 20 jours sur 31". */
     protected monthLabel(month: CalendarMonth): string {

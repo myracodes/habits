@@ -64,19 +64,24 @@
         }
     }
 
-    // The icon of a pause fills the square, instead of the dot of a day to come. Out of the flow:
-    // it must not make the square bigger.
+    // The letter of a pause takes the place of the dot of a day to come. Out of the flow: it must
+    // not make the square bigger.
     &.paused::after {
         content: none;
     }
 
-    app-pause-icon {
+    .pause {
         position: absolute;
-        inset: 6%;
-        // Centred, and no bigger than in the calendar of the month, in the wide squares of the months.
-        max-width: 0.875rem;
-        max-height: 0.875rem;
-        margin: auto;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 0.5625rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    &.future .pause {
+        color: var(--color-text-muted);
     }
 }
 
@@ -109,4 +114,13 @@
 
 .square {
     width: 100%;
+
+    // The squares of the months are twice as wide as a day, those of the weeks a little smaller.
+    .pause {
+        font-size: 0.75rem;
+    }
+
+    .weeks & .pause {
+        font-size: 0.5rem;
+    }
 }

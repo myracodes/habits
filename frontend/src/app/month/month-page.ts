@@ -5,6 +5,7 @@ import { Cadence } from "../habits/habit";
 import {
     calendarDayLabel,
     calendarSummaryLabel,
+    PAUSE_LETTERS,
     periodCellLabel,
     periodRowSummaryLabel,
 } from "../habits/habit-labels";
@@ -17,7 +18,6 @@ import {
     hasDailyHabits,
     levelOfDay,
     levelOfPeriod,
-    pauseReasonsOf,
     PeriodCell,
     PeriodRow,
     periodRows,
@@ -28,7 +28,6 @@ import { CompletionLegend } from "../shared/completion-legend";
 import { DashboardHeader } from "../shared/dashboard-header";
 import { formatFrenchDate } from "../shared/locale";
 import { dashboardHistory } from "../shared/dashboard-history";
-import { PauseIcon } from "../shared/pause-icon";
 import { ProgressRing } from "../shared/progress-ring";
 
 /**
@@ -37,7 +36,7 @@ import { ProgressRing } from "../shared/progress-ring";
  */
 @Component({
     selector: "app-month-page",
-    imports: [CompletionLegend, DashboardHeader, DatePipe, PauseIcon, ProgressRing, RouterLink],
+    imports: [CompletionLegend, DashboardHeader, DatePipe, ProgressRing, RouterLink],
     templateUrl: "./month-page.html",
     styleUrl: "./month-page.scss",
 })
@@ -62,7 +61,6 @@ export class MonthPage {
             hasHabits: history.habits.length > 0,
             days: hasDailyHabits(history) ? days : undefined,
             summary: calendarSummary(days),
-            pauses: pauseReasonsOf(days),
             rows: periodRows(history, this.month(), today, pauses),
         };
     });
@@ -89,6 +87,7 @@ export class MonthPage {
         return levelOfDay(day, this.store.day());
     }
     protected readonly levelOfPeriod = levelOfPeriod;
+    protected readonly pauseLetters = PAUSE_LETTERS;
 
     /** For screen readers: "mardi 1 décembre : 2 habitudes quotidiennes faites sur 3". */
     protected dayLabel(day: CalendarDay): string {

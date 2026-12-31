@@ -256,7 +256,7 @@ describe("MonthPage", () => {
         expect(cards[1].classList).toContain("completed");
     });
 
-    it("shows the days of a pause as done, with its icon, and those to come with the icon only", async () => {
+    it("shows the days of a pause as done, with its letter, and those to come with the letter only", async () => {
         const fixture = await renderPageWith(
             [piano, water],
             monthHistory(serverPiano, serverWater),
@@ -264,15 +264,15 @@ describe("MonthPage", () => {
         );
 
         const [before, missed, today, toCome, after] = days(fixture).slice(9, 14);
-        const icon = (day: HTMLElement) => day.querySelector("app-pause-icon");
-        expect(icon(before)).toBeNull();
-        expect(icon(missed)).not.toBeNull();
+        const letter = (day: HTMLElement) => day.querySelector(".pause")?.textContent;
+        expect(letter(before)).toBeUndefined();
+        expect(letter(missed)).toBe("v");
         expect(missed.classList).toContain("all");
-        expect(icon(today)).not.toBeNull();
+        expect(letter(today)).toBe("v");
         expect(today.classList).toContain("all");
-        expect(icon(toCome)).not.toBeNull();
+        expect(letter(toCome)).toBe("v");
         expect(toCome.classList).toContain("future");
-        expect(icon(after)).toBeNull();
+        expect(letter(after)).toBeUndefined();
         expect(dayLabels(fixture).slice(10, 13)).toEqual([
             "vendredi 11 décembre\u00a0: 0 habitude quotidienne faite sur 2, vacances",
             "samedi 12 décembre\u00a0: 1 habitude quotidienne faite sur 2, vacances",
@@ -282,16 +282,22 @@ describe("MonthPage", () => {
         expect(textOf(fixture, ".calendar .summary")).toEqual([
             "Toutes les habitudes quotidiennes faites 1/2\u00a0jours",
         ]);
+    });
+
+    it("explains the colours and the letters of the pauses, with or without a pause", async () => {
+        const fixture = await renderPageWith([water], monthHistory(serverWater));
+
         expect(textOf(fixture, "app-completion-legend li")).toEqual([
             "Rien",
             "Un peu",
             "La moitié ou plus",
             "Tout",
-            "Vacances",
+            "vVacances",
+            "mMaladie",
         ]);
     });
 
-    it("shows the icon of a pause instead of the ring of a week missed, not of one completed", async () => {
+    it("shows the letter of a pause instead of the ring of a week missed, not of one completed", async () => {
         const singing = weeklyHabit("Sing", 2, "2026-12-08", TEST_DAY);
         const serverSinging = habitHistory(singing, { "2026-12-02": 1 }, [
             periodSummary("2026-11-30", "2026-12-06", 1, 2),
@@ -306,14 +312,15 @@ describe("MonthPage", () => {
         expect(
             weeks.map((week) => [
                 week.querySelector(".paused")?.className ?? null,
+                week.querySelector(".paused")?.textContent.trim() ?? null,
                 week.querySelector("app-progress-ring") !== null,
             ]),
         ).toEqual([
-            ["paused all", false],
-            [null, true],
-            ["paused future", false],
-            [null, false],
-            [null, false],
+            ["paused all", "m", false],
+            [null, null, true],
+            ["paused future", "m", false],
+            [null, null, false],
+            [null, null, false],
         ]);
         expect(textOf(fixture, ".period .visually-hidden").slice(0, 3)).toEqual([
             "Semaine du 30 novembre\u00a0: 1 sur 2, maladie",
