@@ -1,5 +1,6 @@
 import { isDueOn } from "./frequency";
-import { Cadence, HabitHistory, History } from "./habit";
+import { Cadence, HabitHistory, History, Pause, PauseReason } from "./habit";
+import { pauseShownOn } from "./pauses";
 import { contains, daysIn, Period } from "./period";
 
 /**
@@ -15,6 +16,8 @@ export interface WeekDay {
     readonly done: number;
     /** What the day needs to be completed: the target of a daily habit, any check-in otherwise. */
     readonly target: number;
+    /** Why the day is paused, if it is. None when the habit is not due, or not followed yet. */
+    readonly pause?: PauseReason;
 }
 
 /** How the week went, e.g. 4 of 6 days completed, or 1 of 2 check-ins for a weekly habit. */
@@ -35,16 +38,31 @@ export interface WeekRow {
 }
 
 /** Each habit of the history over the week, as of `today`: later days are still to come. */
-export function weekRows(history: History, week: Period, today: string): WeekRow[] {
-    return history.habits.map((habit) => weekRow(habit, week, today));
+export function weekRows(
+    history: History,
+    week: Period,
+    today: string,
+    pauses: readonly Pause[] = [],
+): WeekRow[] {
+    return history.habits.map((habit) => weekRow(habit, week, today, pauses));
 }
 
-function weekRow(habit: HabitHistory, week: Period, today: string): WeekRow {
+function weekRow(
+    habit: HabitHistory,
+    week: Period,
+    today: string,
+    pauses: readonly Pause[],
+): WeekRow {
     const { cadence } = habit.frequency;
     const days = daysIn(week).map((date): WeekDay => {
         const done = habit.days.find((day) => day.date === date)?.done ?? 0;
         const target = cadence === "DAILY" ? habit.frequency.times : 1;
-        return { date, state: stateOf(habit, date, today), done, target };
+        const state = stateOf(habit, date, today);
+        const pause =
+            state === "off" || state === "untracked"
+                ? undefined
+                : pauseShownOn(pauses, { start: date, end: date }, today);
+        return { date, state, done, target, pause };
     });
     return { id: habit.id, name: habit.name, cadence, days, summary: summaryOf(habit, days, week) };
 }
@@ -66,12 +84,16 @@ function summaryOf(
 ): WeekSummary | undefined {
     switch (habit.frequency.cadence) {
         case "DAILY": {
-            const followed = days.filter(({ state }) => state === "followed");
-            if (followed.length === 0) {
+            const isDone = (day: WeekDay) => day.done >= day.target;
+            // A day missed during a pause is skipped, like in the streak.
+            const counted = days.filter(
+                (day) => day.state === "followed" && (day.pause === undefined || isDone(day)),
+            );
+            if (counted.length === 0) {
                 return undefined;
             }
-            const done = followed.filter((day) => day.done >= day.target).length;
-            return { done, target: followed.length, completed: done === followed.length };
+            const done = counted.filter(isDone).length;
+            return { done, target: counted.length, completed: done === counted.length };
         }
         case "WEEKLY": {
             const period = habit.periods.find(({ start }) => start === week.start);

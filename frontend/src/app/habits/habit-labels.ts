@@ -176,8 +176,17 @@ function daysLeft({ frequency, progress }: HabitProgress, today: string): number
     return daysLeftIn({ start: progress.periodStart, end: progress.periodEnd }, today);
 }
 
-/** What a day of the week dashboard shows, for screen readers: "2 sur 3", "fait une fois"... */
-export function weekDayLabel(cadence: Cadence, { state, done, target }: WeekDay): string {
+/** What screen readers hear instead of the icon of a pause: "0 sur 3, vacances". */
+function withPause(label: string, pause: PauseReason | undefined): string {
+    return pause === undefined ? label : `${label}, ${PAUSE_REASONS[pause].toLowerCase()}`;
+}
+
+/** What a day of the week dashboard shows, for screen readers: "2 sur 3", "fait une fois, vacances"... */
+export function weekDayLabel(cadence: Cadence, day: WeekDay): string {
+    return withPause(weekDayStateLabel(cadence, day), day.pause);
+}
+
+function weekDayStateLabel(cadence: Cadence, { state, done, target }: WeekDay): string {
     switch (state) {
         case "off":
             return "rien de prévu";
@@ -199,7 +208,11 @@ export function weekSummaryLabel(cadence: Cadence, { done, target }: WeekSummary
 }
 
 /** A day of the month dashboard, for screen readers: "2 habitudes quotidiennes faites sur 3"... */
-export function calendarDayLabel({ state, completed, followed }: CalendarDay): string {
+export function calendarDayLabel(day: CalendarDay): string {
+    return withPause(calendarDayStateLabel(day), day.pause);
+}
+
+function calendarDayStateLabel({ state, completed, followed }: CalendarDay): string {
     switch (state) {
         case "off":
             return "aucune habitude quotidienne prévue";
@@ -217,8 +230,24 @@ export function calendarSummaryLabel({ done, followed }: CalendarSummary): strin
     return `Toutes les habitudes quotidiennes faites ${fraction(done, followed, DAY)}`;
 }
 
-/** A month of the year dashboard, for screen readers: "toutes les [...] faites 5 jours sur 12". */
-export function calendarMonthLabel({ state, done, followed }: CalendarMonth): string {
+/**
+ * A month of the year dashboard, for screen readers: "toutes les [...] faites 5 jours sur 12", then
+ * its days of pause: "à venir, 9 jours de pause".
+ */
+export function calendarMonthLabel({ state, done, followed, paused }: CalendarMonth): string {
+    const pausedDays = `${count(paused, DAY)} de pause`;
+    if (state === "paused") {
+        return pausedDays;
+    }
+    const label = calendarMonthStateLabel(state, done, followed);
+    return paused === 0 ? label : `${label}, ${pausedDays}`;
+}
+
+function calendarMonthStateLabel(
+    state: Exclude<CalendarMonth["state"], "paused">,
+    done: number,
+    followed: number,
+): string {
     switch (state) {
         case "future":
             return "à venir";
@@ -230,7 +259,11 @@ export function calendarMonthLabel({ state, done, followed }: CalendarMonth): st
 }
 
 /** A week or a month of a habit, for screen readers: "1 sur 2", "pas encore suivie"... */
-export function periodCellLabel({ state, done, target }: PeriodCell): string {
+export function periodCellLabel(period: PeriodCell): string {
+    return withPause(periodStateLabel(period), period.pause);
+}
+
+function periodStateLabel({ state, done, target }: PeriodCell): string {
     switch (state) {
         case "future":
             return "à venir";

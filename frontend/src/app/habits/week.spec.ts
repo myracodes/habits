@@ -1,5 +1,13 @@
-import { HabitHistory } from "./habit";
-import { dueOn, habitHistory, periodSummary, TEST_DAY, TEST_WEEK, weekHistory } from "./testing";
+import { HabitHistory, Pause } from "./habit";
+import {
+    dueOn,
+    habitHistory,
+    pauseOver,
+    periodSummary,
+    TEST_DAY,
+    TEST_WEEK,
+    weekHistory,
+} from "./testing";
 import { weekRows } from "./week";
 
 describe("weekRows", () => {
@@ -13,8 +21,8 @@ describe("weekRows", () => {
         } as const;
     }
 
-    function rowOf(habit: HabitHistory) {
-        return weekRows(weekHistory(habit), TEST_WEEK, today)[0];
+    function rowOf(habit: HabitHistory, ...pauses: Pause[]) {
+        return weekRows(weekHistory(habit), TEST_WEEK, today, pauses)[0];
     }
 
     it("marks each day of a daily habit: not followed yet, followed, to come", () => {
@@ -90,6 +98,58 @@ describe("weekRows", () => {
         expect(row.days.map(({ state }) => state)).toEqual([
             ...Array(6).fill("untracked"),
             "future",
+        ]);
+    });
+
+    it("leaves the days missed during a pause out of the count, not those completed", () => {
+        const water = habitHistory(daily(1), { "2026-12-09": 1, "2026-12-11": 1 }, [
+            periodSummary("2026-12-09", "2026-12-09", 1, 1),
+            periodSummary("2026-12-10", "2026-12-10", 0, 1),
+            periodSummary("2026-12-11", "2026-12-11", 1, 1),
+            periodSummary(TEST_DAY, TEST_DAY, 0, 1),
+            periodSummary("2026-12-13", "2026-12-13", 0, 1),
+        ]);
+
+        const row = rowOf(water, pauseOver("2026-12-08", "2026-12-11"));
+
+        // Not followed yet on Tuesday: there was nothing to miss.
+        expect(row.days.map(({ pause }) => pause)).toEqual([
+            undefined,
+            undefined,
+            "HOLIDAY",
+            "HOLIDAY",
+            "HOLIDAY",
+            undefined,
+            undefined,
+        ]);
+        expect(row.summary).toEqual({ done: 2, target: 3, completed: false });
+        expect(rowOf(water, pauseOver("2026-12-07", "2026-12-20")).summary).toEqual({
+            done: 2,
+            target: 2,
+            completed: true,
+        });
+    });
+
+    it("has no summary when every day was missed during a pause", () => {
+        const water = habitHistory(daily(1), {}, [
+            periodSummary("2026-12-11", "2026-12-11", 0, 1),
+            periodSummary(TEST_DAY, TEST_DAY, 0, 1),
+        ]);
+
+        expect(rowOf(water, pauseOver("2026-12-11", TEST_DAY)).summary).toBeUndefined();
+    });
+
+    it("has no pause on the days a habit is not due", () => {
+        const yoga = habitHistory(dueOn(daily(1), "MONDAY", "SUNDAY"), {}, [
+            periodSummary("2026-12-07", "2026-12-07", 0, 1),
+        ]);
+
+        const { days } = rowOf(yoga, pauseOver("2026-12-07", "2026-12-20", "SICKNESS"));
+
+        expect(days.map(({ pause }) => pause)).toEqual([
+            "SICKNESS",
+            ...Array(5).fill(undefined),
+            "SICKNESS",
         ]);
     });
 

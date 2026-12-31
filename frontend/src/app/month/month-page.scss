@@ -32,10 +32,12 @@
 
 .day {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     aspect-ratio: 1;
     font-size: 0.875rem;
+    line-height: 1.2;
     font-variant-numeric: tabular-nums;
 
     &.off,
@@ -48,6 +50,13 @@
         font-weight: 700;
         text-decoration: underline;
         text-underline-offset: 0.2em;
+    }
+
+    // The icon of a pause, under the number: together, they fit the square of a small phone.
+    app-pause-icon {
+        width: 0.875rem;
+        height: 0.875rem;
+        margin-top: 0.125rem;
     }
 
     @include calendar.completion-levels;
@@ -73,6 +82,25 @@
         width: 1.75rem;
         height: 1.75rem;
     }
+}
+
+// The icon of a pause instead of a ring, on the colour of what is done once the pause started.
+.paused {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--color-text-muted);
+
+    app-pause-icon {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+
+    @include calendar.completion-levels;
+
+    border-radius: 50%;
 }
 
 .period-name {

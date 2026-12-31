@@ -7,8 +7,10 @@ import {
     calendarMonths,
     CalendarSummary,
     calendarSummary,
-    completionLevel,
     hasDailyHabits,
+    levelOfDay,
+    levelOfPeriod,
+    pauseReasonsOf,
     PeriodCell,
     PeriodRow,
     periodRows,
@@ -27,6 +29,7 @@ import { CompletionLegend } from "../shared/completion-legend";
 import { DashboardHeader } from "../shared/dashboard-header";
 import { formatFrenchDate } from "../shared/locale";
 import { dashboardHistory } from "../shared/dashboard-history";
+import { PauseIcon } from "../shared/pause-icon";
 
 /**
  * A year: a small calendar per month, each day coloured by how much of the daily habits was done,
@@ -34,7 +37,7 @@ import { dashboardHistory } from "../shared/dashboard-history";
  */
 @Component({
     selector: "app-year-page",
-    imports: [CompletionLegend, DashboardHeader, DatePipe, RouterLink],
+    imports: [CompletionLegend, DashboardHeader, DatePipe, PauseIcon, RouterLink],
     templateUrl: "./year-page.html",
     styleUrl: "./year-page.scss",
 })
@@ -52,12 +55,16 @@ export class YearPage {
         if (history === undefined) {
             return undefined;
         }
-        const months = calendarMonths(history, this.range(), this.store.day());
+        const today = this.store.day();
+        const pauses = this.store.pauses();
+        const months = calendarMonths(history, this.range(), today, pauses);
+        const days = months.flatMap((month) => month.days);
         return {
             hasHabits: history.habits.length > 0,
             months: hasDailyHabits(history) ? months : undefined,
-            summary: calendarSummary(months.flatMap(({ days }) => days)),
-            rows: periodRows(history, this.range(), this.store.day()),
+            summary: calendarSummary(days),
+            pauses: pauseReasonsOf(days),
+            rows: periodRows(history, this.range(), today, pauses),
         };
     });
 
@@ -74,15 +81,11 @@ export class YearPage {
         return daysIn(periodContaining("WEEKLY", start)).indexOf(start) + 1;
     }
 
-    /** The class that colours a day: its level when followed, else future or untracked. */
-    protected levelOfDay({ state, completed, followed }: CalendarDay): string {
-        return state === "followed" ? completionLevel(completed, followed) : state;
+    /** The classes that colour a day, a week or a month. */
+    protected levelOfDay(day: CalendarDay): string {
+        return levelOfDay(day, this.store.day());
     }
-
-    /** The class that colours a week or a month: its level when followed, else future or untracked. */
-    protected levelOfPeriod({ state, done, target }: PeriodCell): string {
-        return state === "followed" ? completionLevel(done, target) : state;
-    }
+    protected readonly levelOfPeriod = levelOfPeriod;
 
     /** For screen readers: "janvier : toutes les habitudes quotidiennes faites 20 jours sur 31". */
     protected monthLabel(month: CalendarMonth): string {

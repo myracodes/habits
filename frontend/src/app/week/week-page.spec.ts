@@ -5,13 +5,14 @@ import { provideRouter } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
 import { dayOverview } from "../habits/day-overview";
-import { History, HabitProgress } from "../habits/habit";
+import { HabitProgress, History, Pause } from "../habits/habit";
 import { HabitStore } from "../habits/habit-store";
 import { Period, periodBefore } from "../habits/period";
 import {
     dailyHabit,
     dueOn,
     habitHistory,
+    pauseOver,
     periodSummary,
     settle,
     TEST_DAY,
@@ -74,10 +75,11 @@ describe("WeekPage", () => {
     async function renderPageWith(
         habits: HabitProgress[],
         history: History,
+        pauses: Pause[] = [],
     ): Promise<ComponentFixture<WeekPage>> {
         const fixture = TestBed.createComponent(WeekPage);
         await update(fixture);
-        backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, habits));
+        backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, habits, [], pauses));
         backend.expectOne(urlOf(TEST_WEEK)).flush(history);
         await update(fixture);
         return fixture;
@@ -175,6 +177,34 @@ describe("WeekPage", () => {
         expect(element(fixture).querySelectorAll(".day app-progress-ring")).toHaveLength(2);
         expect(element(fixture).querySelector(".summary")?.textContent).toBe("2/2\u00a0fois");
         expect(element(fixture).querySelector(".habit")?.classList).toContain("completed");
+    });
+
+    it("shows the icon of a pause on its days without check-in, and the rings of the others", async () => {
+        const fixture = await renderPageWith([water], weekHistory(waterWeek), [
+            pauseOver("2026-12-08", "2026-12-20"),
+        ]);
+
+        const shown = [...element(fixture).querySelectorAll(".day")].map((day) =>
+            ["app-pause-icon", "app-progress-ring", ".dot"].find((part) => day.querySelector(part)),
+        );
+        expect(shown).toEqual([
+            ".dot",
+            ".dot", // not followed yet
+            "app-progress-ring",
+            "app-pause-icon",
+            "app-progress-ring",
+            "app-progress-ring",
+            "app-pause-icon", // to come
+        ]);
+        expect(days(fixture).slice(2)).toEqual([
+            "mercredi 9 décembre\u00a0: 3 sur 3, vacances",
+            "jeudi 10 décembre\u00a0: 0 sur 3, vacances",
+            "vendredi 11 décembre\u00a0: 1 sur 3, vacances",
+            "samedi 12 décembre\u00a0: 2 sur 3, vacances",
+            "dimanche 13 décembre\u00a0: à venir, vacances",
+        ]);
+        // Only the day completed is counted.
+        expect(element(fixture).querySelector(".summary")?.textContent).toBe("1/1\u00a0jour");
     });
 
     it("goes back to the weeks before, and forward to this week, not further", async () => {

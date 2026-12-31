@@ -24,6 +24,8 @@
 
 .range {
     font-weight: 600;
+    // A week over two years takes two lines: "28 décembre 2026 –", "3 janvier 2027".
+    text-align: center;
 
     // French writes the months in lowercase: "décembre 2026" starts with a capital as a title.
     &::first-letter {

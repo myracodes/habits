@@ -9,12 +9,13 @@ import { WeekDay, weekRows, WeekSummary } from "../habits/week";
 import { DashboardHeader } from "../shared/dashboard-header";
 import { formatDayRange, formatFrenchDate } from "../shared/locale";
 import { dashboardHistory } from "../shared/dashboard-history";
+import { PauseIcon } from "../shared/pause-icon";
 import { ProgressRing } from "../shared/progress-ring";
 
 /** Each habit over a week, Monday to Sunday: today's week first, then the weeks before. */
 @Component({
     selector: "app-week-page",
-    imports: [DashboardHeader, DatePipe, ProgressRing, RouterLink],
+    imports: [DashboardHeader, DatePipe, PauseIcon, ProgressRing, RouterLink],
     templateUrl: "./week-page.html",
     styleUrl: "./week-page.scss",
 })
@@ -26,7 +27,7 @@ export class WeekPage {
     protected readonly isThisWeek = computed(() => contains(this.week(), this.store.day()));
     protected readonly rows = computed(() => {
         const history = this.history.value();
-        return history && weekRows(history, this.week(), this.store.day());
+        return history && weekRows(history, this.week(), this.store.day(), this.store.pauses());
     });
 
     /** "7 – 13 décembre", "30 novembre – 6 décembre", with the year when it is not this one. */

@@ -207,6 +207,15 @@ describe("weekDayLabel", () => {
         expect(weekDayLabel("WEEKLY", { ...followed, done: 1 })).toBe("fait une fois");
         expect(weekDayLabel("MONTHLY", { ...followed, done: 2 })).toBe("fait 2 fois");
     });
+
+    it("adds why the day is paused", () => {
+        expect(
+            weekDayLabel("DAILY", { ...day, state: "followed", done: 0, pause: "HOLIDAY" }),
+        ).toBe("0 sur 3, vacances");
+        expect(weekDayLabel("DAILY", { ...day, state: "future", done: 0, pause: "SICKNESS" })).toBe(
+            "à venir, maladie",
+        );
+    });
 });
 
 describe("weekSummaryLabel", () => {
@@ -259,6 +268,12 @@ describe("calendarDayLabel", () => {
             "aucune habitude quotidienne suivie pour l'instant",
         );
     });
+
+    it("adds why the day is paused", () => {
+        expect(calendarDayLabel({ ...day("followed", 1, 3), pause: "HOLIDAY" })).toBe(
+            "1 habitude quotidienne faite sur 3, vacances",
+        );
+    });
 });
 
 describe("calendarSummaryLabel", () => {
@@ -277,6 +292,7 @@ describe("calendarMonthLabel", () => {
         state: CalendarMonth["state"],
         done: number,
         followed: number,
+        paused = 0,
     ): CalendarMonth => ({
         start: "2026-12-01",
         end: "2026-12-31",
@@ -284,6 +300,7 @@ describe("calendarMonthLabel", () => {
         days: [],
         done,
         followed,
+        paused,
     });
 
     it("tells on how many of the followed days every daily habit was done", () => {
@@ -301,6 +318,14 @@ describe("calendarMonthLabel", () => {
             "aucune habitude quotidienne suivie pour l'instant",
         );
     });
+
+    it("adds the days of pause, alone when there is nothing else to tell", () => {
+        expect(calendarMonthLabel(month("followed", 5, 12, 9))).toBe(
+            "toutes les habitudes quotidiennes faites 5 jours sur 12, 9 jours de pause",
+        );
+        expect(calendarMonthLabel(month("future", 0, 0, 1))).toBe("à venir, 1 jour de pause");
+        expect(calendarMonthLabel(month("paused", 0, 0, 31))).toBe("31 jours de pause");
+    });
 });
 
 describe("periodCellLabel", () => {
@@ -317,6 +342,12 @@ describe("periodCellLabel", () => {
         expect(periodCellLabel(cell("followed"))).toBe("1 sur 2");
         expect(periodCellLabel(cell("future"))).toBe("à venir");
         expect(periodCellLabel(cell("untracked"))).toBe("pas encore suivie");
+    });
+
+    it("adds why the period is paused", () => {
+        expect(periodCellLabel({ ...cell("followed"), pause: "SICKNESS" })).toBe(
+            "1 sur 2, maladie",
+        );
     });
 });
 

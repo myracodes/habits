@@ -30,7 +30,10 @@
                                 <span class="letter" aria-hidden="true">{{
                                     day.date | date: "EEEEE"
                                 }}</span>
-                                @if (
+                                <!-- A ring shows what was done: during a pause, nothing done is not a miss. -->
+                                @if (day.done === 0 && day.pause; as pause) {
+                                    <app-pause-icon [reason]="pause" />
+                                } @else if (
                                     day.state === "followed" &&
                                     (row.cadence === "DAILY" || day.done > 0)
                                 ) {

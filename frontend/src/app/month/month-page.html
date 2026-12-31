@@ -26,15 +26,18 @@
                     @for (day of days; track day.date) {
                         <li
                             class="day"
-                            [class]="levelOf(day)"
+                            [class]="levelOfDay(day)"
                             [class.today]="day.date === store.day()"
                         >
                             <span aria-hidden="true">{{ day.date | date: "d" }}</span>
+                            @if (day.pause; as pause) {
+                                <app-pause-icon [reason]="pause" small />
+                            }
                             <span class="visually-hidden">{{ dayLabel(day) }}</span>
                         </li>
                     }
                 </ol>
-                <app-completion-legend />
+                <app-completion-legend [pauses]="view.pauses" />
             </section>
         }
         @if (view.rows.length > 0) {
@@ -50,7 +53,12 @@
                         <ol class="periods">
                             @for (period of row.periods; track period.start) {
                                 <li class="period" [class]="period.state">
-                                    @if (period.state === "followed") {
+                                    <!-- Missed during a pause: skipped, so it looks done. -->
+                                    @if (!period.completed && period.pause; as pause) {
+                                        <span class="paused" [class]="levelOfPeriod(period)">
+                                            <app-pause-icon [reason]="pause" small />
+                                        </span>
+                                    } @else if (period.state === "followed") {
                                         <app-progress-ring
                                             [done]="period.done"
                                             [target]="period.target"

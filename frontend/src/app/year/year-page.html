@@ -34,14 +34,19 @@
                                         class="day"
                                         [class]="levelOfDay(day)"
                                         [class.today]="day.date === store.day()"
-                                    ></span>
+                                        [class.paused]="day.pause"
+                                    >
+                                        @if (day.pause; as pause) {
+                                            <app-pause-icon [reason]="pause" small />
+                                        }
+                                    </span>
                                 }
                             </div>
                             <span class="visually-hidden">{{ monthLabel(month) }}</span>
                         </li>
                     }
                 </ol>
-                <app-completion-legend />
+                <app-completion-legend [pauses]="view.pauses" />
             </section>
         }
         @if (view.rows.length > 0) {
@@ -60,8 +65,13 @@
                                     <span
                                         class="square"
                                         [class]="levelOfPeriod(period)"
+                                        [class.paused]="period.pause"
                                         aria-hidden="true"
-                                    ></span>
+                                    >
+                                        @if (period.pause; as pause) {
+                                            <app-pause-icon [reason]="pause" small />
+                                        }
+                                    </span>
                                     @if (row.cadence === "MONTHLY") {
                                         <span class="period-name" aria-hidden="true">{{
                                             period.start | date: "MMMMM"

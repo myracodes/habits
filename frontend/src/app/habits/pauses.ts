@@ -1,5 +1,5 @@
-import { Pause } from "./habit";
-import { contains, overlaps, Period } from "./period";
+import { Pause, PauseReason } from "./habit";
+import { overlaps, Period } from "./period";
 
 // The same rules as the backend's Pause and Habit.streak: what is missed during a pause is skipped.
 
@@ -16,9 +16,24 @@ export function isPausedDuring(pauses: readonly Pause[], period: Period): boolea
  * holiday says more than the holiday.
  */
 export function pauseOn(pauses: readonly Pause[], day: string): Pause | undefined {
-    return byStart(pauses)
-        .filter((pause) => contains(pause, day))
-        .at(-1);
+    return pauseDuring(pauses, { start: day, end: day });
+}
+
+/**
+ * Why the dashboards show a day, a week or a month as paused, as of `today`. A pause to come only
+ * shows on the periods to come: until its first day, the current week or month goes on as usual.
+ */
+export function pauseShownOn(
+    pauses: readonly Pause[],
+    { start, end }: Period,
+    today: string,
+): PauseReason | undefined {
+    const isCurrent = start <= today && today < end;
+    return pauseDuring(pauses, { start, end: isCurrent ? today : end })?.reason;
+}
+
+function pauseDuring(pauses: readonly Pause[], period: Period): Pause | undefined {
+    return byStart(pauses.filter((pause) => overlaps(pause, period))).at(-1);
 }
 
 /** The oldest first, like the server (Pause.BY_START). */

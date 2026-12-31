@@ -1,4 +1,4 @@
-import { Cadence, HabitHistory } from "./habit";
+import { Cadence, HabitHistory, Pause } from "./habit";
 import {
     CalendarDay,
     calendarDays,
@@ -6,12 +6,17 @@ import {
     calendarSummary,
     completionLevel,
     hasDailyHabits,
+    levelOfDay,
+    levelOfPeriod,
+    pauseReasonsOf,
+    PeriodCell,
     periodRows,
 } from "./calendar";
 import {
     dueOn,
     habitHistory,
     monthHistory,
+    pauseOver,
     periodSummary,
     TEST_DAY,
     TEST_MONTH,
@@ -107,6 +112,82 @@ describe("calendarDays", () => {
     });
 });
 
+describe("the days of a pause", () => {
+    // Followed since the 9th: done on the 9th and the 11th, missed on the 10th and today.
+    const water = dailyFollowed({
+        "2026-12-09": true,
+        "2026-12-10": false,
+        "2026-12-11": true,
+        [TEST_DAY]: false,
+        "2026-12-13": false,
+    });
+
+    /** Each day of the calendar from the 8th to the 14th: its pause and its colour. */
+    function daysWith(habit: HabitHistory, ...pauses: Pause[]) {
+        return calendarDays(monthHistory(habit), TEST_MONTH, today, pauses)
+            .slice(7, 14)
+            .map((day) => [day.date.slice(-2), day.pause, levelOfDay(day, today)]);
+    }
+
+    it("look all done, missed or not, until today; those to come only have the pause", () => {
+        expect(daysWith(water, pauseOver("2026-12-10", "2026-12-13"))).toEqual([
+            ["08", undefined, "untracked"],
+            ["09", undefined, "all"],
+            ["10", "HOLIDAY", "all"],
+            ["11", "HOLIDAY", "all"],
+            ["12", "HOLIDAY", "all"],
+            ["13", "HOLIDAY", "future"],
+            ["14", undefined, "future"],
+        ]);
+    });
+
+    it("keep the days before the first check-in as they are: there was nothing to miss", () => {
+        expect(daysWith(water, pauseOver("2026-12-01", "2026-12-09", "SICKNESS"))[0]).toEqual([
+            "08",
+            undefined,
+            "untracked",
+        ]);
+    });
+
+    it("include the days no habit is due: the pause has no hole", () => {
+        const yoga = dueOn(water, "THURSDAY", "SATURDAY", "SUNDAY"); // the 10th, 12th and 13th
+
+        expect(daysWith(yoga, pauseOver("2026-12-10", "2026-12-14")).slice(2)).toEqual([
+            ["10", "HOLIDAY", "all"],
+            ["11", "HOLIDAY", "all"],
+            ["12", "HOLIDAY", "all"],
+            ["13", "HOLIDAY", "future"],
+            ["14", "HOLIDAY", "off"],
+        ]);
+    });
+
+    it("are left out of the count when missed, and counted when all was done", () => {
+        const summaryWith = (...pauses: Pause[]) =>
+            calendarSummary(calendarDays(monthHistory(water), TEST_MONTH, today, pauses));
+
+        expect(summaryWith()).toEqual({ done: 2, followed: 4 });
+        expect(summaryWith(pauseOver("2026-12-10", "2026-12-11"))).toEqual({
+            done: 2,
+            followed: 3,
+        });
+        expect(summaryWith(pauseOver("2026-12-09", "2026-12-13"))).toEqual({
+            done: 2,
+            followed: 2,
+        });
+    });
+
+    it("give the legend each reason once", () => {
+        const days = calendarDays(monthHistory(water), TEST_MONTH, today, [
+            pauseOver("2026-12-09", "2026-12-10"),
+            pauseOver("2026-12-11", "2026-12-11", "SICKNESS"),
+            pauseOver("2026-12-20", "2026-12-24"),
+        ]);
+
+        expect(pauseReasonsOf(days)).toEqual(["HOLIDAY", "SICKNESS"]);
+        expect(pauseReasonsOf(calendarDays(monthHistory(water), TEST_MONTH, today))).toEqual([]);
+    });
+});
+
 describe("hasDailyHabits", () => {
     it("tells whether a calendar would have anything to show", () => {
         const singing = habitHistory(habit("WEEKLY", 2), {}, []);
@@ -193,11 +274,32 @@ describe("calendarMonths", () => {
         expect(onLastDay[11].state).toBe("future");
         expect(onFirstDay[11].state).toBe("untracked");
     });
+
+    it("tells the days of pause of each month, and a month with nothing else", () => {
+        const missed = dailyFollowed({
+            "2026-11-29": false,
+            "2026-11-30": false,
+            [TEST_DAY]: true,
+        });
+
+        const months = calendarMonths(yearHistory(missed), TEST_YEAR, today, [
+            pauseOver("2026-11-29", "2026-12-02"),
+        ]);
+
+        // Before the 29th, the habit was not followed. December starts with two days of pause.
+        expect(
+            months.slice(9).map(({ state, followed, paused }) => [state, followed, paused]),
+        ).toEqual([
+            ["untracked", 0, 0],
+            ["paused", 0, 2],
+            ["followed", 1, 0],
+        ]);
+    });
 });
 
 describe("periodRows", () => {
-    function rowOf(history: HabitHistory) {
-        return periodRows(monthHistory(history), TEST_MONTH, today)[0];
+    function rowOf(history: HabitHistory, ...pauses: Pause[]) {
+        return periodRows(monthHistory(history), TEST_MONTH, today, pauses)[0];
     }
 
     it("gives a weekly habit each week of the month, the first one starting before it", () => {
@@ -258,6 +360,56 @@ describe("periodRows", () => {
 
         expect(rowOf(calling).periods.map(({ state }) => state)).toEqual(["untracked"]);
         expect(rowOf(calling).summary).toBeUndefined();
+    });
+
+    it("shows as done the weeks with a day of pause, and leaves the missed ones out of the count", () => {
+        const singing = habitHistory(habit("WEEKLY", 2), {}, [
+            periodSummary("2026-11-30", "2026-12-06", 1, 2),
+            periodSummary("2026-12-07", "2026-12-13", 2, 2),
+        ]);
+        const cellsOf = (periods: readonly PeriodCell[]) =>
+            periods.map((period) => [period.pause, levelOfPeriod(period)]);
+
+        const usual = rowOf(singing);
+        const paused = rowOf(
+            singing,
+            pauseOver("2026-12-06", "2026-12-07", "SICKNESS"),
+            pauseOver("2026-12-20", "2026-12-21"),
+        );
+
+        expect(cellsOf(usual.periods).slice(0, 2)).toEqual([
+            [undefined, "most"],
+            [undefined, "all"],
+        ]);
+        expect(usual.summary).toEqual({ done: 1, target: 2, completed: false });
+        expect(cellsOf(paused.periods)).toEqual([
+            ["SICKNESS", "all"],
+            ["SICKNESS", "all"],
+            ["HOLIDAY", "future"],
+            ["HOLIDAY", "future"],
+            [undefined, "future"],
+        ]);
+        expect(paused.summary).toEqual({ done: 1, target: 1, completed: true });
+    });
+
+    it("has no summary when every week followed was missed during a pause", () => {
+        const singing = habitHistory(habit("WEEKLY", 2), {}, [
+            periodSummary("2026-12-07", "2026-12-13", 1, 2),
+        ]);
+
+        expect(rowOf(singing, pauseOver("2026-12-07", "2026-12-07")).summary).toBeUndefined();
+    });
+
+    it("keeps the check-ins of a paused month as summary, and no pause before the first one", () => {
+        const holiday = pauseOver("2026-12-01", "2026-12-05");
+        const calling = habitHistory(habit("MONTHLY", 4), {}, [
+            periodSummary(TEST_MONTH.start, TEST_MONTH.end, 2, 4),
+        ]);
+        const notFollowed = habitHistory(habit("MONTHLY", 4), {}, []);
+
+        expect(rowOf(calling, holiday).periods[0].pause).toBe("HOLIDAY");
+        expect(rowOf(calling, holiday).summary).toEqual({ done: 2, target: 4, completed: false });
+        expect(rowOf(notFollowed, holiday).periods[0].pause).toBeUndefined();
     });
 
     it("leaves out daily habits, which have the calendar", () => {

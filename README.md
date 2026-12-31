@@ -134,7 +134,7 @@ The app never waits for the server, which may be asleep or out of reach:
 
 ## Local data
 
-The local database starts empty. `npm run dev-data` fills it with the live demo's data: a dozen habits in four categories, with a year of check-ins, which show the app's features (habits on chosen weekdays, weekly and monthly ones, one without a category, an archived one, streaks). It writes them through the API, as the app would, for the account it signs in with: your own, or the demo account.
+The local database starts empty. `npm run dev-data` fills it with the live demo's data: a dozen habits in four categories, with a year of check-ins, which show the app's features (habits on chosen weekdays, weekly and monthly ones, one without a category, an archived one, streaks, holidays and sick days). It writes them through the API, as the app would, for the account it signs in with: your own, or the demo account.
 
 ```bash
 cd backend
@@ -186,7 +186,7 @@ Gamification rules:
 - All of them are computed from the check-ins and the pauses, never stored: an undo takes them back, and a deleted habit takes its points and badges with it. Past periods are judged with the habit's current frequency.
 - In the app, the tap that completes a habit's period throws confetti, once per period. No vibration, and no animation when the phone asks for reduced motion.
 - A habit's **history** starts with the period of its first check-in: earlier periods are left out, as the habit was not followed yet, rather than counted as missed. A period is always counted whole, even when it starts before the range asked for.
-- In the app, the month and year calendars colour each day by the share of the daily habits completed that day: none, some, half or more, all. Weekly and monthly habits are shown apart, period by period, as one day does not tell whether they succeed; on the year, each week or month is coloured the same way, by the share of its target done.
+- In the app, the month and year calendars colour each day by the share of the daily habits completed that day: none, some, half or more, all. Weekly and monthly habits are shown apart, period by period, as one day does not tell whether they succeed; on the year, each week or month is coloured the same way, by the share of its target done. A pause has the colour of all done, with a palm tree or a mask, even when habits were missed; those days are left out of the counts.
 
 Errors use the standard [problem details](https://www.rfc-editor.org/rfc/rfc9457) format: `{"status": 400, "title": "Bad Request", "detail": "name must not be blank"}`.
 

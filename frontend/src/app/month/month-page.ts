@@ -14,8 +14,10 @@ import {
     calendarDays,
     CalendarSummary,
     calendarSummary,
-    completionLevel,
     hasDailyHabits,
+    levelOfDay,
+    levelOfPeriod,
+    pauseReasonsOf,
     PeriodCell,
     PeriodRow,
     periodRows,
@@ -26,6 +28,7 @@ import { CompletionLegend } from "../shared/completion-legend";
 import { DashboardHeader } from "../shared/dashboard-header";
 import { formatFrenchDate } from "../shared/locale";
 import { dashboardHistory } from "../shared/dashboard-history";
+import { PauseIcon } from "../shared/pause-icon";
 import { ProgressRing } from "../shared/progress-ring";
 
 /**
@@ -34,7 +37,7 @@ import { ProgressRing } from "../shared/progress-ring";
  */
 @Component({
     selector: "app-month-page",
-    imports: [CompletionLegend, DashboardHeader, DatePipe, ProgressRing, RouterLink],
+    imports: [CompletionLegend, DashboardHeader, DatePipe, PauseIcon, ProgressRing, RouterLink],
     templateUrl: "./month-page.html",
     styleUrl: "./month-page.scss",
 })
@@ -52,12 +55,15 @@ export class MonthPage {
         if (history === undefined) {
             return undefined;
         }
-        const days = calendarDays(history, this.month(), this.store.day());
+        const today = this.store.day();
+        const pauses = this.store.pauses();
+        const days = calendarDays(history, this.month(), today, pauses);
         return {
             hasHabits: history.habits.length > 0,
             days: hasDailyHabits(history) ? days : undefined,
             summary: calendarSummary(days),
-            rows: periodRows(history, this.month(), this.store.day()),
+            pauses: pauseReasonsOf(days),
+            rows: periodRows(history, this.month(), today, pauses),
         };
     });
 
@@ -78,10 +84,11 @@ export class MonthPage {
         this.month.update((month) => periodAfter("MONTHLY", month));
     }
 
-    /** The class that colours the day: its level when followed, else future or untracked. */
-    protected levelOf(day: CalendarDay): string {
-        return day.state === "followed" ? completionLevel(day.completed, day.followed) : day.state;
+    /** The classes that colour a day, a week or a month. */
+    protected levelOfDay(day: CalendarDay): string {
+        return levelOfDay(day, this.store.day());
     }
+    protected readonly levelOfPeriod = levelOfPeriod;
 
     /** For screen readers: "mardi 1 décembre : 2 habitudes quotidiennes faites sur 3". */
     protected dayLabel(day: CalendarDay): string {

@@ -5,13 +5,14 @@ import { provideRouter } from "@angular/router";
 import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
 import { dayOverview } from "../habits/day-overview";
-import { HabitProgress, History } from "../habits/habit";
+import { HabitProgress, History, Pause } from "../habits/habit";
 import { HabitStore } from "../habits/habit-store";
 import { Period, wholeYear } from "../habits/period";
 import {
     dailyHabit,
     habitHistory,
     monthlyHabit,
+    pauseOver,
     periodSummary,
     settle,
     TEST_DAY,
@@ -81,10 +82,11 @@ describe("YearPage", () => {
     async function renderPageWith(
         habits: HabitProgress[],
         history: History,
+        pauses: Pause[] = [],
     ): Promise<ComponentFixture<YearPage>> {
         const fixture = TestBed.createComponent(YearPage);
         await update(fixture);
-        backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, habits));
+        backend.expectOne(`/api/days/${TEST_DAY}`).flush(dayOverview(TEST_DAY, habits, [], pauses));
         backend.expectOne(urlOf(TEST_YEAR)).flush(history);
         await update(fixture);
         return fixture;
@@ -261,6 +263,56 @@ describe("YearPage", () => {
         const cards = element(fixture).querySelectorAll(".habit");
         expect(cards[0].classList).not.toContain("completed");
         expect(cards[1].classList).toContain("completed");
+    });
+
+    it("shows the days, weeks and months of a pause as done, with its icon", async () => {
+        const singing = weeklyHabit("Sing", 2);
+        const calling = monthlyHabit("Call grandma", 4);
+        const serverSinging = habitHistory(singing, {}, [
+            periodSummary("2026-11-30", "2026-12-06", 0, 2),
+            periodSummary("2026-12-07", "2026-12-13", 0, 2),
+        ]);
+        const serverCalling = habitHistory(calling, {}, [
+            periodSummary("2026-11-01", "2026-11-30", 4, 4),
+            periodSummary(TEST_MONTH.start, TEST_MONTH.end, 0, 4),
+        ]);
+
+        const fixture = await renderPageWith(
+            [calling, piano, singing, water],
+            yearHistory(serverCalling, serverPiano, serverSinging, serverWater),
+            [pauseOver("2026-12-11", "2026-12-14")],
+        );
+
+        const colours = (squares: Element[]) =>
+            squares.map((square) => [
+                square.className,
+                square.querySelector("app-pause-icon") !== null,
+            ]);
+        expect(colours(daysOf(months(fixture)[11]).slice(9, 15))).toEqual([
+            ["day most", false],
+            ["day all paused", true],
+            ["day all today paused", true],
+            ["day future paused", true],
+            ["day future paused", true],
+            ["day future", false],
+        ]);
+        expect(textOf(fixture, ".month > .visually-hidden")[11]).toBe(
+            "décembre\u00a0: toutes les habitudes quotidiennes faites 1 jour sur 2, 4 jours de pause",
+        );
+        const [ofCalling, ofSinging] = [...element(fixture).querySelectorAll(".periods")].map(
+            (row) => colours([...row.querySelectorAll(".square")]),
+        );
+        expect(ofCalling.slice(10)).toEqual([
+            ["square all", false],
+            ["square all paused", true],
+        ]);
+        expect(ofSinging.slice(48, 52)).toEqual([
+            ["square none", false],
+            ["square all paused", true],
+            ["square future paused", true],
+            ["square future", false],
+        ]);
+        expect(textOf(fixture, "app-completion-legend li").at(-1)).toBe("Vacances");
     });
 
     it("goes back to the years before, and forward to this year, not further", async () => {
