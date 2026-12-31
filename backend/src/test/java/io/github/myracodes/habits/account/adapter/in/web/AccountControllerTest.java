@@ -36,7 +36,7 @@ class AccountControllerTest {
         assertThat(mvc.delete().uri("/api/account").with(user)).hasStatus(HttpStatus.NO_CONTENT);
 
         assertThat(mvc.get().uri(DAY).with(user)).bodyJson().isLenientlyEqualTo("""
-                {"habits": [], "categories": [], "experience": {"points": 0}}
+                {"habits": [], "categories": [], "pauses": [], "experience": {"points": 0}}
                 """);
         assertThat(mvc.get().uri(DAY).with(otherUser)).bodyJson().extractingPath("$.habits").asArray().hasSize(1);
         assertThat(accounts.exists(new UserId(user.id()))).isFalse();
@@ -95,6 +95,12 @@ class AccountControllerTest {
                 .content("""
                         {"habitId": "%s", "date": "2026-12-12"}
                         """.formatted(habitId))
+                .exchange();
+        mvc.put().uri("/api/pauses/{id}", UUID.randomUUID()).with(owner)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"reason": "HOLIDAY", "start": "2026-12-12", "end": "2026-12-12"}
+                        """)
                 .exchange();
     }
 

@@ -21,7 +21,8 @@ public class DayOverviewController {
     }
 
     /**
-     * The user's habits with their progress on that day, and their experience.
+     * The user's habits with their progress on that day, their experience, their categories and their
+     * pauses.
      * The day is the phone's local day, e.g. 2026-12-12.
      */
     @GetMapping("/{date}")

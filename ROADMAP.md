@@ -6,53 +6,56 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 
 ## Steps
 
-| # | Step | Status |
-|---|---|---|
-| 1 | Backend setup: Spring Boot project, first endpoint, first tests | ✅ |
-| 2 | Habit domain in pure Java: habits, frequencies, check-ins, progress | ✅ |
-| 3a | Application layer: use cases, ports, idempotent writes, architecture tests | ✅ |
-| 3b | REST API: controllers, JSON, error handling, with temporary in-memory storage | ✅ |
-| 3c | PostgreSQL: Docker, Flyway, persistence adapter, integration tests | ✅ |
-| 4a | Angular app: setup, theme, "Today" screen that reads the day from the API | ✅ |
-| 4b | Habits from the app: create, edit, delete, check in and undo, with optimistic UI | ✅ |
-| 4c | Offline: local cache and persistent sync queue (IndexedDB) | ✅ |
-| 5a | Sign-in on the backend: Supabase tokens checked by Spring Security, data per user | ✅ |
-| 5b | Sign-in in the app: sign-in screen, token sent with each call, sign-out | ✅ |
-| 6a | Streaks: periods in a row where the target was reached, on the server and on the phone | ✅ |
-| 6b | Experience points (XP) and levels, on the server and on the phone | ✅ |
-| 6c | Badges for streaks and check-ins, on the server and on the phone, with a badges page | ✅ |
-| 6d | Celebration when a habit is completed: confetti, no vibration | ✅ |
-| 7a | History API: check-ins day by day and the result of each period, over a range of days | ✅ |
-| 7b | Week dashboard, with a tab bar (Today, Week, Month, Year) and the history kept on the phone | ✅ |
-| 7c | Month dashboard: calendar coloured by the completion of daily habits | ✅ |
-| 7d | Year dashboard: one square per day | ✅ |
-| 8a | Installable app (PWA): manifest, icons, app files kept on the phone by a service worker, new versions | ✅ |
-| 8b | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API | ✅ |
-| 8c | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone | ✅ |
-| 9 | Continuous integration: tests on every push, the API deployed only when they pass | ✅ |
-| 10a | French interface: texts, dates, screen readers, manifest | ✅ |
-| 10b | Compact Today page: smaller date, icon buttons (level and badges, edit, new habit, account), lower habit rows, days left in the week or month | ✅ |
-| 10c-1 | Habits on chosen weekdays, in the API: the days of a daily habit, stored and sent; only those days count for streaks, points and history | ✅ |
-| 10c-2 | Habits on chosen weekdays, in the app: the days chosen in the form, Today without the habits not due, the phone's rules like the server's | ✅ |
-| 10c-3 | Habits on chosen weekdays, in the dashboards: the days not due are neither done nor missed | ✅ |
-| 10d | Softer, lighter look: rounded corners on buttons, inputs and cards, lower inputs and buttons | ✅ |
-| 10e | Clearer weekday picker in the habit form: the days chosen and not chosen told apart at a glance | ✅ |
-| 10f | Other days on Today: arrows to the days before and after, to check in a forgotten day or in advance | ✅ |
-| 10g-1 | Categories in the API: made by the user, with a name, a colour and a place; given with the day overview | ✅ |
-| 10g-2 | The category of a habit, in the API: one at most; deleting a category keeps its habits, in none | ✅ |
-| 10g-3 | Categories in the app: a page to create, rename, recolour, order and delete them | ✅ |
-| 10g-4 | Categories on Today: chosen in the habit form, a coloured edge on each row, habits grouped by category, a legend | ✅ |
-| 10h-1 | Archived habits, in the API: archived after a day and restored, history up to that day, points and badges kept | ✅ |
-| 10h-2 | Archived habits, in the app: archived from the form, hidden from Today, a page to restore them, dashboards up to the archive | ✅ |
-| 10i | Demo account: filled every night through the API, so its habits always have check-ins up to today | ✅ |
-| 10j-1 | Account deletion, in the API: the user's data, then their Supabase account; the demo account is kept | ✅ |
-| 10j-2 | Account deletion, in the app: a red window that says what is lost, and deletes only once the account's e-mail is typed | ✅ |
-| 10k | The day shown on Today: a green check on the ring of a habit checked in that day, even before its week or month is complete; undo removes a check-in of that day only | ✅ |
-| 10l | Settings page instead of the account, behind a cog icon: a list like the iPhone's Settings (account, categories, archived habits, information), each row opening its own page | ✅ |
-| 10m | The same header on every page: today's date, then home, the level and badges, a new habit and the settings, the one of the page shown marked; on Today, the day shown between the arrows and the edit button under the list; "Annuler" under "Enregistrer" in the forms | ✅ |
-| 11 | Backups | ❔ |
-| 12 | Reminders | ⬜ |
-| 13 | CV showcase: final polish | ⬜ |
+| #     | Step                                                                                                                                                                                                                                                                    | Status |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1     | Backend setup: Spring Boot project, first endpoint, first tests                                                                                                                                                                                                         | ✅     |
+| 2     | Habit domain in pure Java: habits, frequencies, check-ins, progress                                                                                                                                                                                                     | ✅     |
+| 3a    | Application layer: use cases, ports, idempotent writes, architecture tests                                                                                                                                                                                              | ✅     |
+| 3b    | REST API: controllers, JSON, error handling, with temporary in-memory storage                                                                                                                                                                                           | ✅     |
+| 3c    | PostgreSQL: Docker, Flyway, persistence adapter, integration tests                                                                                                                                                                                                      | ✅     |
+| 4a    | Angular app: setup, theme, "Today" screen that reads the day from the API                                                                                                                                                                                               | ✅     |
+| 4b    | Habits from the app: create, edit, delete, check in and undo, with optimistic UI                                                                                                                                                                                        | ✅     |
+| 4c    | Offline: local cache and persistent sync queue (IndexedDB)                                                                                                                                                                                                              | ✅     |
+| 5a    | Sign-in on the backend: Supabase tokens checked by Spring Security, data per user                                                                                                                                                                                       | ✅     |
+| 5b    | Sign-in in the app: sign-in screen, token sent with each call, sign-out                                                                                                                                                                                                 | ✅     |
+| 6a    | Streaks: periods in a row where the target was reached, on the server and on the phone                                                                                                                                                                                  | ✅     |
+| 6b    | Experience points (XP) and levels, on the server and on the phone                                                                                                                                                                                                       | ✅     |
+| 6c    | Badges for streaks and check-ins, on the server and on the phone, with a badges page                                                                                                                                                                                    | ✅     |
+| 6d    | Celebration when a habit is completed: confetti, no vibration                                                                                                                                                                                                           | ✅     |
+| 7a    | History API: check-ins day by day and the result of each period, over a range of days                                                                                                                                                                                   | ✅     |
+| 7b    | Week dashboard, with a tab bar (Today, Week, Month, Year) and the history kept on the phone                                                                                                                                                                             | ✅     |
+| 7c    | Month dashboard: calendar coloured by the completion of daily habits                                                                                                                                                                                                    | ✅     |
+| 7d    | Year dashboard: one square per day                                                                                                                                                                                                                                      | ✅     |
+| 8a    | Installable app (PWA): manifest, icons, app files kept on the phone by a service worker, new versions                                                                                                                                                                   | ✅     |
+| 8b    | Backend ready for production: Docker image, JVM for 512 MB, CORS, tables hidden from Supabase's Data API                                                                                                                                                                | ✅     |
+| 8c    | Deployment: Supabase database, API on Render, front end on GitHub Pages, install on the iPhone                                                                                                                                                                          | ✅     |
+| 9     | Continuous integration: tests on every push, the API deployed only when they pass                                                                                                                                                                                       | ✅     |
+| 10a   | French interface: texts, dates, screen readers, manifest                                                                                                                                                                                                                | ✅     |
+| 10b   | Compact Today page: smaller date, icon buttons (level and badges, edit, new habit, account), lower habit rows, days left in the week or month                                                                                                                           | ✅     |
+| 10c-1 | Habits on chosen weekdays, in the API: the days of a daily habit, stored and sent; only those days count for streaks, points and history                                                                                                                                | ✅     |
+| 10c-2 | Habits on chosen weekdays, in the app: the days chosen in the form, Today without the habits not due, the phone's rules like the server's                                                                                                                               | ✅     |
+| 10c-3 | Habits on chosen weekdays, in the dashboards: the days not due are neither done nor missed                                                                                                                                                                              | ✅     |
+| 10d   | Softer, lighter look: rounded corners on buttons, inputs and cards, lower inputs and buttons                                                                                                                                                                            | ✅     |
+| 10e   | Clearer weekday picker in the habit form: the days chosen and not chosen told apart at a glance                                                                                                                                                                         | ✅     |
+| 10f   | Other days on Today: arrows to the days before and after, to check in a forgotten day or in advance                                                                                                                                                                     | ✅     |
+| 10g-1 | Categories in the API: made by the user, with a name, a colour and a place; given with the day overview                                                                                                                                                                 | ✅     |
+| 10g-2 | The category of a habit, in the API: one at most; deleting a category keeps its habits, in none                                                                                                                                                                         | ✅     |
+| 10g-3 | Categories in the app: a page to create, rename, recolour, order and delete them                                                                                                                                                                                        | ✅     |
+| 10g-4 | Categories on Today: chosen in the habit form, a coloured edge on each row, habits grouped by category, a legend                                                                                                                                                        | ✅     |
+| 10h-1 | Archived habits, in the API: archived after a day and restored, history up to that day, points and badges kept                                                                                                                                                          | ✅     |
+| 10h-2 | Archived habits, in the app: archived from the form, hidden from Today, a page to restore them, dashboards up to the archive                                                                                                                                            | ✅     |
+| 10i   | Demo account: filled every night through the API, so its habits always have check-ins up to today                                                                                                                                                                       | ✅     |
+| 10j-1 | Account deletion, in the API: the user's data, then their Supabase account; the demo account is kept                                                                                                                                                                    | ✅     |
+| 10j-2 | Account deletion, in the app: a red window that says what is lost, and deletes only once the account's e-mail is typed                                                                                                                                                  | ✅     |
+| 10k   | The day shown on Today: a green check on the ring of a habit checked in that day, even before its week or month is complete; undo removes a check-in of that day only                                                                                                   | ✅     |
+| 10l   | Settings page instead of the account, behind a cog icon: a list like the iPhone's Settings (account, categories, archived habits, information), each row opening its own page                                                                                           | ✅     |
+| 10m   | The same header on every page: today's date, then home, the level and badges, a new habit and the settings, the one of the page shown marked; on Today, the day shown between the arrows and the edit button under the list; "Annuler" under "Enregistrer" in the forms | ✅     |
+| 10n-1 | Holidays and sick days, in the API: pauses stored, changed and deleted, given with the day overview; a period missed during a pause no longer breaks a streak                                                                                                           | ✅     |
+| 10n-2 | Holidays and sick days, in the app: a "Holiday mode" page in the settings to add, change and delete them, the phone's streaks like the server's, an icon next to the day on Today                                                                                       | ⬜     |
+| 10n-3 | Holidays and sick days, in the dashboards: their days in the colour of "all done", with a palm tree or a mask; a holiday in the demo account                                                                                                                            | ⬜     |
+| 11    | Backups                                                                                                                                                                                                                                                                 | ❔     |
+| 12    | Reminders                                                                                                                                                                                                                                                               | ⬜     |
+| 13    | CV showcase: final polish                                                                                                                                                                                                                                               | ⬜     |
 
 Showcase items (tests, CI, README) are added along the way; step 13 is the final polish.
 
@@ -106,6 +109,19 @@ The app never waits for the server: the server may be asleep (a minute or two to
 - [x] Experience points (XP) for each check-in, and levels
 - [x] Badges, e.g. 7 days in a row, 100 glasses of water
 - [x] Celebration when a habit is completed: confetti, no vibration
+
+### Holidays and sick days
+
+Both are pauses, with the same rules: only the icon differs, a palm tree for a holiday, a mask for a sick day. One rule everywhere: during a pause, what is done counts as usual, and what is missed is skipped, neither done nor missed.
+
+- [ ] A "Holiday mode" page in the settings: the list of the holidays and sick days, each with its first and last day, to add, change or delete. Chosen over an on/off switch, easily forgotten on the way out or back: dates can be set in advance, or afterwards for a holiday not declared in time. The past ones are kept, as the streaks and the calendars need them
+- [x] Streaks paused, on the server: a day missed during a pause does not break the streak, a day done still adds to it. Points and badges keep their rules
+- [ ] The same on the phone, before the server answers
+- [x] Weekly and monthly habits: a week or a month with at least one day of pause does not break the streak. Chosen over half of the period, simpler to understand
+- [ ] Month and year calendars: every day of a pause in the colour of "all done", with its icon, even when habits were missed; the same for the weeks and months of the other habits. A pause still to come only has the icon
+- [ ] The days counted above the calendars ("20/22 jours") stay true: a day missed during a pause is left out of the count
+- [ ] Week dashboard: the rings show what was really done; a day of pause without any check-in has the icon instead of an empty ring
+- [ ] Today keeps its rules (checks, rings, counts): only a small icon next to the day tells that it is in a pause
 
 ### Dashboards
 
@@ -168,6 +184,7 @@ The app never waits for the server: the server may be asleep (a minute or two to
 
 ## Later ideas
 
+- Holidays: a name for each one (e.g. "Italy"), habits that stay due during them (e.g. medicine), habits hidden from Today during them, no reminders
 - Setting for the first day of the week
 - Habits on chosen days of the month, e.g. the 1st
 - Native iOS app with Capacitor, home-screen widgets in Swift

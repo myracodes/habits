@@ -27,7 +27,11 @@ class DatabaseSchemaTest {
                 .list();
 
         assertThat(tables).containsExactly(
-                "habits.category", "habits.check_in", "habits.flyway_schema_history", "habits.habit");
+                "habits.category",
+                "habits.check_in",
+                "habits.flyway_schema_history",
+                "habits.habit",
+                "habits.pause");
     }
 
 }

@@ -10,15 +10,19 @@ import static org.assertj.core.api.Assertions.tuple;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCategoryRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
+import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryPauseRepository;
 import io.github.myracodes.habits.habit.domain.Achievements;
 import io.github.myracodes.habits.habit.domain.Badge;
 import io.github.myracodes.habits.habit.domain.Category;
 import io.github.myracodes.habits.habit.domain.CategoryColour;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInId;
+import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.Experience;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
+import io.github.myracodes.habits.habit.domain.Pause;
+import io.github.myracodes.habits.habit.domain.PauseReason;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -36,7 +40,9 @@ class GetDayOverviewUseCaseTest {
     private final InMemoryHabitRepository habits = new InMemoryHabitRepository();
     private final InMemoryCheckInRepository checkIns = new InMemoryCheckInRepository();
     private final InMemoryCategoryRepository categories = new InMemoryCategoryRepository();
-    private final GetDayOverviewUseCase getDayOverview = new GetDayOverviewUseCase(habits, checkIns, categories);
+    private final InMemoryPauseRepository pauses = new InMemoryPauseRepository();
+    private final GetDayOverviewUseCase getDayOverview =
+            new GetDayOverviewUseCase(habits, checkIns, categories, pauses);
     private final UserId user = new UserId(UUID.randomUUID());
 
     @Test
@@ -46,6 +52,7 @@ class GetDayOverviewUseCaseTest {
         assertThat(overview.habits()).isEmpty();
         assertThat(overview.experience()).isEqualTo(new Experience(0));
         assertThat(overview.categories()).isEmpty();
+        assertThat(overview.pauses()).isEmpty();
     }
 
     @Test
@@ -57,6 +64,32 @@ class GetDayOverviewUseCaseTest {
         List<Category> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).categories();
 
         assertThat(overview).extracting(Category::getName).containsExactly("Health", "Leisure");
+    }
+
+    @Test
+    void givesTheUsersPausesPastAndToComeOldestFirst() {
+        Pause nextHoliday = pause(user, TUESDAY_DECEMBER_1.plusDays(20), TUESDAY_DECEMBER_1.plusDays(27));
+        Pause sickDay = pause(user, MONDAY_NOVEMBER_30, MONDAY_NOVEMBER_30);
+        pause(new UserId(UUID.randomUUID()), TUESDAY_DECEMBER_1, TUESDAY_DECEMBER_1);
+
+        List<Pause> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).pauses();
+
+        assertThat(overview).containsExactly(sickDay, nextHoliday);
+    }
+
+    @Test
+    void keepsTheStreaksOverThePausesOfTheUserOnly() {
+        Habit piano = Habit.create(user, "Piano", Frequency.daily(1));
+        habits.save(piano);
+        checkIn(piano, TUESDAY_DECEMBER_1.minusDays(3));
+        checkIn(piano, TUESDAY_DECEMBER_1.minusDays(2));
+        pause(new UserId(UUID.randomUUID()), MONDAY_NOVEMBER_30, MONDAY_NOVEMBER_30);
+
+        assertThat(streakOnDecember1()).isZero();
+
+        pause(user, MONDAY_NOVEMBER_30, MONDAY_NOVEMBER_30);
+
+        assertThat(streakOnDecember1()).isEqualTo(2);
     }
 
     @Test
@@ -183,6 +216,16 @@ class GetDayOverviewUseCaseTest {
         assertThat(overview)
                 .extracting(line -> line.habit().getName())
                 .containsExactly("Piano");
+    }
+
+    private int streakOnDecember1() {
+        return getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).habits().getFirst().achievements().streak();
+    }
+
+    private Pause pause(UserId owner, LocalDate start, LocalDate end) {
+        Pause pause = Pause.create(owner, PauseReason.HOLIDAY, new DateRange(start, end));
+        pauses.save(pause);
+        return pause;
     }
 
     private void checkIn(Habit habit, LocalDate date) {

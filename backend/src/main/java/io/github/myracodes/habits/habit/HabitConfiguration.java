@@ -3,20 +3,24 @@ package io.github.myracodes.habits.habit;
 import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresCategoryRepository;
 import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresCheckInRepository;
 import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresHabitRepository;
+import io.github.myracodes.habits.habit.adapter.out.persistence.PostgresPauseRepository;
 import io.github.myracodes.habits.habit.application.ArchiveHabitUseCase;
 import io.github.myracodes.habits.habit.application.CheckInHabitUseCase;
 import io.github.myracodes.habits.habit.application.DeleteCategoryUseCase;
 import io.github.myracodes.habits.habit.application.DeleteHabitUseCase;
+import io.github.myracodes.habits.habit.application.DeletePauseUseCase;
 import io.github.myracodes.habits.habit.application.GetDayOverviewUseCase;
 import io.github.myracodes.habits.habit.application.GetHabitUseCase;
 import io.github.myracodes.habits.habit.application.GetHistoryUseCase;
 import io.github.myracodes.habits.habit.application.RestoreHabitUseCase;
 import io.github.myracodes.habits.habit.application.SaveCategoryUseCase;
 import io.github.myracodes.habits.habit.application.SaveHabitUseCase;
+import io.github.myracodes.habits.habit.application.SavePauseUseCase;
 import io.github.myracodes.habits.habit.application.UndoCheckInUseCase;
 import io.github.myracodes.habits.habit.application.port.CategoryRepository;
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
+import io.github.myracodes.habits.habit.application.port.PauseRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -41,6 +45,11 @@ public class HabitConfiguration {
     @Bean
     public CategoryRepository categoryRepository(JdbcClient jdbc) {
         return new PostgresCategoryRepository(jdbc);
+    }
+
+    @Bean
+    public PauseRepository pauseRepository(JdbcClient jdbc) {
+        return new PostgresPauseRepository(jdbc);
     }
 
     @Bean
@@ -80,8 +89,11 @@ public class HabitConfiguration {
 
     @Bean
     public GetDayOverviewUseCase getDayOverviewUseCase(
-            HabitRepository habits, CheckInRepository checkIns, CategoryRepository categories) {
-        return new GetDayOverviewUseCase(habits, checkIns, categories);
+            HabitRepository habits,
+            CheckInRepository checkIns,
+            CategoryRepository categories,
+            PauseRepository pauses) {
+        return new GetDayOverviewUseCase(habits, checkIns, categories, pauses);
     }
 
     @Bean
@@ -92,6 +104,16 @@ public class HabitConfiguration {
     @Bean
     public DeleteCategoryUseCase deleteCategoryUseCase(CategoryRepository categories, HabitRepository habits) {
         return new DeleteCategoryUseCase(categories, habits);
+    }
+
+    @Bean
+    public SavePauseUseCase savePauseUseCase(PauseRepository pauses) {
+        return new SavePauseUseCase(pauses);
+    }
+
+    @Bean
+    public DeletePauseUseCase deletePauseUseCase(PauseRepository pauses) {
+        return new DeletePauseUseCase(pauses);
     }
 
     @Bean

@@ -31,6 +31,8 @@ class ApiSecurityTest {
             "DELETE, /api/habits/" + SOME_ID,
             "PUT, /api/check-ins/" + SOME_ID,
             "DELETE, /api/check-ins/" + SOME_ID,
+            "PUT, /api/pauses/" + SOME_ID,
+            "DELETE, /api/pauses/" + SOME_ID,
     })
     void answersUnauthorizedWithoutAToken(HttpMethod method, String path) {
         assertThat(mvc.method(method).uri(path))

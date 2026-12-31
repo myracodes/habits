@@ -49,6 +49,21 @@ class DateRangeTest {
     }
 
     @Test
+    void overlapsARangeWithADayInCommon() {
+        assertThat(week.overlaps(week)).isTrue();
+        assertThat(week.overlaps(new DateRange(MONDAY.minusDays(3), MONDAY))).isTrue();
+        assertThat(week.overlaps(new DateRange(SUNDAY, SUNDAY.plusDays(3)))).isTrue();
+        assertThat(week.overlaps(new DateRange(MONDAY.plusDays(2), MONDAY.plusDays(2)))).as("inside").isTrue();
+        assertThat(week.overlaps(new DateRange(MONDAY.minusDays(1), SUNDAY.plusDays(1)))).as("around").isTrue();
+    }
+
+    @Test
+    void doesNotOverlapTheRangesJustBeforeAndAfter() {
+        assertThat(week.overlaps(new DateRange(MONDAY.minusDays(3), MONDAY.minusDays(1)))).isFalse();
+        assertThat(week.overlaps(new DateRange(SUNDAY.plusDays(1), SUNDAY.plusDays(3)))).isFalse();
+    }
+
+    @Test
     void lengthCountsBothEnds() {
         assertThat(week.length()).isEqualTo(7);
         assertThat(new DateRange(MONDAY, MONDAY).length()).isEqualTo(1);

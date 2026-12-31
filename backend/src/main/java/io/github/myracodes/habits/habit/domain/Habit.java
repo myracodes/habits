@@ -139,7 +139,9 @@ public class Habit {
 
     /**
      * Number of periods in a row where the target was reached, up to the period of {@code current}.
-     * Days the habit is not due are skipped: they neither count nor break the streak.
+     * Days the habit is not due are skipped: they neither count nor break the streak. So are the periods
+     * missed during a {@link Pause}; those completed during it count as usual. One day of pause is
+     * enough: a week with a day of holiday, if missed, does not break the streak of a weekly habit.
      *
      * <p>That period only counts once completed. Until then, it does not break the streak: there is
      * still time to reach the target. Earlier periods are read from {@code checkInsPerDay}, and judged
@@ -147,13 +149,16 @@ public class Habit {
      *
      * <p>{@code current} is the progress given by {@link #progressOn}: the streak always agrees with it.
      */
-    public int streak(Progress current, Collection<CheckInCount> checkInsPerDay) {
+    public int streak(Progress current, Collection<CheckInCount> checkInsPerDay, Collection<Pause> pauses) {
         Map<DateRange, Integer> donePerPeriod = donePerPeriod(checkInsPerDay);
         int streak = current.isCompleted() ? 1 : 0;
         DateRange period = frequency.periodBefore(current.period());
-        // Stops at the first missed period. There always is one: the period before the first check-in.
-        while (donePerPeriod.getOrDefault(period, 0) >= frequency.times()) {
-            streak++;
+        // Stops at the first period missed outside a pause. There always is one: before the first
+        // check-in, once the pauses, which are never endless, are behind.
+        while (isCompleted(period, donePerPeriod) || isPausedDuring(period, pauses)) {
+            if (isCompleted(period, donePerPeriod)) {
+                streak++;
+            }
             period = frequency.periodBefore(period);
         }
         return streak;
@@ -179,7 +184,7 @@ public class Habit {
      * The longest streak of this habit up to the period of {@code current}: the current streak, or an
      * older one if it was longer. Periods are judged as for {@link #streak}.
      */
-    public int bestStreak(Progress current, Collection<CheckInCount> checkInsPerDay) {
+    public int bestStreak(Progress current, Collection<CheckInCount> checkInsPerDay, Collection<Pause> pauses) {
         Map<DateRange, Integer> donePerPeriod = donePerPeriod(checkInsPerDay);
         LocalDate firstDay = donePerPeriod.keySet().stream()
                 .map(DateRange::start)
@@ -190,7 +195,11 @@ public class Habit {
         // Back in time, one period after the other, down to the first check-in.
         DateRange period = frequency.periodBefore(current.period());
         while (!period.end().isBefore(firstDay)) {
-            streak = donePerPeriod.getOrDefault(period, 0) >= frequency.times() ? streak + 1 : 0;
+            if (isCompleted(period, donePerPeriod)) {
+                streak++;
+            } else if (!isPausedDuring(period, pauses)) {
+                streak = 0;
+            }
             best = Math.max(best, streak);
             period = frequency.periodBefore(period);
         }
@@ -208,11 +217,12 @@ public class Habit {
     }
 
     /** Everything this habit achieved up to the period of {@code current}. */
-    public Achievements achievementsUpTo(Progress current, Collection<CheckInCount> checkInsPerDay) {
-        int bestStreak = bestStreak(current, checkInsPerDay);
+    public Achievements achievementsUpTo(
+            Progress current, Collection<CheckInCount> checkInsPerDay, Collection<Pause> pauses) {
+        int bestStreak = bestStreak(current, checkInsPerDay, pauses);
         int totalCheckIns = totalCheckIns(current, checkInsPerDay);
         return new Achievements(
-                streak(current, checkInsPerDay),
+                streak(current, checkInsPerDay, pauses),
                 bestStreak,
                 totalCheckIns,
                 points(current, checkInsPerDay),
@@ -264,6 +274,15 @@ public class Habit {
             return true;
         }
         return period.contains(archivedOn) && donePerPeriod.getOrDefault(period, 0) > 0;
+    }
+
+    private boolean isCompleted(DateRange period, Map<DateRange, Integer> donePerPeriod) {
+        return donePerPeriod.getOrDefault(period, 0) >= frequency.times();
+    }
+
+    /** Whether the user was in a pause for at least one day of the period. */
+    private static boolean isPausedDuring(DateRange period, Collection<Pause> pauses) {
+        return pauses.stream().anyMatch(pause -> pause.getRange().overlaps(period));
     }
 
     /** A map from each period to the number of check-ins of this habit, like a "group by" in SQL. */

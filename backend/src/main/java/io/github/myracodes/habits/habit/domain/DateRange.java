@@ -21,6 +21,11 @@ public record DateRange(LocalDate start, LocalDate end) {
         return !day.isBefore(start) && !day.isAfter(end);
     }
 
+    /** Whether the two ranges have at least one day in common. */
+    public boolean overlaps(DateRange other) {
+        return !start.isAfter(other.end) && !end.isBefore(other.start);
+    }
+
     /** The number of days in this range, both ends included: 7 for a week. */
     public long length() {
         return ChronoUnit.DAYS.between(start, end) + 1;

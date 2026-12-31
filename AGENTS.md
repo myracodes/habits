@@ -64,7 +64,14 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - A field added to a request is optional, with a default, as long as an older app may send requests without it: the app on the phone updates later than the API, and its outbox may hold changes saved before (e.g. a frequency without `days` is due every day).
 - Errors use the problem details format (RFC 9457), mapped in `ApiExceptionHandler`: 400 invalid value, 404 not found, 409 conflict; 503 when Supabase could not delete an account, which the same request finishes later. Spring Security answers 401, without a body, when the token is missing or invalid.
 - Dates in URLs and JSON use the ISO format: `2026-12-12`.
-- The app reads everything the Today screen needs with the day overview (`GET /api/days/{date}`), the user's categories included: no endpoint lists what it already gives.
+- The app reads everything the Today screen needs with the day overview (`GET /api/days/{date}`), the user's categories and pauses included: no endpoint lists what it already gives.
+
+## Pauses
+
+- A `Pause` is a range of days, both ends included, when the user may miss their habits without losing a streak. Its reason, `HOLIDAY` or `SICKNESS`, only chooses the icon: the rules never depend on it. It is about all the user's habits.
+- One rule everywhere: during a pause, what is done counts as usual, and what is missed is skipped, neither done nor missed. A week or a month with a single day of pause is protected whole.
+- Only the streaks (`streak`, `bestStreak`, so their badges) depend on pauses. Points, check-ins, progress and the history do not: the history says what was really done, and the app draws the pauses on it.
+- Past pauses are kept: streaks are computed from the whole history, never stored. Adding, changing or deleting a pause changes them at once, the past included.
 
 ## Security
 

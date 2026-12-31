@@ -9,6 +9,7 @@ import io.github.myracodes.habits.account.application.port.SignInAccountsUnavail
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCategoryRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
+import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryPauseRepository;
 import io.github.myracodes.habits.habit.domain.Category;
 import io.github.myracodes.habits.habit.domain.CategoryColour;
 import io.github.myracodes.habits.habit.domain.CheckIn;
@@ -16,6 +17,8 @@ import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
+import io.github.myracodes.habits.habit.domain.Pause;
+import io.github.myracodes.habits.habit.domain.PauseReason;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
 import java.util.List;
@@ -30,15 +33,16 @@ class DeleteAccountUseCaseTest {
     private final InMemoryHabitRepository habits = new InMemoryHabitRepository();
     private final InMemoryCheckInRepository checkIns = new InMemoryCheckInRepository();
     private final InMemoryCategoryRepository categories = new InMemoryCategoryRepository();
+    private final InMemoryPauseRepository pauses = new InMemoryPauseRepository();
     private final InMemorySignInAccounts accounts = new InMemorySignInAccounts();
     private final UserId user = new UserId(UUID.randomUUID());
     private final UserId otherUser = new UserId(UUID.randomUUID());
     private final UserId demoUser = new UserId(UUID.randomUUID());
     private final DeleteAccountUseCase deleteAccount =
-            new DeleteAccountUseCase(habits, checkIns, categories, accounts, Optional.of(demoUser));
+            new DeleteAccountUseCase(habits, checkIns, categories, pauses, accounts, Optional.of(demoUser));
 
     @Test
-    void deletesTheUsersHabitsCheckInsCategoriesAndAccount() {
+    void deletesTheUsersHabitsCheckInsCategoriesPausesAndAccount() {
         Habit water = storeHabitWithCheckIn(user);
 
         deleteAccount.delete(user);
@@ -46,6 +50,7 @@ class DeleteAccountUseCaseTest {
         assertThat(habits.findAllOwnedBy(user)).isEmpty();
         assertThat(checkIns.findWithin(List.of(water.getId()), new DateRange(DAY, DAY))).isEmpty();
         assertThat(categories.findAllOwnedBy(user)).isEmpty();
+        assertThat(pauses.findAllOwnedBy(user)).isEmpty();
         assertThat(accounts.exists(user)).isFalse();
     }
 
@@ -59,6 +64,7 @@ class DeleteAccountUseCaseTest {
         assertThat(habits.findAllOwnedBy(otherUser)).containsExactly(othersHabit);
         assertThat(checkIns.findWithin(List.of(othersHabit.getId()), new DateRange(DAY, DAY))).hasSize(1);
         assertThat(categories.findAllOwnedBy(otherUser)).hasSize(1);
+        assertThat(pauses.findAllOwnedBy(otherUser)).hasSize(1);
         assertThat(accounts.exists(otherUser)).isTrue();
     }
 
@@ -102,6 +108,7 @@ class DeleteAccountUseCaseTest {
         water.putIn(health.getId());
         habits.save(water);
         checkIns.save(new CheckIn(CheckInId.newId(), water.getId(), DAY));
+        pauses.save(Pause.create(owner, PauseReason.HOLIDAY, new DateRange(DAY, DAY)));
         return water;
     }
 

@@ -26,6 +26,7 @@ class HabitTest {
     private static final DateRange WEEK = new DateRange(MONDAY, MONDAY.plusDays(6));
     private static final Set<DayOfWeek> SUNDAY_ONLY = Set.of(DayOfWeek.SUNDAY);
     private static final Set<DayOfWeek> WEEKDAYS = EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY);
+    private static final List<Pause> NO_PAUSE = List.of();
 
     private final UserId owner = new UserId(UUID.randomUUID());
 
@@ -154,7 +155,7 @@ class HabitTest {
                 count(piano, SATURDAY.minusDays(1), 1));
 
         // Not done yet today: the day is not over, so the streak is not broken.
-        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history)).isEqualTo(3);
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history, NO_PAUSE)).isEqualTo(3);
     }
 
     @Test
@@ -162,7 +163,7 @@ class HabitTest {
         Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
         List<CheckInCount> history = List.of(count(piano, SATURDAY.minusDays(1), 1));
 
-        assertThat(piano.streak(completedOn(piano, SATURDAY), history)).isEqualTo(2);
+        assertThat(piano.streak(completedOn(piano, SATURDAY), history, NO_PAUSE)).isEqualTo(2);
     }
 
     @Test
@@ -170,8 +171,8 @@ class HabitTest {
         Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
         List<CheckInCount> history = List.of(count(piano, SATURDAY.minusDays(2), 1));
 
-        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history)).isZero();
-        assertThat(piano.streak(completedOn(piano, SATURDAY), history)).isEqualTo(1);
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history, NO_PAUSE)).isZero();
+        assertThat(piano.streak(completedOn(piano, SATURDAY), history, NO_PAUSE)).isEqualTo(1);
     }
 
     @Test
@@ -182,7 +183,7 @@ class HabitTest {
                 count(water, SATURDAY.minusDays(2), 2),
                 count(water, SATURDAY.minusDays(1), 4));
 
-        assertThat(water.streak(notStartedOn(water, SATURDAY), history)).isEqualTo(1);
+        assertThat(water.streak(notStartedOn(water, SATURDAY), history, NO_PAUSE)).isEqualTo(1);
     }
 
     @Test
@@ -197,7 +198,7 @@ class HabitTest {
                 // Week of 16 November: once only.
                 count(singing, PREVIOUS_SUNDAY.minusDays(14), 1));
 
-        assertThat(singing.streak(notStartedOn(singing, SATURDAY), history)).isEqualTo(2);
+        assertThat(singing.streak(notStartedOn(singing, SATURDAY), history, NO_PAUSE)).isEqualTo(2);
     }
 
     @Test
@@ -206,7 +207,7 @@ class HabitTest {
         // The history may already hold today's check-ins: the progress given is the reference.
         List<CheckInCount> history = List.of(count(piano, SATURDAY, 1), count(piano, SATURDAY.minusDays(1), 1));
 
-        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history)).isEqualTo(1);
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history, NO_PAUSE)).isEqualTo(1);
     }
 
     @Test
@@ -215,7 +216,7 @@ class HabitTest {
         Habit sport = Habit.create(owner, "Exercise", Frequency.daily(1));
         List<CheckInCount> history = List.of(count(sport, SATURDAY.minusDays(1), 1));
 
-        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history)).isZero();
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history, NO_PAUSE)).isZero();
     }
 
     @Test
@@ -225,7 +226,7 @@ class HabitTest {
 
         water.changeFrequency(Frequency.daily(2));
 
-        assertThat(water.streak(notStartedOn(water, SATURDAY), history)).isZero();
+        assertThat(water.streak(notStartedOn(water, SATURDAY), history, NO_PAUSE)).isZero();
     }
 
     @Test
@@ -285,8 +286,8 @@ class HabitTest {
                 count(piano, SATURDAY.minusDays(2), 1),
                 count(piano, SATURDAY.minusDays(1), 1));
 
-        assertThat(piano.bestStreak(notStartedOn(piano, SATURDAY), history)).isEqualTo(2);
-        assertThat(piano.bestStreak(completedOn(piano, SATURDAY), history)).isEqualTo(3);
+        assertThat(piano.bestStreak(notStartedOn(piano, SATURDAY), history, NO_PAUSE)).isEqualTo(2);
+        assertThat(piano.bestStreak(completedOn(piano, SATURDAY), history, NO_PAUSE)).isEqualTo(3);
     }
 
     @Test
@@ -300,7 +301,7 @@ class HabitTest {
                 count(piano, SATURDAY.minusDays(3), 1),
                 count(piano, SATURDAY.minusDays(1), 1));
 
-        assertThat(piano.bestStreak(completedOn(piano, SATURDAY), history)).isEqualTo(4);
+        assertThat(piano.bestStreak(completedOn(piano, SATURDAY), history, NO_PAUSE)).isEqualTo(4);
     }
 
     @Test
@@ -308,7 +309,7 @@ class HabitTest {
         Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
         List<CheckInCount> history = List.of(count(water, SATURDAY.minusDays(1), 2));
 
-        assertThat(water.bestStreak(notStartedOn(water, SATURDAY), history)).isZero();
+        assertThat(water.bestStreak(notStartedOn(water, SATURDAY), history, NO_PAUSE)).isZero();
     }
 
     @Test
@@ -335,7 +336,7 @@ class HabitTest {
                 .map(day -> count(piano, day, 1))
                 .toList();
 
-        Achievements achievements = piano.achievementsUpTo(completedOn(piano, SATURDAY), history);
+        Achievements achievements = piano.achievementsUpTo(completedOn(piano, SATURDAY), history, NO_PAUSE);
 
         assertThat(achievements).isEqualTo(new Achievements(8, 8, 8, 240, List.of(
                 new Badge(Badge.Kind.STREAK, 7),
@@ -518,8 +519,8 @@ class HabitTest {
                 count(vitamins, PREVIOUS_SUNDAY, 1));
 
         // Saturday: the days since Sunday are not due, so they do not break the streak.
-        assertThat(vitamins.streak(notStartedOn(vitamins, SATURDAY), history)).isEqualTo(3);
-        assertThat(vitamins.streak(completedOn(vitamins, SATURDAY.plusDays(1)), history)).isEqualTo(4);
+        assertThat(vitamins.streak(notStartedOn(vitamins, SATURDAY), history, NO_PAUSE)).isEqualTo(3);
+        assertThat(vitamins.streak(completedOn(vitamins, SATURDAY.plusDays(1)), history, NO_PAUSE)).isEqualTo(4);
     }
 
     @Test
@@ -527,7 +528,7 @@ class HabitTest {
         Habit vitamins = Habit.create(owner, "Vitamins", Frequency.daily(1, SUNDAY_ONLY));
         List<CheckInCount> history = List.of(count(vitamins, PREVIOUS_SUNDAY.minusWeeks(1), 1));
 
-        assertThat(vitamins.streak(notStartedOn(vitamins, SATURDAY), history)).isZero();
+        assertThat(vitamins.streak(notStartedOn(vitamins, SATURDAY), history, NO_PAUSE)).isZero();
     }
 
     @Test
@@ -538,7 +539,7 @@ class HabitTest {
                 .map(weeksAgo -> count(vitamins, PREVIOUS_SUNDAY.minusWeeks(weeksAgo), 1))
                 .toList();
 
-        assertThat(vitamins.bestStreak(notStartedOn(vitamins, SATURDAY), history)).isEqualTo(3);
+        assertThat(vitamins.bestStreak(notStartedOn(vitamins, SATURDAY), history, NO_PAUSE)).isEqualTo(3);
     }
 
     @Test
@@ -581,6 +582,136 @@ class HabitTest {
     }
 
     @Test
+    void daysMissedDuringAPauseDoNotBreakTheStreak() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        // Two days in a row, three days of holiday without piano, then yesterday.
+        List<CheckInCount> history = List.of(
+                count(piano, SATURDAY.minusDays(6), 1),
+                count(piano, SATURDAY.minusDays(5), 1),
+                count(piano, SATURDAY.minusDays(1), 1));
+        List<Pause> holiday = List.of(pause(SATURDAY.minusDays(4), SATURDAY.minusDays(2)));
+
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history, holiday)).isEqualTo(3);
+        assertThat(piano.streak(completedOn(piano, SATURDAY), history, holiday)).isEqualTo(4);
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history, NO_PAUSE)).isEqualTo(1);
+    }
+
+    @Test
+    void daysDoneDuringAPauseAddToTheStreak() {
+        Habit water = Habit.create(owner, "Drink water", Frequency.daily(3));
+        // During the holiday: three times, then twice only, which is a missed day, then nothing.
+        List<CheckInCount> history = List.of(
+                count(water, SATURDAY.minusDays(4), 3),
+                count(water, SATURDAY.minusDays(3), 3),
+                count(water, SATURDAY.minusDays(2), 2));
+        List<Pause> holiday = List.of(pause(SATURDAY.minusDays(3), SATURDAY.minusDays(1)));
+
+        assertThat(water.streak(notStartedOn(water, SATURDAY), history, holiday)).isEqualTo(2);
+    }
+
+    @Test
+    void aDayMissedJustBeforeOrAfterAPauseBreaksTheStreak() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        List<CheckInCount> history = List.of(count(piano, SATURDAY.minusDays(5), 1));
+
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history,
+                List.of(pause(SATURDAY.minusDays(4), SATURDAY.minusDays(1))))).isEqualTo(1);
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history,
+                List.of(pause(SATURDAY.minusDays(3), SATURDAY.minusDays(1))))).isZero();
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history,
+                List.of(pause(SATURDAY.minusDays(4), SATURDAY.minusDays(2))))).isZero();
+    }
+
+    @Test
+    void severalPausesMayFollowOrOverlapEachOther() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        List<CheckInCount> history = List.of(count(piano, SATURDAY.minusDays(6), 1));
+        List<Pause> pauses = List.of(
+                pause(SATURDAY.minusDays(5), SATURDAY.minusDays(3)),
+                pause(SATURDAY.minusDays(4), SATURDAY.minusDays(2)),
+                pause(SATURDAY.minusDays(1), SATURDAY.plusDays(3)));
+
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history, pauses)).isEqualTo(1);
+    }
+
+    @Test
+    void streakIsZeroWhenThereIsNothingBeforeAPause() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        List<Pause> holiday = List.of(pause(SATURDAY.minusDays(4), SATURDAY.minusDays(1)));
+
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), List.of(), holiday)).isZero();
+        assertThat(piano.bestStreak(notStartedOn(piano, SATURDAY), List.of(), holiday)).isZero();
+    }
+
+    @Test
+    void aSingleDayOfPauseKeepsTheStreakOfAWeeklyHabit() {
+        Habit singing = Habit.create(owner, "Sing", Frequency.weekly(2));
+        // Week of 23 November: done. Week of 30 November: once only, with a sick day on Sunday.
+        List<CheckInCount> history = List.of(
+                count(singing, PREVIOUS_SUNDAY.minusDays(9), 2),
+                count(singing, PREVIOUS_SUNDAY.minusDays(5), 1));
+        List<Pause> sickDay = List.of(pause(PREVIOUS_SUNDAY, PREVIOUS_SUNDAY));
+
+        assertThat(singing.streak(notStartedOn(singing, SATURDAY), history, sickDay)).isEqualTo(1);
+        assertThat(singing.streak(notStartedOn(singing, SATURDAY), history, NO_PAUSE)).isZero();
+    }
+
+    @Test
+    void aSingleDayOfPauseKeepsTheStreakOfAMonthlyHabit() {
+        Habit cleaning = Habit.create(owner, "Clean the oven", Frequency.monthly(1));
+        // Done in October, not in November, with a holiday on its last day.
+        List<CheckInCount> history = List.of(count(cleaning, MONDAY.minusMonths(2), 1));
+        LocalDate lastDayOfNovember = MONDAY.withDayOfMonth(1).minusDays(1);
+        List<Pause> holiday = List.of(pause(lastDayOfNovember, lastDayOfNovember));
+
+        assertThat(cleaning.streak(notStartedOn(cleaning, SATURDAY), history, holiday)).isEqualTo(1);
+        assertThat(cleaning.streak(notStartedOn(cleaning, SATURDAY), history, NO_PAUSE)).isZero();
+    }
+
+    @Test
+    void aPauseOnADueDayKeepsTheStreakOfAHabitOnChosenDays() {
+        Habit vitamins = Habit.create(owner, "Vitamins", Frequency.daily(1, SUNDAY_ONLY));
+        List<CheckInCount> history = List.of(count(vitamins, PREVIOUS_SUNDAY.minusWeeks(1), 1));
+
+        assertThat(vitamins.streak(notStartedOn(vitamins, SATURDAY), history,
+                List.of(pause(PREVIOUS_SUNDAY, PREVIOUS_SUNDAY)))).isEqualTo(1);
+        // The day before the missed Sunday: the habit was not due, so the pause protects nothing.
+        assertThat(vitamins.streak(notStartedOn(vitamins, SATURDAY), history,
+                List.of(pause(PREVIOUS_SUNDAY.minusDays(1), PREVIOUS_SUNDAY.minusDays(1))))).isZero();
+    }
+
+    @Test
+    void bestStreakSkipsTheDaysMissedDuringAPause() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        // Two days, two of holiday, two more, then two days missed: the best streak is over.
+        List<CheckInCount> history = Stream.of(8, 7, 4, 3)
+                .map(daysAgo -> count(piano, SATURDAY.minusDays(daysAgo), 1))
+                .toList();
+        List<Pause> holiday = List.of(pause(SATURDAY.minusDays(6), SATURDAY.minusDays(5)));
+
+        assertThat(piano.bestStreak(notStartedOn(piano, SATURDAY), history, holiday)).isEqualTo(4);
+        assertThat(piano.streak(notStartedOn(piano, SATURDAY), history, holiday)).isZero();
+        assertThat(piano.bestStreak(notStartedOn(piano, SATURDAY), history, NO_PAUSE)).isEqualTo(2);
+    }
+
+    @Test
+    void achievementsCountTheStreaksWithThePausesAndThePointsWithout() {
+        Habit piano = Habit.create(owner, "Piano", Frequency.daily(1));
+        // Six days in a row, with a day of holiday missed in the middle, then today.
+        List<CheckInCount> history = Stream.of(7, 6, 5, 3, 2, 1)
+                .map(daysAgo -> count(piano, SATURDAY.minusDays(daysAgo), 1))
+                .toList();
+        List<Pause> holiday = List.of(pause(SATURDAY.minusDays(4), SATURDAY.minusDays(4)));
+
+        Achievements achievements = piano.achievementsUpTo(completedOn(piano, SATURDAY), history, holiday);
+
+        // Seven days done, 30 points each: the day missed brings nothing.
+        assertThat(achievements).isEqualTo(new Achievements(7, 7, 7, 210, List.of(
+                new Badge(Badge.Kind.STREAK, 7),
+                new Badge(Badge.Kind.CHECK_INS, 1))));
+    }
+
+    @Test
     void habitsWithTheSameIdAreEqual() {
         HabitId id = HabitId.newId();
 
@@ -610,6 +741,10 @@ class HabitTest {
 
     private static CheckInCount count(Habit habit, LocalDate date, int count) {
         return new CheckInCount(habit.getId(), date, count);
+    }
+
+    private Pause pause(LocalDate start, LocalDate end) {
+        return Pause.create(owner, PauseReason.HOLIDAY, new DateRange(start, end));
     }
 
     private static Progress notStartedOn(Habit habit, LocalDate day) {

@@ -4,6 +4,7 @@ import io.github.myracodes.habits.habit.application.CategoryNotFoundException;
 import io.github.myracodes.habits.habit.application.CheckInConflictException;
 import io.github.myracodes.habits.habit.application.HabitArchivedException;
 import io.github.myracodes.habits.habit.application.HabitNotFoundException;
+import io.github.myracodes.habits.habit.application.PauseNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,6 +24,11 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(CategoryNotFoundException.class)
     public ProblemDetail categoryNotFound(CategoryNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(PauseNotFoundException.class)
+    public ProblemDetail pauseNotFound(PauseNotFoundException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 

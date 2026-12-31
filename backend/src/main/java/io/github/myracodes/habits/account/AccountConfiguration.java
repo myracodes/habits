@@ -6,6 +6,7 @@ import io.github.myracodes.habits.account.application.port.SignInAccounts;
 import io.github.myracodes.habits.habit.application.port.CategoryRepository;
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
+import io.github.myracodes.habits.habit.application.port.PauseRepository;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.Duration;
 import java.util.Optional;
@@ -36,12 +37,13 @@ public class AccountConfiguration {
             HabitRepository habits,
             CheckInRepository checkIns,
             CategoryRepository categories,
+            PauseRepository pauses,
             SignInAccounts accounts,
             @Value("${habits.demo-user-id}") String demoUserId) {
         Optional<UserId> demoAccount = demoUserId.isBlank()
                 ? Optional.empty()
                 : Optional.of(new UserId(UUID.fromString(demoUserId.strip())));
-        return new DeleteAccountUseCase(habits, checkIns, categories, accounts, demoAccount);
+        return new DeleteAccountUseCase(habits, checkIns, categories, pauses, accounts, demoAccount);
     }
 
 }
