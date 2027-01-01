@@ -118,6 +118,10 @@ describe("the demo scenario", () => {
         );
     });
 
+    it("goes to the dentist once a year", () => {
+        assert.deepEqual(daysDone(habit("dentist"), LAST_YEAR), ["2026-01-15"]);
+    });
+
     it("misses most of its habits on holiday and when sick, but never meditation", () => {
         const paused = daysFrom("2026-01-01", TODAY).filter(isPaused);
         const others = DEMO_HABITS.filter(({ evenOnPause }) => !evenOnPause);

@@ -268,6 +268,28 @@ describe("HabitFormPage", () => {
             expect(request.request.body.frequency.days).toEqual(EVERY_DAY);
         });
 
+        it("offers a day, a week, a month or a year, and saves a yearly habit", async () => {
+            const fixture = await renderNewHabitForm();
+            const cadences = [...field(fixture, "select").querySelectorAll("option")];
+            expect(cadences.map(({ textContent }) => textContent)).toEqual([
+                "jour",
+                "semaine",
+                "mois",
+                "an",
+            ]);
+            type(fixture, "#habit-name", "See the dentist");
+            type(fixture, "select", "YEARLY");
+
+            await submit(fixture);
+
+            const request = backend.expectOne({ method: "PUT" });
+            expect(request.request.body.frequency).toEqual({
+                times: 1,
+                cadence: "YEARLY",
+                days: EVERY_DAY,
+            });
+        });
+
         it("rejects a name longer than 100 characters", async () => {
             const fixture = await renderNewHabitForm();
             type(fixture, "#habit-name", "a".repeat(101));

@@ -98,8 +98,8 @@ export function lastCheckInOn(habit: HabitProgress, day: string): CheckIn | unde
 
 /**
  * Whether the habit is done on that day, as its check says. A daily habit's period is its day: done
- * once its target is reached. A weekly or monthly habit is done on the days it was checked in, even
- * before its period is complete.
+ * once its target is reached. A weekly, monthly or yearly habit is done on the days it was checked
+ * in, even before its period is complete.
  */
 export function isDoneOn(habit: HabitProgress, day: string): boolean {
     if (habit.frequency.cadence === "DAILY") {

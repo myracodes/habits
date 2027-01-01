@@ -1,15 +1,25 @@
 import { byStart, isPausedDuring, pauseOn, pauseShownOn } from "./pauses";
-import { pauseOver, TEST_DAY, TEST_WEEK } from "./testing";
+import { Pause } from "./habit";
+import { pauseOver, TEST_DAY, TEST_MONTH, TEST_WEEK, TEST_YEAR } from "./testing";
 
 describe("pauses", () => {
     it("pause a period with a single day in common", () => {
         const { start, end } = TEST_WEEK;
 
-        expect(isPausedDuring([pauseOver("2026-12-01", start)], TEST_WEEK)).toBe(true);
-        expect(isPausedDuring([pauseOver(end, "2026-12-20")], TEST_WEEK)).toBe(true);
-        expect(isPausedDuring([pauseOver("2026-12-01", "2026-12-06")], TEST_WEEK)).toBe(false);
-        expect(isPausedDuring([pauseOver("2026-12-14", "2026-12-20")], TEST_WEEK)).toBe(false);
-        expect(isPausedDuring([], TEST_WEEK)).toBe(false);
+        const isWeekPaused = (...pauses: Pause[]) => isPausedDuring(pauses, "WEEKLY", TEST_WEEK);
+
+        expect(isWeekPaused(pauseOver("2026-12-01", start))).toBe(true);
+        expect(isWeekPaused(pauseOver(end, "2026-12-20"))).toBe(true);
+        expect(isWeekPaused(pauseOver("2026-12-01", "2026-12-06"))).toBe(false);
+        expect(isWeekPaused(pauseOver("2026-12-14", "2026-12-20"))).toBe(false);
+        expect(isWeekPaused()).toBe(false);
+    });
+
+    it("do not protect a year: nearly every year has one", () => {
+        const holiday = pauseOver("2026-08-03", "2026-08-16");
+
+        expect(isPausedDuring([holiday], "MONTHLY", TEST_MONTH)).toBe(false);
+        expect(isPausedDuring([holiday], "YEARLY", TEST_YEAR)).toBe(false);
     });
 
     it("are found by one of their days, the first and the last included", () => {

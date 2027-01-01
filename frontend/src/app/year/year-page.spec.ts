@@ -20,6 +20,7 @@ import {
     TEST_YEAR,
     weeklyHabit,
     yearHistory,
+    yearlyHabit,
 } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
@@ -263,6 +264,23 @@ describe("YearPage", () => {
         const cards = element(fixture).querySelectorAll(".habit");
         expect(cards[0].classList).not.toContain("completed");
         expect(cards[1].classList).toContain("completed");
+    });
+
+    it("shows a yearly habit as a single square, which a pause does not colour", async () => {
+        const dentist = yearlyHabit("See the dentist", 1);
+
+        const fixture = await renderPageWith(
+            [dentist],
+            yearHistory(
+                habitHistory(dentist, {}, [periodSummary(TEST_YEAR.start, TEST_YEAR.end, 0, 1)]),
+            ),
+            [pauseOver("2026-08-03", "2026-08-16")],
+        );
+
+        expect(textOf(fixture, ".habit .summary")).toEqual(["0/1\u00a0fois"]);
+        expect(textOf(fixture, ".habit .period .visually-hidden")).toEqual(["2026\u00a0: 0 sur 1"]);
+        const squares = [...element(fixture).querySelectorAll(".habit .square")];
+        expect(squares.map(({ className }) => className)).toEqual(["square none"]);
     });
 
     it("shows the days, weeks and months of a pause as done, with its letter", async () => {

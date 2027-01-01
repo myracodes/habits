@@ -168,7 +168,7 @@ export class HabitFormPage implements OnInit {
         this.store.saveHabit({
             id: this.habitId() ?? this.newHabitId,
             name: name.trim(),
-            // A weekly or monthly habit is due every day: the days chosen before no longer apply.
+            // Only a daily habit has days of its own: those chosen before no longer apply to another.
             frequency: { times, cadence, days: cadence === "DAILY" ? days : EVERY_DAY },
             // Deleted meanwhile, e.g. on another device: the server would refuse it.
             categoryId: this.store.category(categoryId) === undefined ? null : categoryId,

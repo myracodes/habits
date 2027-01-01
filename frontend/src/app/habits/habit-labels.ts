@@ -36,11 +36,13 @@ const PERIOD: Record<Cadence, Word> = {
     DAILY: { one: "jour", many: "jours" },
     WEEKLY: { one: "semaine", many: "semaines" },
     MONTHLY: { one: "mois", many: "mois" },
+    YEARLY: { one: "an", many: "ans" },
 };
 const CURRENT_PERIOD: Record<Cadence, string> = {
     DAILY: "aujourd'hui",
     WEEKLY: "cette semaine",
     MONTHLY: "ce mois-ci",
+    YEARLY: "cette année",
 };
 /** The days of the week: their letter on the form's buttons, short, and in words. */
 export const DAY_NAMES: Record<DayOfWeek, { letter: string; short: string; long: string }> = {
@@ -107,7 +109,7 @@ export function completedLabel({ name, frequency }: HabitProgress): string {
 /**
  * A habit of the day shown, for screen readers, which hear it after its name: "2 sur 3 aujourd'hui,
  * 5 jours d'affilée", "1 sur 2 cette semaine, fait aujourd'hui, 5 jours restants". What the check
- * of a weekly or monthly habit says, in words: done on the day shown, today or another day.
+ * of a weekly, monthly or yearly habit says, in words: done on the day shown, today or another day.
  */
 export function progressLabel(habit: HabitProgress, day: string, today = day): string {
     const { frequency, progress, streak } = habit;
@@ -122,8 +124,8 @@ export function progressLabel(habit: HabitProgress, day: string, today = day): s
 }
 
 /**
- * Under a weekly or monthly habit, the period its count is about, and the days left to complete
- * it: "cette semaine · 5 j restants", "ce mois-ci · dernier jour", "cette semaine" once done.
+ * Under a weekly, monthly or yearly habit, the period its count is about, and the days left to
+ * complete it: "cette semaine · 5 j restants", "ce mois-ci · dernier jour", "cette semaine" once done.
  * A daily habit has none: its count is about today, as the whole page.
  */
 export function currentPeriodLabel(habit: HabitProgress, today: string): string | undefined {
@@ -173,7 +175,7 @@ export function spokenDaysLabel(frequency: Frequency): string | undefined {
         : new Intl.ListFormat(LOCALE, { type: "conjunction" }).format(days);
 }
 
-/** The days left to complete a weekly or monthly habit, today included. None once it is done. */
+/** The days left to complete a weekly, monthly or yearly habit, today included. None once it is done. */
 function daysLeft({ frequency, progress }: HabitProgress, today: string): number | undefined {
     if (frequency.cadence === "DAILY" || progress.completed) {
         return undefined;
@@ -263,7 +265,7 @@ function calendarMonthStateLabel(
     }
 }
 
-/** A week or a month of a habit, for screen readers: "1 sur 2", "pas encore suivie"... */
+/** A week, a month or a year of a habit, for screen readers: "1 sur 2", "pas encore suivie"... */
 export function periodCellLabel(period: PeriodCell): string {
     return withPause(periodStateLabel(period), period.pause);
 }
@@ -279,7 +281,7 @@ function periodStateLabel({ state, done, target }: PeriodCell): string {
     }
 }
 
-/** How a weekly or monthly habit went: "2/3 semaines", or "2/4 fois" over a single month. */
+/** How a weekly, monthly or yearly habit went: "2/3 semaines", or "2/4 fois" over a single period. */
 export function periodRowSummaryLabel(
     { cadence, periods }: PeriodRow,
     { done, target }: PeriodRowSummary,

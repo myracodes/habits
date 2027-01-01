@@ -43,6 +43,20 @@ describe("periodContaining", () => {
             "2028-02-01",
             "2028-02-29",
         ],
+        [
+            "a year runs from January to December",
+            "YEARLY",
+            "2026-12-12",
+            "2026-01-01",
+            "2026-12-31",
+        ],
+        [
+            "the first of January starts its year",
+            "YEARLY",
+            "2027-01-01",
+            "2027-01-01",
+            "2027-12-31",
+        ],
         ["summer time does not shift the week", "WEEKLY", "2026-03-29", "2026-03-23", "2026-03-29"],
     ] as const)("%s", (_, cadence: Cadence, day, start, end) => {
         expect(periodContaining(cadence, day)).toEqual({ start, end });
@@ -76,6 +90,14 @@ describe("periodBefore", () => {
             "2027-01-31",
             "2026-12-01",
             "2026-12-31",
+        ],
+        [
+            "the year before a year",
+            "YEARLY",
+            "2026-01-01",
+            "2026-12-31",
+            "2025-01-01",
+            "2025-12-31",
         ],
     ] as const)("%s", (_, cadence: Cadence, start, end, expectedStart, expectedEnd) => {
         expect(periodBefore(cadence, { start, end })).toEqual({
@@ -120,6 +142,7 @@ describe("periodAfter", () => {
             "2027-01-01",
             "2027-01-31",
         ],
+        ["the year after a year", "YEARLY", "2026-01-01", "2026-12-31", "2027-01-01", "2027-12-31"],
     ] as const)("%s", (_, cadence: Cadence, start, end, expectedStart, expectedEnd) => {
         expect(periodAfter(cadence, { start, end })).toEqual({
             start: expectedStart,

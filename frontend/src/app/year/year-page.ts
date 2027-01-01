@@ -32,7 +32,7 @@ import { dashboardHistory } from "../shared/dashboard-history";
 
 /**
  * A year: a small calendar per month, each day coloured by how much of the daily habits was done,
- * then each weekly or monthly habit apart, a square per week or per month.
+ * then each weekly, monthly or yearly habit apart, a square per week, per month or for the year.
  */
 @Component({
     selector: "app-year-page",
@@ -79,7 +79,7 @@ export class YearPage {
         return daysIn(periodContaining("WEEKLY", start)).indexOf(start) + 1;
     }
 
-    /** The classes that colour a day, a week or a month. */
+    /** The classes that colour a day, a week, a month or a year. */
     protected levelOfDay(day: CalendarDay): string {
         return levelOfDay(day, this.store.day());
     }
@@ -99,15 +99,23 @@ export class YearPage {
         return periodRowSummaryLabel(row, summary);
     }
 
-    /** For screen readers: "Semaine du 5 janvier : 1 sur 2", "janvier : 2 sur 4". */
+    /** For screen readers: "Semaine du 5 janvier : 1 sur 2", "janvier : 2 sur 4", "2026 : 1 sur 1". */
     protected periodLabel(cadence: Cadence, period: PeriodCell): string {
-        // The first week may start in the year before: then its year is said too.
-        const dayFormat = yearOf(period.start) === this.year() ? "d MMMM" : "d MMMM y";
-        const name =
-            cadence === "WEEKLY"
-                ? `Semaine du ${this.format(period.start, dayFormat)}`
-                : this.format(period.start, "MMMM");
-        return `${name}\u00a0: ${periodCellLabel(period)}`;
+        return `${this.periodName(cadence, period)}\u00a0: ${periodCellLabel(period)}`;
+    }
+
+    private periodName(cadence: Cadence, { start }: PeriodCell): string {
+        switch (cadence) {
+            case "WEEKLY":
+                // The first week may start in the year before: then its year is said too.
+                return yearOf(start) === this.year()
+                    ? `Semaine du ${this.format(start, "d MMMM")}`
+                    : `Semaine du ${this.format(start, "d MMMM y")}`;
+            case "YEARLY":
+                return this.format(start, "y");
+            default:
+                return this.format(start, "MMMM");
+        }
     }
 
     private format(day: string, format: string): string {

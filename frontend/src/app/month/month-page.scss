@@ -63,7 +63,7 @@
     @include calendar.completion-levels;
 }
 
-// One column per week of the month, or a single one for the month of a monthly habit.
+// One column per week of the month, or a single one for the month or the year of the other habits.
 .periods {
     display: grid;
     grid-auto-columns: 1fr;

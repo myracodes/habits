@@ -91,7 +91,7 @@
 }
 
 // The twelve months of a monthly habit in a row. The weeks in two rows, about half a year each:
-// a year has days in 53 or 54 weeks.
+// a year has days in 53 or 54 weeks. The single square of a yearly habit is as big as a month.
 .periods {
     display: grid;
     grid-template-columns: repeat(12, 1fr);

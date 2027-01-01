@@ -32,7 +32,7 @@ import { ProgressRing } from "../shared/progress-ring";
 
 /**
  * A month: a calendar coloured by how much of the daily habits was done each day, then each
- * weekly or monthly habit apart, as one day does not tell whether their week or month succeeds.
+ * weekly, monthly or yearly habit apart, as one day does not tell whether their period succeeds.
  */
 @Component({
     selector: "app-month-page",
@@ -82,7 +82,7 @@ export class MonthPage {
         this.month.update((month) => periodAfter("MONTHLY", month));
     }
 
-    /** The classes that colour a day, a week or a month. */
+    /** The classes that colour a day, a week, a month or a year. */
     protected levelOfDay(day: CalendarDay): string {
         return levelOfDay(day, this.store.day());
     }
@@ -102,17 +102,24 @@ export class MonthPage {
         return periodRowSummaryLabel(row, summary);
     }
 
-    /** Under a period: "30 nov." for a week, "décembre" for a month. */
+    /** Under a period: "30 nov." for a week, "décembre" for a month, "2026" for a year. */
     protected periodName(cadence: Cadence, { start }: PeriodCell): string {
-        return this.format(start, cadence === "WEEKLY" ? "d MMM" : "MMMM");
+        switch (cadence) {
+            case "WEEKLY":
+                return this.format(start, "d MMM");
+            case "YEARLY":
+                return this.format(start, "y");
+            default:
+                return this.format(start, "MMMM");
+        }
     }
 
-    /** For screen readers: "Semaine du 30 novembre : 1 sur 2", "décembre : 2 sur 4". */
+    /** For screen readers: "Semaine du 30 novembre : 1 sur 2", "décembre : 2 sur 4", "2026 : 1 sur 1". */
     protected periodLabel(cadence: Cadence, period: PeriodCell): string {
         const name =
             cadence === "WEEKLY"
                 ? `Semaine du ${this.format(period.start, "d MMMM")}`
-                : this.format(period.start, "MMMM");
+                : this.periodName(cadence, period);
         return `${name}\u00a0: ${periodCellLabel(period)}`;
     }
 

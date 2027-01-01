@@ -18,7 +18,7 @@ import {
     weekSummaryLabel,
 } from "./habit-labels";
 import { CalendarDay, CalendarMonth, PeriodCell, PeriodRow } from "./calendar";
-import { weeklyHabit } from "./testing";
+import { weeklyHabit, yearlyHabit } from "./testing";
 
 function habit(done: number, target: number, cadence: Cadence, streak = 0): HabitProgress {
     return {
@@ -98,6 +98,9 @@ describe("currentPeriodLabel", () => {
             progress: { ...december.progress, periodStart: "2026-12-01", periodEnd: "2026-12-31" },
         };
         expect(currentPeriodLabel(monthly, "2026-12-16")).toBe("ce mois-ci · 16 j restants");
+        expect(currentPeriodLabel(yearlyHabit("See the dentist", 1), today)).toBe(
+            "cette année · 23 j restants",
+        );
     });
 
     it("says when it is the last day", () => {
@@ -168,6 +171,9 @@ describe("completedLabel", () => {
         expect(completedLabel(habit(1, 1, "MONTHLY"))).toBe(
             "Drink water\u00a0: fait ce mois-ci\u00a0!",
         );
+        expect(completedLabel(habit(1, 1, "YEARLY"))).toBe(
+            "Drink water\u00a0: fait cette année\u00a0!",
+        );
     });
 });
 
@@ -175,6 +181,7 @@ describe("badgeLabel", () => {
     it("names streak badges after the periods of the habit", () => {
         expect(badgeLabel({ kind: "STREAK", goal: 7 }, "DAILY")).toBe("7 jours d'affilée");
         expect(badgeLabel({ kind: "STREAK", goal: 52 }, "WEEKLY")).toBe("52 semaines d'affilée");
+        expect(badgeLabel({ kind: "STREAK", goal: 5 }, "YEARLY")).toBe("5 ans d'affilée");
     });
 
     it("names check-in badges after their number", () => {

@@ -1,4 +1,4 @@
-import { Pause, PauseReason } from "./habit";
+import { Cadence, Pause, PauseReason } from "./habit";
 import { overlaps, Period } from "./period";
 
 // The same rules as the backend's Pause and Habit.streak: what is missed during a pause is skipped.
@@ -6,9 +6,24 @@ import { overlaps, Period } from "./period";
 /** A year, leap or not: the same limit as the backend (Pause.MAX_DAYS). */
 export const MAX_PAUSE_DAYS = 366;
 
-/** Whether the user was in a pause for at least one day of the period, like Habit.isPausedDuring. */
-export function isPausedDuring(pauses: readonly Pause[], period: Period): boolean {
-    return pauses.some((pause) => overlaps(pause, period));
+/**
+ * Whether a pause protects the periods of this cadence it overlaps, like Cadence.isProtectedByPauses.
+ * Not a year: nearly every year has a day of holiday, so no missed year would ever break a streak.
+ */
+export function isProtectedByPauses(cadence: Cadence): boolean {
+    return cadence !== "YEARLY";
+}
+
+/**
+ * Whether the period may be missed: the user was in a pause for at least one day of it, like
+ * Habit.isPausedDuring.
+ */
+export function isPausedDuring(
+    pauses: readonly Pause[],
+    cadence: Cadence,
+    period: Period,
+): boolean {
+    return isProtectedByPauses(cadence) && pauses.some((pause) => overlaps(pause, period));
 }
 
 /**

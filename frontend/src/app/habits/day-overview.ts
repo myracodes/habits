@@ -84,10 +84,10 @@ function earnedBeforePeriodOf(
     const knownIsDue = isDueOn(frequency, periodStart);
     // The last period the streak has judged, and the streak once it was over.
     const lastJudged = knownIsDue ? known : duePeriodBefore(frequency, known);
-    const missed = knownIsDue && !completed && !isPausedDuring(pauses, known);
+    const missed = knownIsDue && !completed && !isPausedDuring(pauses, frequency.cadence, known);
     const streakAfterIt = missed ? 0 : habit.streak;
     let before = duePeriodBefore(frequency, period);
-    while (before.start > lastJudged.start && isPausedDuring(pauses, before)) {
+    while (before.start > lastJudged.start && isPausedDuring(pauses, frequency.cadence, before)) {
         before = duePeriodBefore(frequency, before);
     }
     const followsIt = before.start === lastJudged.start;

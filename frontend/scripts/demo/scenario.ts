@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { addDays, type Day, isoWeekday } from "./days.ts";
 
-export type Cadence = "DAILY" | "WEEKLY" | "MONTHLY";
+export type Cadence = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 export type Weekday =
     "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
 
@@ -165,6 +165,14 @@ export const DEMO_HABITS: readonly DemoHabit[] = [
         frequency: { times: 1, cadence: "MONTHLY", days: EVERY_DAY },
         category: "home",
         doneOn: (day) => (day.endsWith("-02") ? 1 : 0),
+        early: 0,
+    },
+    {
+        key: "dentist",
+        name: "Aller chez le dentiste",
+        frequency: { times: 1, cadence: "YEARLY", days: EVERY_DAY },
+        category: "health",
+        doneOn: (day) => (day.endsWith("-01-15") ? 1 : 0),
         early: 0,
     },
     {

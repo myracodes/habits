@@ -4,7 +4,7 @@ import { Period, periodBefore } from "./period";
 // The same rules as the backend's Frequency: a daily habit may be due on some days of the week only.
 // Check-ins on the other days do not count.
 
-/** Monday to Sunday: the days of a weekly or monthly habit, and of a daily habit by default. */
+/** Monday to Sunday: the days of a weekly, monthly or yearly habit, and of a daily habit by default. */
 export const EVERY_DAY: readonly DayOfWeek[] = [
     "MONDAY",
     "TUESDAY",

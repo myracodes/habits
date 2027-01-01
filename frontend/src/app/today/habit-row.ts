@@ -17,8 +17,8 @@ const CELEBRATION_MS = 1000;
 const CONFETTI_PIECES = 12;
 
 /**
- * One habit of the day shown, on one row of the list: its progress, its streak, and for a weekly or
- * monthly habit the period it is about. Its ring's colour tells the period, its check the day: a
+ * One habit of the day shown, on one row of the list: its progress, its streak, and unless it is a
+ * daily habit, the period it is about. Its ring's colour tells the period, its check the day: a
  * weekly habit checked in that day has its check before its week is complete. A tap checks it in on
  * that day, the arrow beside it removes its last check-in of that day. The tap that completes the
  * period is celebrated with confetti. While editing, the row is a link to the habit's form instead,

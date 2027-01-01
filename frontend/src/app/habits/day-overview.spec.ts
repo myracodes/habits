@@ -174,6 +174,22 @@ describe("day overview on the phone", () => {
                     // The week after had no pause.
                     expect(moveToDay(overview, "2026-12-21").habits[0].streak).toBe(0);
                 });
+
+                it("starts again from zero after a missed year: a pause does not protect it", () => {
+                    const dentist: Habit = {
+                        id: crypto.randomUUID(),
+                        name: "See the dentist",
+                        frequency: { times: 1, cadence: "YEARLY" },
+                    };
+                    const overview = dayOverview(
+                        "2026-12-31",
+                        [progressOf(dentist, "2026-12-31", [], earned({ streak: 3 }))],
+                        [],
+                        [pauseOver("2026-12-24", "2026-12-31")],
+                    );
+
+                    expect(moveToDay(overview, "2027-01-01").habits[0].streak).toBe(0);
+                });
             });
 
             describe("of a habit due on Sundays only", () => {

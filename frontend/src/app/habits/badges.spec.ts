@@ -28,6 +28,7 @@ describe("earnedBadges", () => {
         ["DAILY", [7, 30, 100, 365]],
         ["WEEKLY", [4, 12, 26, 52]],
         ["MONTHLY", [3, 6, 12, 24]],
+        ["YEARLY", [2, 3, 5, 10]],
     ] as const)("sets streak goals for %s habits", (cadence, goals) => {
         expect(earnedBadges(cadence, 1000, 0).map(({ goal }) => goal)).toEqual(goals);
         expect(earnedBadges(cadence, goals[0] - 1, 0)).toEqual([]);

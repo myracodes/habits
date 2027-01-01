@@ -1,7 +1,7 @@
 // JSON shapes of the habit API, as sent by the backend's DTOs (adapter/in/web).
 // Dates are ISO days: "2026-12-12".
 
-export type Cadence = "DAILY" | "WEEKLY" | "MONTHLY";
+export type Cadence = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 
 /** Named like Java's DayOfWeek. */
 export type DayOfWeek =
@@ -15,7 +15,7 @@ export interface Frequency {
     readonly times: number;
     readonly cadence: Cadence;
     /**
-     * From Monday to Sunday; all of them for a weekly or monthly habit. Always sent by the server,
+     * From Monday to Sunday; all of them for a habit that is not daily. Always sent by the server,
      * but missing in what the phone saved before the days existed: read it with daysOf().
      */
     readonly days?: readonly DayOfWeek[];
@@ -164,7 +164,7 @@ export interface DayCount {
     readonly done: number;
 }
 
-/** One period of a habit (a day, a week or a month): its check-ins out of the target. */
+/** One period of a habit (a day, a week, a month or a year): its check-ins out of the target. */
 export interface PeriodSummary {
     readonly start: string;
     readonly end: string;

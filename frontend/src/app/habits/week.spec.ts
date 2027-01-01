@@ -6,7 +6,9 @@ import {
     periodSummary,
     TEST_DAY,
     TEST_WEEK,
+    TEST_YEAR,
     weekHistory,
+    yearlyHabit,
 } from "./testing";
 import { weekRows } from "./week";
 
@@ -192,6 +194,23 @@ describe("weekRows", () => {
             done: 1,
             target: 1,
         });
+    });
+
+    it("has no summary for a yearly habit either, only its days", () => {
+        const dentist = habitHistory(yearlyHabit("See the dentist", 1), { "2026-12-08": 1 }, [
+            periodSummary(TEST_YEAR.start, TEST_YEAR.end, 1, 1),
+        ]);
+
+        expect(rowOf(dentist).summary).toBeUndefined();
+        expect(rowOf(dentist).days.map(({ state, done }) => [state, done])).toEqual([
+            ["followed", 0],
+            ["followed", 1],
+            ["followed", 0],
+            ["followed", 0],
+            ["followed", 0],
+            ["followed", 0],
+            ["future", 0],
+        ]);
     });
 
     it("keeps the habits in the order of the history", () => {

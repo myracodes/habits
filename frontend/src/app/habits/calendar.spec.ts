@@ -21,6 +21,7 @@ import {
     TEST_MONTH,
     TEST_YEAR,
     yearHistory,
+    yearlyHabit,
 } from "./testing";
 
 const today = TEST_DAY; // Saturday 12 December 2026
@@ -398,6 +399,20 @@ describe("periodRows", () => {
         expect(rowOf(calling, holiday).periods[0].pause).toBe("HOLIDAY");
         expect(rowOf(calling, holiday).summary).toEqual({ done: 2, target: 4, completed: false });
         expect(rowOf(notFollowed, holiday).periods[0].pause).toBeUndefined();
+    });
+
+    it("gives a yearly habit its whole year, which a pause does not protect", () => {
+        const dentist = habitHistory(yearlyHabit("See the dentist", 2), { "2026-12-05": 1 }, [
+            periodSummary(TEST_YEAR.start, TEST_YEAR.end, 1, 2),
+        ]);
+
+        const row = rowOf(dentist, pauseOver("2026-12-01", "2026-12-05"));
+
+        expect(row.periods).toEqual([
+            { ...TEST_YEAR, state: "followed", done: 1, target: 2, completed: false },
+        ]);
+        expect(levelOfPeriod(row.periods[0])).toBe("most");
+        expect(row.summary).toEqual({ done: 1, target: 2, completed: false });
     });
 
     it("leaves out daily habits, which have the calendar", () => {

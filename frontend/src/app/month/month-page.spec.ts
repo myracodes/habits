@@ -19,7 +19,9 @@ import {
     settle,
     TEST_DAY,
     TEST_MONTH,
+    TEST_YEAR,
     weeklyHabit,
+    yearlyHabit,
 } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
@@ -254,6 +256,23 @@ describe("MonthPage", () => {
         const cards = element(fixture).querySelectorAll(".habit");
         expect(cards[0].classList).not.toContain("completed");
         expect(cards[1].classList).toContain("completed");
+    });
+
+    it("shows the whole year of a yearly habit, with its ring even when a pause was taken", async () => {
+        const dentist = yearlyHabit("See the dentist", 2, "2026-03-14");
+
+        const fixture = await renderPageWith(
+            [dentist],
+            monthHistory(
+                habitHistory(dentist, {}, [periodSummary(TEST_YEAR.start, TEST_YEAR.end, 1, 2)]),
+            ),
+            [pauseOver("2026-12-01", "2026-12-05")],
+        );
+
+        expect(textOf(fixture, ".habit .summary")).toEqual(["1/2\u00a0fois"]);
+        expect(textOf(fixture, ".habit .period-name")).toEqual(["2026"]);
+        expect(textOf(fixture, ".habit .period .visually-hidden")).toEqual(["2026\u00a0: 1 sur 2"]);
+        expect(element(fixture).querySelectorAll(".period app-progress-ring")).toHaveLength(1);
     });
 
     it("shows the days of a pause as done, with its letter, and those to come with the letter only", async () => {

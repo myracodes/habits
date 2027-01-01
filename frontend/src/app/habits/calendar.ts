@@ -1,10 +1,10 @@
 import { isDueOn } from "./frequency";
 import { Cadence, HabitHistory, History, Pause, PauseReason } from "./habit";
-import { pauseShownOn } from "./pauses";
+import { isProtectedByPauses, pauseShownOn } from "./pauses";
 import { contains, daysIn, Period, periodsOverlapping } from "./period";
 
 // The rules of the month and year dashboards: a calendar of the daily habits together, and the
-// weekly and monthly habits apart, period by period.
+// other habits (weekly, monthly, yearly) apart, period by period.
 //
 // During a pause, what is done counts as usual, and what is missed is skipped: it looks done, with
 // the letter of the pause, and is left out of the counts.
@@ -51,7 +51,7 @@ export interface CalendarMonth extends Period {
 }
 
 /**
- * A period of a weekly or monthly habit: a week or a month.
+ * A period of a habit that is not daily: a week, a month or a year.
  * Untracked: before the period of the habit's first check-in.
  */
 export interface PeriodCell extends Period {
@@ -59,18 +59,21 @@ export interface PeriodCell extends Period {
     readonly done: number;
     readonly target: number;
     readonly completed: boolean;
-    /** Why the period is paused, if it is, even for one day. None when untracked, like a day. */
+    /**
+     * Why the period is paused, if it is, even for one day. None when untracked, like a day, nor for a
+     * year, which a pause does not protect.
+     */
     readonly pause?: PauseReason;
 }
 
-/** How a weekly or monthly habit went: the weeks completed out of those followed, or the month's check-ins. */
+/** How a habit went: e.g. the weeks completed out of those followed, or the check-ins of a single period. */
 export interface PeriodRowSummary {
     readonly done: number;
     readonly target: number;
     readonly completed: boolean;
 }
 
-/** A weekly or monthly habit over the range, one period after the other. */
+/** A habit that is not daily over the range, one period after the other. */
 export interface PeriodRow {
     readonly id: string;
     readonly name: string;
@@ -87,7 +90,7 @@ export function hasDailyHabits(history: History): boolean {
 
 /**
  * Each day of the range, as of `today`, for the daily habits together.
- * Weekly and monthly habits are left out: one day does not tell whether their period succeeds.
+ * The other habits are left out: one day does not tell whether their period succeeds.
  */
 export function calendarDays(
     history: History,
@@ -152,7 +155,7 @@ export function levelOfDay(
     return day.state === "followed" ? completionLevel(day.completed, day.followed) : day.state;
 }
 
-/** What colours a week or a month, like a day. */
+/** What colours a week, a month or a year, like a day. */
 export function levelOfPeriod(period: PeriodCell): CompletionLevel | PeriodCell["state"] {
     if (period.state !== "followed") {
         return period.state;
@@ -209,7 +212,7 @@ function calendarMonthState(
     return days.some(({ state }) => state === "followed") ? "paused" : "untracked";
 }
 
-/** Each weekly or monthly habit of the history over the range, as of `today`. */
+/** Each habit of the history that is not daily over the range, as of `today`. */
 export function periodRows(
     history: History,
     range: Period,
@@ -238,7 +241,10 @@ function periodRow(
             done: summary?.done ?? 0,
             target: times,
             completed: summary?.completed ?? false,
-            pause: state === "untracked" ? undefined : pauseShownOn(pauses, period, today),
+            pause:
+                state === "untracked" || !isProtectedByPauses(cadence)
+                    ? undefined
+                    : pauseShownOn(pauses, period, today),
         };
     });
     return { id: habit.id, name: habit.name, cadence, periods, summary: summaryOf(periods) };
@@ -246,7 +252,7 @@ function periodRow(
 
 function summaryOf(periods: readonly PeriodCell[]): PeriodRowSummary | undefined {
     const followed = periods.filter(({ state }) => state === "followed");
-    // The range is a single period, e.g. a month for a monthly habit: its check-ins, paused or not.
+    // A single period, e.g. the month of a monthly habit, or the year: its check-ins, paused or not.
     // Otherwise, e.g. the weeks of a month: how many periods were completed.
     if (periods.length === 1 && followed.length === 1) {
         const [{ done, target, completed }] = followed;

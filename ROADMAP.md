@@ -53,6 +53,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10n-1 | Holidays and sick days, in the API: pauses stored, changed and deleted, given with the day overview; a period missed during a pause no longer breaks a streak                                                                                                           | ✅     |
 | 10n-2 | Holidays and sick days, in the app: a "Pauses de série" page in the settings to add, change and delete them, the phone's streaks like the server's, an icon next to the day on Today                                                                                    | ✅     |
 | 10n-3 | Holidays and sick days, in the dashboards: their days in the colour of "all done", with a letter, "v" or "m"; a holiday in the demo account                                                                                                                             | ✅     |
+| 10o   | Yearly habits: N times per year, with their streaks, badges and dashboards; pauses do not protect a year                                                                                                                                                                | ✅     |
 | 11    | Backups                                                                                                                                                                                                                                                                 | ❔     |
 | 12    | Reminders                                                                                                                                                                                                                                                               | ⬜     |
 | 13    | CV showcase: final polish                                                                                                                                                                                                                                               | ⬜     |
@@ -63,7 +64,7 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 
 ### Habits
 
-- [x] A habit has a name and a frequency: N times per day, per week or per month
+- [x] A habit has a name and a frequency: N times per day, per week, per month or per year
 - [x] Check in a habit on a given day
 - [x] Progress over the current period, e.g. 2 out of 3 today, 1 out of 1 this week
 - [x] Create, edit and delete habits through the API
@@ -71,7 +72,7 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] See today's habits and their progress in the app, in light or dark mode like the phone
 - [x] Interface in French
 - [x] Compact Today page: as many habits as possible visible without scrolling, icon buttons for the level and badges, editing, a new habit and the settings
-- [x] Days left to complete a weekly or monthly habit
+- [x] Days left to complete a weekly, monthly or yearly habit
 - [x] Create, edit and delete habits from the app
 - [x] Check in and undo from the app
 - [x] Habits on chosen weekdays, e.g. vitamins on Sunday: not shown, nor due, on the other days
@@ -118,6 +119,7 @@ Both are pauses, with the same rules: only the icon differs, a palm tree for a h
 - [x] Streaks paused, on the server: a day missed during a pause does not break the streak, a day done still adds to it. Points and badges keep their rules
 - [x] The same on the phone, before the server answers. A pause added, changed or deleted shows at once; the streaks it repairs or breaks follow as soon as the server has it
 - [x] Weekly and monthly habits: a week or a month with at least one day of pause does not break the streak. Chosen over half of the period, simpler to understand
+- [x] Yearly habits: a pause does not protect a missed year. Nearly every year has a holiday: the streak could never break
 - [x] Month and year calendars: every day of a pause in the colour of "all done", with a letter ("v" for a holiday, "m" for a sick day, easier to read than an icon), even when habits were missed; the same for the weeks and months of the other habits. A pause still to come only has the letter
 - [x] The days counted above the calendars ("20/22 jours") stay true: a day missed during a pause is left out of the count
 - [x] Week dashboard: the rings show what was really done; a day of pause without any check-in has the icon instead of an empty ring
@@ -128,7 +130,7 @@ Both are pauses, with the same rules: only the icon differs, a palm tree for a h
 - [x] Day: today's habits with progress rings
 - [x] Week: 7-day grid, a ring per day, and how the week went; the weeks before too
 - [x] Month: calendar coloured by the completion of daily habits; weekly and monthly habits shown apart, as one day does not tell whether they succeed
-- [x] Year: a small calendar per month, one square per day, coloured the same way; weekly and monthly habits apart, a square per week or month
+- [x] Year: a small calendar per month, one square per day, coloured the same way; the other habits apart, a square per week, per month or for the year
 - [x] Tab bar at the bottom of the screen: Today, Week, Month, Year
 
 ### Settings

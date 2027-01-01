@@ -7,7 +7,7 @@ export interface Period {
 }
 
 /**
- * The day, week (Monday to Sunday) or month that contains the day.
+ * The day, week (Monday to Sunday), month or year that contains the day.
  * The same rule as the backend's Cadence.periodContaining, to show progress before the server answers.
  */
 export function periodContaining(cadence: Cadence, day: string): Period {
@@ -30,6 +30,8 @@ export function periodContaining(cadence: Cadence, day: string): Period {
                 end: isoDay(new Date(Date.UTC(year, month + 1, 0))),
             };
         }
+        case "YEARLY":
+            return wholeYear(yearOf(day));
     }
 }
 

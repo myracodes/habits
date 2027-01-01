@@ -67,6 +67,11 @@ export function monthlyHabit(name: string, target: number, ...dates: string[]): 
     return habitOver("MONTHLY", TEST_MONTH, name, target, dates);
 }
 
+/** A yearly habit in TEST_YEAR, checked in once on each of these days, and nothing earned before. */
+export function yearlyHabit(name: string, target: number, ...dates: string[]): HabitProgress {
+    return habitOver("YEARLY", TEST_YEAR, name, target, dates);
+}
+
 function habitOver(
     cadence: Cadence,
     period: Period,

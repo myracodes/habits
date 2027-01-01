@@ -33,7 +33,7 @@ export interface WeekRow {
     readonly name: string;
     readonly cadence: Cadence;
     readonly days: readonly WeekDay[];
-    /** None for a monthly habit, whose months go beyond the week, or before the habit was followed. */
+    /** None when the period goes beyond the week (a month, a year), or before the habit was followed. */
     readonly summary: WeekSummary | undefined;
 }
 
@@ -102,6 +102,7 @@ function summaryOf(
             );
         }
         case "MONTHLY":
+        case "YEARLY":
             return undefined;
     }
 }

@@ -2,11 +2,15 @@ import { Badge, Cadence, HabitProgress } from "./habit";
 
 // The same goals as the backend's Badge, to show a badge as soon as it is earned.
 
-/** In periods of the cadence: about a week, a month, a season and a year of days. */
+/**
+ * In periods of the cadence: about a week, a month, a season and a year of days. For years, they
+ * start at two: a single year is not a streak yet.
+ */
 const STREAK_GOALS: Record<Cadence, readonly number[]> = {
     DAILY: [7, 30, 100, 365],
     WEEKLY: [4, 12, 26, 52],
     MONTHLY: [3, 6, 12, 24],
+    YEARLY: [2, 3, 5, 10],
 };
 const CHECK_IN_GOALS: readonly number[] = [1, 10, 50, 100, 500, 1000];
 
