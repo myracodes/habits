@@ -55,6 +55,8 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10n-3 | Holidays and sick days, in the dashboards: their days in the colour of "all done", with a letter, "v" or "m"; a holiday in the demo account                                                                                                                             | ✅     |
 | 10o   | Yearly habits: N times per year, with their streaks, badges and dashboards; pauses do not protect a year                                                                                                                                                                | ✅     |
 | 10p   | Archived habits deleted for good from their page, without restoring them first; a deleted habit leaves no trace, on the phone either                                                                                                                                    | ✅     |
+| 10q-1 | Months of a yearly habit, in the API: e.g. from February to April, stored and sent; they change nothing to what counts                                                                                                                                                  | ✅     |
+| 10q-2 | Months of a yearly habit, in the app: chosen in the form, shown on Today from the first month until it is done, late after the last one                                                                                                                                 | ✅     |
 | 11    | Backups                                                                                                                                                                                                                                                                 | ❔     |
 | 12    | Reminders                                                                                                                                                                                                                                                               | ⬜     |
 | 13    | CV showcase: final polish                                                                                                                                                                                                                                               | ⬜     |
@@ -78,6 +80,7 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] Check in and undo from the app
 - [x] Habits on chosen weekdays, e.g. vitamins on Sunday: not shown, nor due, on the other days
 - [x] Clearer weekday picker in the habit form: a chosen day and a day not chosen look clearly different, and the days chosen are written under them
+- [x] Months of a yearly habit, e.g. the dentist between February and April: hidden from Today before, late after, out of the way once done. Whole months, quicker to choose than dates, and a reminder only: done in any other month, it counts for its year all the same
 - [x] Check in on another day than today: arrows on Today, like in the dashboards, to the days before (a check-in forgotten) and after (in advance, e.g. vitamins taken on Saturday for Sunday)
 - [x] Categories made by the user, e.g. Leisure or Health: one per habit, habits grouped by category
 - [x] Archive a habit without losing its history
@@ -168,6 +171,7 @@ Both are pauses, with the same rules: only the icon differs, a palm tree for a h
 
 - [ ] Web push notifications (iOS 16.4 or later, app added to the home screen)
 - [ ] Reminder times per habit, e.g. water at 9:00, 13:00 and 18:00
+- [ ] A notification when the months of a yearly habit begin, and before they end
 - [ ] Sent by the server at the chosen times: needs a server awake at those times, or an external scheduler that wakes it up
 
 ### Deployment (free tiers only)
@@ -191,6 +195,7 @@ Both are pauses, with the same rules: only the icon differs, a palm tree for a h
 - Holidays: a name for each one (e.g. "Italy"), habits that stay due during them (e.g. medicine), habits hidden from Today during them, no reminders
 - Setting for the first day of the week
 - Habits on chosen days of the month, e.g. the 1st
+- Months from one year to the next for a yearly habit, e.g. from November to February: its year would no longer be the calendar year
 - Native iOS app with Capacitor, home-screen widgets in Swift
 - App Store release: developer account (about €99 a year), Apple review, privacy policy, in-app account deletion
 - Sign in with Apple

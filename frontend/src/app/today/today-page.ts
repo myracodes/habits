@@ -2,9 +2,9 @@ import { Component, computed, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { byCategory } from "../habits/categories";
 import { isFollowed } from "../habits/day-overview";
-import { isDueOn } from "../habits/frequency";
 import { PAUSE_REASONS, relativeDayLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
+import { isShownOn } from "../habits/months";
 import { pauseOn } from "../habits/pauses";
 import { dayAfter, daysSince } from "../habits/period";
 import { formatFrenchDate } from "../shared/locale";
@@ -43,7 +43,6 @@ export class TodayPage {
     /** The pause of the day shown, if any: a holiday or a sick day. The rest of the page is the same. */
     protected readonly pause = computed(() => pauseOn(this.store.pauses(), this.store.shownDay()));
     protected readonly editing = signal(false);
-    /** The habits due today; all of them while editing, to change any. */
     /** The habits followed on the day shown: archived ones are not. */
     protected readonly followedHabits = computed(() =>
         (this.store.shownOverview()?.habits ?? []).filter(isFollowed),
@@ -51,11 +50,12 @@ export class TodayPage {
     protected readonly hasArchives = computed(() =>
         (this.store.overview()?.habits ?? []).some((habit) => !isFollowed(habit)),
     );
+    /** The habits to do on the day shown; all of them while editing, to change any. */
     protected readonly shownHabits = computed(() => {
         const habits = this.followedHabits();
         return this.editing()
             ? habits
-            : habits.filter(({ frequency }) => isDueOn(frequency, this.store.shownDay()));
+            : habits.filter((habit) => isShownOn(habit, this.store.shownDay()));
     });
     /** The habits shown, grouped by category, each with its category. */
     protected readonly rows = computed(() => {

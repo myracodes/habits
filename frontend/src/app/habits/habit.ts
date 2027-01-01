@@ -7,9 +7,15 @@ export type Cadence = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 export type DayOfWeek =
     "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
 
+/** Whole months in a row within a year, both included, from 1 to 12: { first: 2, last: 4 }. */
+export interface MonthRange {
+    readonly first: number;
+    readonly last: number;
+}
+
 /**
  * How often a habit should be done, e.g. 3 times a day: { times: 3, cadence: "DAILY", days: [...] },
- * and on which days of the week a daily habit is due.
+ * on which days of the week a daily habit is due, and in which months to do a yearly habit.
  */
 export interface Frequency {
     readonly times: number;
@@ -19,6 +25,11 @@ export interface Frequency {
      * but missing in what the phone saved before the days existed: read it with daysOf().
      */
     readonly days?: readonly DayOfWeek[];
+    /**
+     * From January to December for a habit that is not yearly. Missing in what the phone saved before
+     * the months existed: read them with monthsOf().
+     */
+    readonly months?: MonthRange;
 }
 
 /** The colours a category may have, named like the backend's CategoryColour. */

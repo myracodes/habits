@@ -7,9 +7,11 @@ import {
     calendarMonthLabel,
     calendarSummaryLabel,
     chosenDaysLabel,
+    chosenMonthsLabel,
     completedLabel,
     currentPeriodLabel,
     daysLabel,
+    monthsLabel,
     periodCellLabel,
     periodRowSummaryLabel,
     progressLabel,
@@ -18,7 +20,7 @@ import {
     weekSummaryLabel,
 } from "./habit-labels";
 import { CalendarDay, CalendarMonth, PeriodCell, PeriodRow } from "./calendar";
-import { weeklyHabit, yearlyHabit } from "./testing";
+import { inMonths, weeklyHabit, yearlyHabit } from "./testing";
 
 function habit(done: number, target: number, cadence: Cadence, streak = 0): HabitProgress {
     return {
@@ -75,6 +77,21 @@ describe("progressLabel", () => {
         expect(progressLabel(sing, "2026-12-10")).toBe("1 sur 3 cette semaine, 4 jours restants");
     });
 
+    it("says until when to do a yearly habit that has its months", () => {
+        const dentist = inMonths(yearlyHabit("See the dentist", 1), 2, 4);
+
+        expect(progressLabel(dentist, "2026-04-19")).toBe(
+            "0 sur 1 cette année, avant fin avril, 12 jours restants",
+        );
+        expect(progressLabel(dentist, "2026-05-02")).toBe(
+            "0 sur 1 cette année, en retard depuis fin avril",
+        );
+        const done = inMonths(yearlyHabit("See the dentist", 1, "2026-05-02"), 2, 4);
+        expect(progressLabel(done, "2026-05-02")).toBe(
+            "1 sur 1 cette année, fait aujourd'hui, 1 an d'affilée",
+        );
+    });
+
     it("adds the streak, if there is one", () => {
         expect(progressLabel(habit(1, 1, "DAILY", 5), today)).toBe(
             "1 sur 1 aujourd'hui, 5 jours d'affilée",
@@ -111,6 +128,21 @@ describe("currentPeriodLabel", () => {
 
     it("leaves the days left out once the habit is done", () => {
         expect(currentPeriodLabel(habit(2, 2, "WEEKLY"), today)).toBe("cette semaine");
+    });
+
+    it("counts the days left in the months of a yearly habit that has its own", () => {
+        const dentist = inMonths(yearlyHabit("See the dentist", 1), 2, 4);
+
+        expect(currentPeriodLabel(dentist, "2026-04-19")).toBe("avant fin avril · 12 j");
+        expect(currentPeriodLabel(dentist, "2026-04-30")).toBe("avant fin avril · dernier jour");
+    });
+
+    it("says since when a yearly habit is late, until it is done", () => {
+        const dentist = inMonths(yearlyHabit("See the dentist", 1), 2, 4);
+        const done = inMonths(yearlyHabit("See the dentist", 1, "2026-05-02"), 2, 4);
+
+        expect(currentPeriodLabel(dentist, "2026-05-02")).toBe("en retard depuis fin avril");
+        expect(currentPeriodLabel(done, "2026-05-02")).toBe("cette année");
     });
 
     it("says nothing for a daily habit", () => {
@@ -157,6 +189,29 @@ describe("chosenDaysLabel", () => {
 
     it("says nothing when no day is chosen: an error does", () => {
         expect(chosenDaysLabel([])).toBeUndefined();
+    });
+});
+
+describe("monthsLabel and chosenMonthsLabel", () => {
+    const yearly = { times: 1, cadence: "YEARLY" } as const;
+
+    it("name the months of a yearly habit, and what choosing them does", () => {
+        expect(monthsLabel({ ...yearly, months: { first: 2, last: 4 } })).toBe(
+            "entre février et avril",
+        );
+        expect(chosenMonthsLabel({ first: 2, last: 4 })).toBe(
+            "Affichée dès février, cachée une fois faite.",
+        );
+    });
+
+    it("name a single month", () => {
+        expect(monthsLabel({ ...yearly, months: { first: 8, last: 8 } })).toBe("en août");
+    });
+
+    it("say nothing more than the whole year without months", () => {
+        expect(monthsLabel(yearly)).toBeUndefined();
+        expect(monthsLabel({ ...yearly, months: { first: 1, last: 12 } })).toBeUndefined();
+        expect(chosenMonthsLabel({ first: 1, last: 12 })).toBe("Toute l'année");
     });
 });
 

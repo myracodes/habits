@@ -36,6 +36,8 @@ export interface DemoHabit {
         readonly times: number;
         readonly cadence: Cadence;
         readonly days: readonly Weekday[];
+        /** The months to do a yearly habit in, from 1 to 12; the whole year without them. */
+        readonly months?: { readonly first: number; readonly last: number };
     };
     readonly category?: string;
     /** How many times it was done that day, once the day is over. */
@@ -170,7 +172,8 @@ export const DEMO_HABITS: readonly DemoHabit[] = [
     {
         key: "dentist",
         name: "Aller chez le dentiste",
-        frequency: { times: 1, cadence: "YEARLY", days: EVERY_DAY },
+        // On Today from January until it is done.
+        frequency: { times: 1, cadence: "YEARLY", days: EVERY_DAY, months: { first: 1, last: 3 } },
         category: "health",
         doneOn: (day) => (day.endsWith("-01-15") ? 1 : 0),
         early: 0,

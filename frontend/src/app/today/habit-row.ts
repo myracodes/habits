@@ -6,10 +6,12 @@ import {
     completedLabel,
     currentPeriodLabel,
     daysLabel,
+    monthsLabel,
     progressLabel,
     spokenDaysLabel,
 } from "../habits/habit-labels";
 import { completesPeriod, isDoneOn, lastCheckInOn } from "../habits/habit-progress";
+import { isLateOn } from "../habits/months";
 import { ProgressRing } from "../shared/progress-ring";
 
 /** A little longer than the confetti's animation (habit-row.scss), which then disappears. */
@@ -22,7 +24,7 @@ const CONFETTI_PIECES = 12;
  * weekly habit checked in that day has its check before its week is complete. A tap checks it in on
  * that day, the arrow beside it removes its last check-in of that day. The tap that completes the
  * period is celebrated with confetti. While editing, the row is a link to the habit's form instead,
- * which says the days of a habit due on some days only.
+ * which says the days of a habit due on some days only, or the months of a yearly habit.
  */
 @Component({
     selector: "app-habit-row",
@@ -50,13 +52,18 @@ export class HabitRow {
 
     protected readonly period = computed(() => {
         const habit = this.habit();
-        // While editing, every habit is listed, even if not due today: its days say why.
-        const days = this.editing() ? daysLabel(habit.frequency) : undefined;
-        return days ?? currentPeriodLabel(habit, this.day());
+        // While editing, every habit is listed, even if not due today: its days or months say why.
+        const due = this.editing()
+            ? (daysLabel(habit.frequency) ?? monthsLabel(habit.frequency))
+            : undefined;
+        return due ?? currentPeriodLabel(habit, this.day());
     });
+    /** Its months are over, and it is not done: the row says it a little louder. */
+    protected readonly late = computed(() => !this.editing() && isLateOn(this.habit(), this.day()));
     protected readonly editLabel = computed(() => {
         const { name, frequency } = this.habit();
-        return [`Modifier ${name}`, spokenDaysLabel(frequency), this.category()?.name]
+        const due = spokenDaysLabel(frequency) ?? monthsLabel(frequency);
+        return [`Modifier ${name}`, due, this.category()?.name]
             .filter((part) => part !== undefined)
             .join(", ");
     });

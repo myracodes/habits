@@ -118,8 +118,9 @@ describe("the demo scenario", () => {
         );
     });
 
-    it("goes to the dentist once a year", () => {
+    it("goes to the dentist once a year, in the months chosen for it", () => {
         assert.deepEqual(daysDone(habit("dentist"), LAST_YEAR), ["2026-01-15"]);
+        assert.deepEqual(habit("dentist").frequency.months, { first: 1, last: 3 });
     });
 
     it("misses most of its habits on holiday and when sick, but never meditation", () => {

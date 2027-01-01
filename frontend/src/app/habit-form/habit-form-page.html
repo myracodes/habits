@@ -83,10 +83,53 @@
                 </div>
                 <!-- Says the same as the buttons, in words: for the eyes only, the ticked boxes say it to screen readers. -->
                 @if (chosenDays(); as chosen) {
-                    <p class="chosen-days" aria-hidden="true">{{ chosen }}</p>
+                    <p class="chosen" aria-hidden="true">{{ chosen }}</p>
                 }
                 @if (daysErrors.length > 0) {
                     <p class="field-error" id="habit-days-error">{{ daysErrors[0].message }}</p>
+                }
+            </fieldset>
+        }
+
+        @if (!habitForm.months().hidden()) {
+            @let monthErrors =
+                habitForm.months.last().touched() ? habitForm.months.last().errors() : [];
+            <fieldset class="field">
+                <!-- "Entre février et avril" under "1 fois par an" says what it is on screen. -->
+                <legend class="visually-hidden">Mois</legend>
+                <div class="months">
+                    <span aria-hidden="true">Entre</span>
+                    <select
+                        class="first-month"
+                        aria-label="Premier mois"
+                        [formField]="habitForm.months.first"
+                        (change)="moveLastMonth()"
+                    >
+                        @for (month of months; track month.value) {
+                            <option [value]="month.value">{{ month.name }}</option>
+                        }
+                    </select>
+                    <span aria-hidden="true">et</span>
+                    <select
+                        class="last-month"
+                        aria-label="Dernier mois"
+                        [formField]="habitForm.months.last"
+                        (change)="habitForm.months.last().markAsTouched()"
+                        [attr.aria-invalid]="monthErrors.length > 0"
+                        [attr.aria-describedby]="
+                            monthErrors.length > 0 ? 'habit-month-error' : null
+                        "
+                    >
+                        @for (month of months; track month.value) {
+                            <option [value]="month.value">{{ month.name }}</option>
+                        }
+                    </select>
+                </div>
+                @if (chosenMonths(); as chosen) {
+                    <p class="chosen">{{ chosen }}</p>
+                }
+                @if (monthErrors.length > 0) {
+                    <p class="field-error" id="habit-month-error">{{ monthErrors[0].message }}</p>
                 }
             </fieldset>
         }

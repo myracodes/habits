@@ -25,6 +25,12 @@ export function formatFrenchDate(day: string, format: string): string {
     return formatDate(day, isFirstOfMonth ? format.replace(/\bd\b/, "d'er'") : format, LOCALE);
 }
 
+/** The name of a month, from 1 to 12: "février" for 2. */
+export function monthName(month: number): string {
+    // Any year: only the month is written.
+    return formatDate(new Date(2026, month - 1, 1), "MMMM", LOCALE);
+}
+
 /**
  * Days in a row, written short: "7 – 13 décembre", "30 novembre – 6 décembre", "12 décembre" for a
  * single one, with the year when it is not today's. A line may only end after the dash: the spaces

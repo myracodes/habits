@@ -17,7 +17,7 @@
     <span class="text">
         <span class="name">{{ habit().name }}</span>
         @if (period(); as period) {
-            <span class="period" aria-hidden="true">{{ period }}</span>
+            <span class="period" [class.late]="late()" aria-hidden="true">{{ period }}</span>
         }
     </span>
     @if (habit().streak > 0) {

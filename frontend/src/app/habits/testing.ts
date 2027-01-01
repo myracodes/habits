@@ -110,6 +110,15 @@ export function dueOn<T extends { readonly frequency: Frequency }>(
     return { ...habit, frequency: { ...habit.frequency, days } };
 }
 
+/** The yearly habit, to do in these months, e.g. inMonths(yearlyHabit("Dentist", 1), 2, 4). */
+export function inMonths<T extends { readonly frequency: Frequency }>(
+    habit: T,
+    first: number,
+    last: number,
+): T {
+    return { ...habit, frequency: { ...habit.frequency, months: { first, last } } };
+}
+
 /** A pause from one day to another, both included; a holiday unless told otherwise. */
 export function pauseOver(start: string, end: string, reason: PauseReason = "HOLIDAY"): Pause {
     return { id: crypto.randomUUID(), reason, start, end };

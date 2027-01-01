@@ -10,10 +10,17 @@ import {
 } from "@angular/forms/signals";
 import { Router, RouterLink } from "@angular/router";
 import { daysOf, EVERY_DAY } from "../habits/frequency";
-import { Cadence, DayOfWeek, Habit } from "../habits/habit";
-import { chosenDaysLabel, DAY_NAMES, deletionQuestion } from "../habits/habit-labels";
+import { Cadence, DayOfWeek, Habit, MonthRange } from "../habits/habit";
+import {
+    chosenDaysLabel,
+    chosenMonthsLabel,
+    DAY_NAMES,
+    deletionQuestion,
+} from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
 import { HistoryStore } from "../habits/history-store";
+import { monthsOf, WHOLE_YEAR } from "../habits/months";
+import { monthName } from "../shared/locale";
 
 /** What the form edits: a habit's fields, before they are saved. */
 interface HabitFormModel {
@@ -22,6 +29,8 @@ interface HabitFormModel {
     cadence: Cadence;
     /** The days a daily habit is due, from Monday to Sunday. */
     days: readonly DayOfWeek[];
+    /** The months to do a yearly habit in, from "1" to "12": a select only gives text. */
+    months: { first: string; last: string };
     /** The id of its category; empty for none, the value of a select's first option. */
     categoryId: string;
 }
@@ -32,8 +41,11 @@ const NEW_HABIT: HabitFormModel = {
     times: 1,
     cadence: "DAILY",
     days: EVERY_DAY,
+    months: toOptions(WHOLE_YEAR),
     categoryId: NO_CATEGORY,
 };
+/** The options of the months: their number, and their name. */
+const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
 /** The same limit as the backend (Habit.MAX_NAME_LENGTH). */
 const MAX_NAME_LENGTH = 100;
@@ -53,6 +65,11 @@ export class HabitFormPage implements OnInit {
 
     protected readonly weekDays = EVERY_DAY;
     protected readonly dayNames = DAY_NAMES;
+    // Named here, once the French names are loaded (provideFrenchLocale).
+    protected readonly months = MONTHS.map((month) => ({
+        value: String(month),
+        name: monthName(month),
+    }));
 
     /** The id in the address, given by the router. Undefined for a new habit. */
     readonly habitId = input<string>();
@@ -82,6 +99,13 @@ export class HabitFormPage implements OnInit {
 
     /** The days chosen, in words under their buttons: "Tous les jours", "Le dimanche". */
     protected readonly chosenDays = computed(() => chosenDaysLabel(this.model().days));
+
+    /** Under the months, what choosing them does. None while they are not in order: an error says it. */
+    protected readonly chosenMonths = computed(() =>
+        this.habitForm.months().valid()
+            ? chosenMonthsLabel(toMonths(this.model().months))
+            : undefined,
+    );
 
     /** "loading" and "missing": the habit of the address is not known on the phone. */
     protected readonly view = computed(() => {
@@ -117,6 +141,13 @@ export class HabitFormPage implements OnInit {
                     ? { kind: "noDay", message: "Choisis au moins un jour." }
                     : undefined,
             );
+            // Only a yearly habit has months of its own.
+            hidden(habit.months, { when: ({ valueOf }) => valueOf(habit.cadence) !== "YEARLY" });
+            validate(habit.months.last, ({ value, valueOf }) =>
+                Number(value()) < Number(valueOf(habit.months.first))
+                    ? { kind: "beforeFirst", message: "Il est avant le premier mois." }
+                    : undefined,
+            );
         },
         // Called by [formRoot] on submit, only when the form is valid.
         { submission: { action: () => this.save() } },
@@ -139,6 +170,14 @@ export class HabitFormPage implements OnInit {
         );
         // Says at once that no day is left, without waiting for the form to be sent.
         days.markAsTouched();
+    }
+
+    /** A first month chosen after the last one takes it along: one field less to change. */
+    protected moveLastMonth(): void {
+        const { first, last } = toMonths(this.model().months);
+        if (first > last) {
+            this.habitForm.months.last().value.set(String(first));
+        }
     }
 
     /** No question asked: an archived habit is restored from the archives page, its history intact. */
@@ -165,17 +204,31 @@ export class HabitFormPage implements OnInit {
 
     /** Saved on the phone and shown at once; the outbox sends it to the server. */
     private async save(): Promise<void> {
-        const { name, times, cadence, days, categoryId } = this.model();
+        const { name, times, cadence, days, months, categoryId } = this.model();
         this.store.saveHabit({
             id: this.habitId() ?? this.newHabitId,
             name: name.trim(),
-            // Only a daily habit has days of its own: those chosen before no longer apply to another.
-            frequency: { times, cadence, days: cadence === "DAILY" ? days : EVERY_DAY },
+            frequency: {
+                times,
+                cadence,
+                // Only a daily habit has days of its own, and a yearly one months of its own: those
+                // chosen before no longer apply to another.
+                days: cadence === "DAILY" ? days : EVERY_DAY,
+                months: cadence === "YEARLY" ? toMonths(months) : WHOLE_YEAR,
+            },
             // Deleted meanwhile, e.g. on another device: the server would refuse it.
             categoryId: this.store.category(categoryId) === undefined ? null : categoryId,
         });
         await this.router.navigateByUrl("/");
     }
+}
+
+function toOptions({ first, last }: MonthRange): HabitFormModel["months"] {
+    return { first: String(first), last: String(last) };
+}
+
+function toMonths({ first, last }: HabitFormModel["months"]): MonthRange {
+    return { first: Number(first), last: Number(last) };
 }
 
 function toFormModel({ name, frequency, categoryId }: Habit): HabitFormModel {
@@ -184,6 +237,7 @@ function toFormModel({ name, frequency, categoryId }: Habit): HabitFormModel {
         times: frequency.times,
         cadence: frequency.cadence,
         days: daysOf(frequency),
+        months: toOptions(monthsOf(frequency)),
         categoryId: categoryId ?? NO_CATEGORY,
     };
 }

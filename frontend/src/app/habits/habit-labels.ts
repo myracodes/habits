@@ -6,6 +6,7 @@ import {
     DayOfWeek,
     Frequency,
     HabitProgress,
+    MonthRange,
     PauseReason,
 } from "./habit";
 import {
@@ -17,9 +18,10 @@ import {
     PeriodRowSummary,
 } from "./calendar";
 import { isDoneOn } from "./habit-progress";
+import { isForWholeYear, isLateOn, lastDayOfMonths, monthsOf } from "./months";
 import { daysLeftIn } from "./period";
 import { WeekDay, WeekSummary } from "./week";
-import { LOCALE } from "../shared/locale";
+import { LOCALE, monthName } from "../shared/locale";
 
 // The texts are French, with its typography: a no-break space (\u00a0) before ":" and "!", so
 // that they never start a line. What is shown says "2/3 jours", shorter; what only screen readers
@@ -110,14 +112,18 @@ export function completedLabel({ name, frequency }: HabitProgress): string {
  * A habit of the day shown, for screen readers, which hear it after its name: "2 sur 3 aujourd'hui,
  * 5 jours d'affilée", "1 sur 2 cette semaine, fait aujourd'hui, 5 jours restants". What the check
  * of a weekly, monthly or yearly habit says, in words: done on the day shown, today or another day.
+ * A yearly habit with months of its own adds them: "0 sur 1 cette année, avant fin avril, 12 jours
+ * restants".
  */
 export function progressLabel(habit: HabitProgress, day: string, today = day): string {
     const { frequency, progress, streak } = habit;
+    const deadline = deadlineLabel(habit, day);
     const left = daysLeft(habit, day);
     const doneThatDay = frequency.cadence !== "DAILY" && isDoneOn(habit, day);
     return [
         `${progress.done} sur ${progress.target} ${CURRENT_PERIOD[frequency.cadence]}`,
         ...(doneThatDay ? [day === today ? "fait aujourd'hui" : "fait ce jour-là"] : []),
+        ...(deadline === undefined ? [] : [deadline]),
         ...(left === undefined ? [] : [left === 1 ? LAST_DAY : `${left} jours restants`]),
         ...(streak > 0 ? [inARow(streak, frequency.cadence)] : []),
     ].join(", ");
@@ -126,6 +132,8 @@ export function progressLabel(habit: HabitProgress, day: string, today = day): s
 /**
  * Under a weekly, monthly or yearly habit, the period its count is about, and the days left to
  * complete it: "cette semaine · 5 j restants", "ce mois-ci · dernier jour", "cette semaine" once done.
+ * A yearly habit with months of its own says them instead, shorter as their names are long: "avant fin
+ * avril · 12 j".
  * A daily habit has none: its count is about today, as the whole page.
  */
 export function currentPeriodLabel(habit: HabitProgress, today: string): string | undefined {
@@ -133,11 +141,27 @@ export function currentPeriodLabel(habit: HabitProgress, today: string): string 
     if (cadence === "DAILY") {
         return undefined;
     }
+    const deadline = deadlineLabel(habit, today);
+    const period = deadline ?? CURRENT_PERIOD[cadence];
     const left = daysLeft(habit, today);
     if (left === undefined) {
-        return CURRENT_PERIOD[cadence];
+        return period;
     }
-    return `${CURRENT_PERIOD[cadence]} · ${left === 1 ? LAST_DAY : `${left} j restants`}`;
+    const days = deadline === undefined ? `${left} j restants` : `${left} j`;
+    return `${period} · ${left === 1 ? LAST_DAY : days}`;
+}
+
+/**
+ * When to do a yearly habit that has months of its own, until it is done: "avant fin avril", then
+ * "en retard depuis fin avril".
+ */
+function deadlineLabel(habit: HabitProgress, day: string): string | undefined {
+    const { frequency, progress } = habit;
+    if (isForWholeYear(frequency) || progress.completed) {
+        return undefined;
+    }
+    const end = `fin ${monthName(monthsOf(frequency).last)}`;
+    return isLateOn(habit, day) ? `en retard depuis ${end}` : `avant ${end}`;
 }
 
 /** Asked before deleting a habit: unlike an archived one, it leaves nothing behind. */
@@ -180,12 +204,36 @@ export function spokenDaysLabel(frequency: Frequency): string | undefined {
         : new Intl.ListFormat(LOCALE, { type: "conjunction" }).format(days);
 }
 
-/** The days left to complete a weekly, monthly or yearly habit, today included. None once it is done. */
-function daysLeft({ frequency, progress }: HabitProgress, today: string): number | undefined {
-    if (frequency.cadence === "DAILY" || progress.completed) {
+/** The months of a yearly habit that has its own: "entre février et avril", "en mars". */
+export function monthsLabel(frequency: Frequency): string | undefined {
+    if (isForWholeYear(frequency)) {
         return undefined;
     }
-    return daysLeftIn({ start: progress.periodStart, end: progress.periodEnd }, today);
+    const { first, last } = monthsOf(frequency);
+    return first === last
+        ? `en ${monthName(first)}`
+        : `entre ${monthName(first)} et ${monthName(last)}`;
+}
+
+/** Under the months of the form, what choosing them does to the habit on Today. */
+export function chosenMonthsLabel(months: MonthRange): string {
+    return isForWholeYear({ times: 1, cadence: "YEARLY", months })
+        ? "Toute l'année"
+        : `Affichée dès ${monthName(months.first)}, cachée une fois faite.`;
+}
+
+/**
+ * The days left to complete a weekly, monthly or yearly habit, today included; those of its months,
+ * if it has its own. None once it is done, nor once it is late.
+ */
+function daysLeft(habit: HabitProgress, today: string): number | undefined {
+    const { frequency, progress } = habit;
+    if (frequency.cadence === "DAILY" || progress.completed || isLateOn(habit, today)) {
+        return undefined;
+    }
+    const end =
+        frequency.cadence === "YEARLY" ? lastDayOfMonths(frequency, today) : progress.periodEnd;
+    return daysLeftIn({ start: progress.periodStart, end }, today);
 }
 
 /** What screen readers hear instead of the icon of a pause: "0 sur 3, vacances". */

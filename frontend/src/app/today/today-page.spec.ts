@@ -7,7 +7,16 @@ import { Auth } from "../auth/auth";
 import { FakeAuth } from "../auth/fake-auth";
 import { Category, DayOverview, HabitProgress } from "../habits/habit";
 import { HabitStore } from "../habits/habit-store";
-import { dailyHabit, dueOn, pauseOver, settle, TEST_DAY, weeklyHabit } from "../habits/testing";
+import {
+    dailyHabit,
+    dueOn,
+    inMonths,
+    pauseOver,
+    settle,
+    TEST_DAY,
+    weeklyHabit,
+    yearlyHabit,
+} from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { TodayPage } from "./today-page";
@@ -309,6 +318,58 @@ describe("TodayPage", () => {
             expect(text(fixture)).toContain("Rien de prévu aujourd'hui.");
             expect(text(fixture)).not.toContain("Créer ta première habitude");
             expect(fixture.nativeElement.querySelector("button.edit")).not.toBeNull();
+        });
+    });
+
+    describe("yearly habits with months of their own", () => {
+        function names(fixture: ComponentFixture<TodayPage>): string[] {
+            return [...fixture.nativeElement.querySelectorAll("li .name")].map(
+                (name: HTMLElement) => name.textContent!,
+            );
+        }
+
+        /** The page opened on that day of 2026, with a habit to do between February and April. */
+        async function renderPageOn(day: string, ...doneOn: string[]) {
+            vi.setSystemTime(new Date(`${day}T09:00:00`));
+            const dentist = inMonths(yearlyHabit("See the dentist", 1, ...doneOn), 2, 4);
+            const fixture = await renderPage();
+            await answer(fixture, dayOverview(day, [dentist]));
+            return fixture;
+        }
+
+        it("wait for their months, and can still be edited", async () => {
+            const fixture = await renderPageOn("2026-01-31");
+
+            expect(names(fixture)).toEqual([]);
+            expect(text(fixture)).toContain("Rien de prévu aujourd'hui.");
+            click(fixture, "button.edit");
+            await update(fixture);
+            expect(names(fixture)).toEqual(["See the dentist"]);
+        });
+
+        it("are shown in their months, with the days left", async () => {
+            const fixture = await renderPageOn("2026-04-19");
+
+            expect(text(fixture)).toContain("avant fin avril · 12 j");
+        });
+
+        it("stay late until they are done", async () => {
+            const fixture = await renderPageOn("2026-06-01");
+
+            expect(text(fixture)).toContain("en retard depuis fin avril");
+        });
+
+        it("stay on the day they are checked in, and are gone the next day", async () => {
+            const fixture = await renderPageOn("2026-03-20");
+
+            click(fixture, "button.main");
+            await update(fixture);
+
+            expect(names(fixture)).toEqual(["See the dentist"]);
+            expect(fixture.nativeElement.querySelector(".undo")).not.toBeNull();
+            backend.expectOne({ method: "PUT" }).flush(null);
+
+            expect(names(await renderPageOn("2026-03-21", "2026-03-20"))).toEqual([]);
         });
     });
 

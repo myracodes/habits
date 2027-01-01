@@ -8,7 +8,16 @@ import { FakeAuth } from "../auth/fake-auth";
 import { Category, DayOverview, HabitProgress } from "../habits/habit";
 import { EVERY_DAY } from "../habits/frequency";
 import { HabitStore } from "../habits/habit-store";
-import { dailyHabit, habitHistory, settle, TEST_DAY, weekHistory } from "../habits/testing";
+import {
+    dailyHabit,
+    habitHistory,
+    inMonths,
+    settle,
+    TEST_DAY,
+    weekHistory,
+    yearlyHabit,
+} from "../habits/testing";
+import { WHOLE_YEAR } from "../habits/months";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { HabitFormPage } from "./habit-form-page";
@@ -121,7 +130,7 @@ describe("HabitFormPage", () => {
     }
 
     function chosenDays(fixture: ComponentFixture<HabitFormPage>): string | undefined {
-        return field(fixture, ".chosen-days")?.textContent?.trim();
+        return field(fixture, ".chosen")?.textContent?.trim();
     }
 
     function text(fixture: ComponentFixture<HabitFormPage>): string {
@@ -179,7 +188,7 @@ describe("HabitFormPage", () => {
             expect(request.request.url.split("/").at(-1)).toMatch(UUID);
             expect(request.request.body).toEqual({
                 name: "Sing",
-                frequency: { times: 2, cadence: "WEEKLY", days: EVERY_DAY },
+                frequency: { times: 2, cadence: "WEEKLY", days: EVERY_DAY, months: WHOLE_YEAR },
                 categoryId: null,
             });
         });
@@ -233,6 +242,7 @@ describe("HabitFormPage", () => {
                 times: 1,
                 cadence: "DAILY",
                 days: ["SUNDAY"],
+                months: WHOLE_YEAR,
             });
         });
 
@@ -287,6 +297,7 @@ describe("HabitFormPage", () => {
                 times: 1,
                 cadence: "YEARLY",
                 days: EVERY_DAY,
+                months: WHOLE_YEAR,
             });
         });
 
@@ -332,7 +343,7 @@ describe("HabitFormPage", () => {
             const request = backend.expectOne({ method: "PUT", url: `/api/habits/${water.id}` });
             expect(request.request.body).toEqual({
                 name: "Drink water",
-                frequency: { times: 8, cadence: "DAILY", days: EVERY_DAY },
+                frequency: { times: 8, cadence: "DAILY", days: EVERY_DAY, months: WHOLE_YEAR },
                 categoryId: null,
             });
         });
@@ -434,6 +445,93 @@ describe("HabitFormPage", () => {
             await answer(fixture, dayOverview(TEST_DAY, []));
 
             expect(text(fixture)).toContain("Cette habitude n'a pas pu être chargée.");
+        });
+    });
+
+    describe("the months of a yearly habit", () => {
+        function months(fixture: ComponentFixture<HabitFormPage>) {
+            return [".first-month", ".last-month"].map(
+                (selector) => field<HTMLSelectElement>(fixture, selector)?.value,
+            );
+        }
+
+        function savedFrequency() {
+            return backend.expectOne({ method: "PUT" }).request.body.frequency;
+        }
+
+        /** The form of a new yearly habit, "See the dentist". */
+        async function renderYearlyForm(): Promise<ComponentFixture<HabitFormPage>> {
+            const fixture = await renderNewHabitForm();
+            type(fixture, "#habit-name", "See the dentist");
+            type(fixture, "select", "YEARLY");
+            fixture.detectChanges();
+            return fixture;
+        }
+
+        it("are the whole year at first, named in French", async () => {
+            const fixture = await renderYearlyForm();
+
+            expect(months(fixture)).toEqual(["1", "12"]);
+            expect(chosenDays(fixture)).toBe("Toute l'année");
+            const names = [...field<HTMLSelectElement>(fixture, ".first-month").options].map(
+                ({ text }) => text,
+            );
+            expect(names).toHaveLength(12);
+            expect(names[1]).toBe("février");
+            expect(names[7]).toBe("août");
+        });
+
+        it("are saved, and say when the habit will be shown", async () => {
+            const fixture = await renderYearlyForm();
+            type(fixture, ".first-month", "2");
+            type(fixture, ".last-month", "4");
+            fixture.detectChanges();
+
+            expect(chosenDays(fixture)).toBe("Affichée dès février, cachée une fois faite.");
+            await submit(fixture);
+            expect(savedFrequency()).toEqual({
+                times: 1,
+                cadence: "YEARLY",
+                days: EVERY_DAY,
+                months: { first: 2, last: 4 },
+            });
+        });
+
+        it("are only asked for a yearly habit, and forgotten for another one", async () => {
+            const fixture = await renderYearlyForm();
+            type(fixture, ".first-month", "2");
+            type(fixture, "select", "MONTHLY");
+            fixture.detectChanges();
+
+            expect(months(fixture)).toEqual([undefined, undefined]);
+            await submit(fixture);
+            expect(savedFrequency().months).toEqual(WHOLE_YEAR);
+        });
+
+        it("are those of the habit when it is edited", async () => {
+            const dentist = inMonths(yearlyHabit("See the dentist", 1), 2, 4);
+
+            expect(months(await renderFormOf(dentist))).toEqual(["2", "4"]);
+        });
+
+        it("move the last one along when the first one is chosen after it", async () => {
+            const fixture = await renderFormOf(inMonths(yearlyHabit("See the dentist", 1), 2, 4));
+            type(fixture, ".first-month", "9");
+            fixture.detectChanges();
+
+            expect(months(fixture)).toEqual(["9", "9"]);
+        });
+
+        it("must be in order: no habit goes from one year to the next", async () => {
+            const fixture = await renderFormOf(inMonths(yearlyHabit("See the dentist", 1), 2, 4));
+            type(fixture, ".last-month", "1");
+            fixture.detectChanges();
+
+            expect(text(fixture)).toContain("Il est avant le premier mois.");
+            expect(field(fixture, ".last-month").getAttribute("aria-invalid")).toBe("true");
+            expect(chosenDays(fixture)).toBeUndefined();
+            await submit(fixture);
+            backend.expectNone({ method: "PUT" });
         });
     });
 

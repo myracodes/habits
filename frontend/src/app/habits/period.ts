@@ -103,6 +103,11 @@ export function yearOf(day: string): number {
     return Number(day.slice(0, 4));
 }
 
+/** The month of the day, from 1 to 12: 12 for "2026-12-25". */
+export function monthOf(day: string): number {
+    return Number(day.slice(5, 7));
+}
+
 /** The whole calendar year: 1 January to 31 December. */
 export function wholeYear(year: number): Period {
     return { start: `${year}-01-01`, end: `${year}-12-31` };

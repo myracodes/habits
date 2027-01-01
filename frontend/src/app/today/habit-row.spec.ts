@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { HabitProgress } from "../habits/habit";
-import { dailyHabit, TEST_DAY, weeklyHabit } from "../habits/testing";
+import { dailyHabit, inMonths, TEST_DAY, weeklyHabit, yearlyHabit } from "../habits/testing";
 import { HabitRow } from "./habit-row";
 
 describe("HabitRow", () => {
@@ -43,6 +43,27 @@ describe("HabitRow", () => {
         expect(row.querySelector(".period")?.textContent).toBe("cette semaine · 2 j restants");
         expect(row.querySelector("button.main")?.textContent).toContain(
             "1 sur 2 cette semaine, fait aujourd'hui, 2 jours restants",
+        );
+    });
+
+    it("stands out once the months of a yearly habit are over", async () => {
+        // TEST_DAY is in December.
+        const late = element(await renderRow(inMonths(yearlyHabit("See the dentist", 1), 2, 4)));
+        const inTime = element(await renderRow(inMonths(yearlyHabit("Taxes", 1), 11, 12)));
+
+        expect(late.querySelector(".period.late")?.textContent).toBe("en retard depuis fin avril");
+        expect(inTime.querySelector(".period")?.textContent).toBe("avant fin décembre · 20 j");
+        expect(inTime.querySelector(".late")).toBeNull();
+    });
+
+    it("says the months of a yearly habit while editing, late or not", async () => {
+        const habit = inMonths(yearlyHabit("See the dentist", 1), 2, 4);
+        const row = element(await renderRow(habit, true));
+
+        expect(row.querySelector(".period")?.textContent).toBe("entre février et avril");
+        expect(row.querySelector(".late")).toBeNull();
+        expect(row.querySelector("a")?.getAttribute("aria-label")).toBe(
+            "Modifier See the dentist, entre février et avril",
         );
     });
 
