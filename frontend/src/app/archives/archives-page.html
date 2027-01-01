@@ -20,7 +20,8 @@
         @default {
             <p class="note">
                 Une habitude archivée n'est plus suivie, et garde son historique, ses points et ses
-                badges. Réactivée, elle repart avec une nouvelle série.
+                badges. Réactivée, elle repart avec une nouvelle série. Supprimée, elle ne laisse
+                aucune trace.
             </p>
             @if (rows().length > 0) {
                 <ul class="archive-list">
@@ -38,6 +39,20 @@
                             >
                                 Réactiver
                             </button>
+                            <button
+                                class="delete"
+                                type="button"
+                                [attr.aria-label]="'Supprimer ' + row.habit.name"
+                                (click)="delete(row.habit)"
+                            >
+                                <!-- A bin. -->
+                                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 7h16" />
+                                    <path d="M9 7V4h6v3" />
+                                    <path d="m6 7 1 13h10l1-13" />
+                                    <path d="M10 11v5M14 11v5" />
+                                </svg>
+                            </button>
                         </li>
                     }
                 </ul>
@@ -47,5 +62,5 @@
         }
     }
     <!-- Always in the page, even empty: screen readers announce the changes of its text. -->
-    <p class="note" role="status">{{ restored() }}</p>
+    <p class="note" role="status">{{ outcome() }}</p>
 </section>

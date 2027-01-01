@@ -24,7 +24,7 @@ h1 {
     list-style: none;
 }
 
-// The habit and its day, then the button that restores it; a thin line between two habits.
+// The habit and its day, then the buttons that restore or delete it; a thin line between two habits.
 .archived {
     display: flex;
     gap: var(--space-s);
@@ -55,11 +55,35 @@ h1 {
     color: var(--color-text-muted);
 }
 
+// Narrower than elsewhere: the day of the archive stays on one line next to it.
 .button {
     flex-shrink: 0;
+    padding-inline: var(--space-m);
 }
 
-// Empty until a habit is restored: it takes no room.
+// Without a drawn box, unlike the button next to it: deleting is not what this page is for.
+.delete {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--tap-size);
+    height: var(--tap-size);
+    // The bin is smaller than what is tapped: it lines up with the edge of the card.
+    margin-inline: calc(-1 * var(--space-s)) -0.75rem;
+    padding: 0;
+    color: var(--color-danger);
+    background: none;
+    border: none;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: -3px;
+    }
+}
+
+// Empty until a habit is restored or deleted: it takes no room.
 .note[role="status"]:empty {
     display: none;
 }

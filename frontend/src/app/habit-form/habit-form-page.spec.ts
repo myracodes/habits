@@ -8,7 +8,7 @@ import { FakeAuth } from "../auth/fake-auth";
 import { Category, DayOverview, HabitProgress } from "../habits/habit";
 import { EVERY_DAY } from "../habits/frequency";
 import { HabitStore } from "../habits/habit-store";
-import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
+import { dailyHabit, habitHistory, settle, TEST_DAY, weekHistory } from "../habits/testing";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { HabitFormPage } from "./habit-form-page";
@@ -345,9 +345,24 @@ describe("HabitFormPage", () => {
             await settle();
 
             expect(window.confirm).toHaveBeenCalledWith(
-                "Supprimer «\u00a0Drink water\u00a0» et tout son historique\u00a0?",
+                "Supprimer «\u00a0Drink water\u00a0» pour toujours\u00a0? Son historique, ses points et ses badges seront effacés.",
             );
             expect(router.navigateByUrl).toHaveBeenCalledWith("/");
+            backend.expectOne({ method: "DELETE", url: `/api/habits/${water.id}` });
+        });
+
+        it("forgets what a deleted habit did in the dashboards saved on the phone", async () => {
+            vi.spyOn(window, "confirm").mockReturnValue(true);
+            const localStore = TestBed.inject(LocalStore);
+            await localStore.set("history", [
+                { key: "week", history: weekHistory(habitHistory(water, { [TEST_DAY]: 1 }, [])) },
+            ]);
+            const fixture = await renderFormOf(water);
+
+            field<HTMLButtonElement>(fixture, "button.danger").click();
+            await settle();
+
+            expect(JSON.stringify(await localStore.get("history"))).not.toContain("Drink water");
             backend.expectOne({ method: "DELETE", url: `/api/habits/${water.id}` });
         });
 

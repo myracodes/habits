@@ -140,6 +140,11 @@ export function currentPeriodLabel(habit: HabitProgress, today: string): string 
     return `${CURRENT_PERIOD[cadence]} · ${left === 1 ? LAST_DAY : `${left} j restants`}`;
 }
 
+/** Asked before deleting a habit: unlike an archived one, it leaves nothing behind. */
+export function deletionQuestion(name: string): string {
+    return `Supprimer «\u00a0${name}\u00a0» pour toujours\u00a0? Son historique, ses points et ses badges seront effacés.`;
+}
+
 /** The days of a habit due on some days only: "le dimanche", "lun., mer., ven.". */
 export function daysLabel(frequency: Frequency): string | undefined {
     return isDueEveryDay(frequency) ? undefined : someDaysLabel(daysOf(frequency));

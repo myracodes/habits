@@ -81,6 +81,21 @@ export class HistoryStore {
         }
     }
 
+    /**
+     * Forgets what a deleted habit did in the answers saved on the phone. They would not show it any
+     * more, as the phone no longer has the habit, but a deleted habit leaves no trace.
+     */
+    async forgetHabit(habitId: string): Promise<void> {
+        await this.savedLoaded;
+        this.answers.update((answers) =>
+            answers.map(({ key, history }) => ({
+                key,
+                history: { ...history, habits: history.habits.filter(({ id }) => id !== habitId) },
+            })),
+        );
+        await this.localStore.set(SAVED_KEY, this.answers());
+    }
+
     private keep(key: string, history: History): void {
         const answers = [...this.answers().filter((saved) => saved.key !== key), { key, history }];
         this.answers.set(answers.slice(-MAX_SAVED));

@@ -2,10 +2,15 @@ import { Component, computed, inject, OnInit, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { isFollowed } from "../habits/day-overview";
 import { HabitProgress } from "../habits/habit";
+import { deletionQuestion } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
+import { HistoryStore } from "../habits/history-store";
 import { formatFrenchDate } from "../shared/locale";
 
-/** The archived habits, by name: no longer followed, kept with their history. One tap restores one. */
+/**
+ * The archived habits, by name: no longer followed, kept with their history. One tap restores one;
+ * deleting one, for good, asks first.
+ */
 @Component({
     selector: "app-archives-page",
     imports: [RouterLink],
@@ -14,6 +19,7 @@ import { formatFrenchDate } from "../shared/locale";
 })
 export class ArchivesPage implements OnInit {
     protected readonly store = inject(HabitStore);
+    private readonly historyStore = inject(HistoryStore);
 
     /** Each archived habit with its day: "Archivée le 12 déc. 2026". */
     protected readonly rows = computed(() =>
@@ -25,8 +31,8 @@ export class ArchivesPage implements OnInit {
             })),
     );
 
-    /** Said once a habit is restored, as its row goes away. */
-    protected readonly restored = signal<string | undefined>(undefined);
+    /** Said once a habit is restored or deleted, as its row goes away. */
+    protected readonly outcome = signal<string | undefined>(undefined);
 
     /** "loading" and "failed": the habits are not known on the phone yet. */
     protected readonly view = computed(() => {
@@ -45,6 +51,15 @@ export class ArchivesPage implements OnInit {
 
     protected restore(habit: HabitProgress): void {
         this.store.restoreHabit(habit.id);
-        this.restored.set(`«\u00a0${habit.name}\u00a0» est de nouveau suivie.`);
+        this.outcome.set(`«\u00a0${habit.name}\u00a0» est de nouveau suivie.`);
+    }
+
+    protected delete(habit: HabitProgress): void {
+        if (!confirm(deletionQuestion(habit.name))) {
+            return;
+        }
+        this.store.deleteHabit(habit.id);
+        void this.historyStore.forgetHabit(habit.id);
+        this.outcome.set(`«\u00a0${habit.name}\u00a0» est supprimée.`);
     }
 }

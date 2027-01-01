@@ -11,8 +11,9 @@ import {
 import { Router, RouterLink } from "@angular/router";
 import { daysOf, EVERY_DAY } from "../habits/frequency";
 import { Cadence, DayOfWeek, Habit } from "../habits/habit";
-import { chosenDaysLabel, DAY_NAMES } from "../habits/habit-labels";
+import { chosenDaysLabel, DAY_NAMES, deletionQuestion } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
+import { HistoryStore } from "../habits/history-store";
 
 /** What the form edits: a habit's fields, before they are saved. */
 interface HabitFormModel {
@@ -47,6 +48,7 @@ const WHOLE_NUMBER = "Saisis un nombre entier, 1 ou plus.";
 })
 export class HabitFormPage implements OnInit {
     protected readonly store = inject(HabitStore);
+    private readonly historyStore = inject(HistoryStore);
     private readonly router = inject(Router);
 
     protected readonly weekDays = EVERY_DAY;
@@ -149,17 +151,16 @@ export class HabitFormPage implements OnInit {
         this.store.archiveHabit(habitId);
     }
 
+    /** Unlike an archived habit, a deleted one leaves no trace: it asks first. */
     protected async delete(): Promise<void> {
-        const habitId = this.habitId();
-        if (
-            habitId === undefined ||
-            !confirm(`Supprimer «\u00a0${this.model().name}\u00a0» et tout son historique\u00a0?`)
-        ) {
+        const habit = this.existing();
+        if (habit === undefined || !confirm(deletionQuestion(habit.name))) {
             return;
         }
         // Leaves the page first: without its habit, it would say it could not be loaded for a moment.
         await this.router.navigateByUrl("/");
-        this.store.deleteHabit(habitId);
+        this.store.deleteHabit(habit.id);
+        void this.historyStore.forgetHabit(habit.id);
     }
 
     /** Saved on the phone and shown at once; the outbox sends it to the server. */

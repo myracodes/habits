@@ -54,6 +54,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10n-2 | Holidays and sick days, in the app: a "Pauses de série" page in the settings to add, change and delete them, the phone's streaks like the server's, an icon next to the day on Today                                                                                    | ✅     |
 | 10n-3 | Holidays and sick days, in the dashboards: their days in the colour of "all done", with a letter, "v" or "m"; a holiday in the demo account                                                                                                                             | ✅     |
 | 10o   | Yearly habits: N times per year, with their streaks, badges and dashboards; pauses do not protect a year                                                                                                                                                                | ✅     |
+| 10p   | Archived habits deleted for good from their page, without restoring them first; a deleted habit leaves no trace, on the phone either                                                                                                                                    | ✅     |
 | 11    | Backups                                                                                                                                                                                                                                                                 | ❔     |
 | 12    | Reminders                                                                                                                                                                                                                                                               | ⬜     |
 | 13    | CV showcase: final polish                                                                                                                                                                                                                                               | ⬜     |
@@ -80,6 +81,7 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] Check in on another day than today: arrows on Today, like in the dashboards, to the days before (a check-in forgotten) and after (in advance, e.g. vitamins taken on Saturday for Sunday)
 - [x] Categories made by the user, e.g. Leisure or Health: one per habit, habits grouped by category
 - [x] Archive a habit without losing its history
+- [x] Delete a habit for good, followed or archived: unlike an archive, nothing is kept
 - [ ] Icon or colour per habit
 - [x] See whether a weekly or monthly habit was checked in on the day shown: a green check on its ring, while the ring stays violet until the target of the period is reached. The ring's colour tells the period, the check tells the day; screen readers hear it in words ("fait aujourd'hui", "fait ce jour-là")
 - [x] Undo a check-in of the day shown: the undo arrow only shows on a day with a check-in, and removes that day's, never one of another day of the period

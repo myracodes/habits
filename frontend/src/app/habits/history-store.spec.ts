@@ -169,6 +169,34 @@ describe("HistoryStore", () => {
         });
     });
 
+    describe("once a habit is deleted", () => {
+        const piano = dailyHabit("Piano", 1, 1);
+        const week = weekHistory(
+            ...serverWeek.habits,
+            habitHistory(piano, { [TEST_DAY]: 1 }, [periodSummary(TEST_DAY, TEST_DAY, 1, 1)]),
+        );
+
+        it("forgets what it did, in memory and on the phone, and keeps the others", async () => {
+            const store = await startWith(water, piano);
+            await refreshWith(store, week);
+
+            await store.forgetHabit(piano.id);
+
+            const saved = await localStore.get<{ history: History }[]>("history");
+            expect(saved?.[0].history.habits.map(({ name }) => name)).toEqual(["Drink water"]);
+            expect(todayOf(store)).toBe(2);
+        });
+
+        it("forgets it in the answers of the previous visit too", async () => {
+            await localStore.set("history", [{ key: "2026-12-07/2026-12-13", history: week }]);
+
+            await TestBed.inject(HistoryStore).forgetHabit(piano.id);
+
+            const saved = await localStore.get<{ history: History }[]>("history");
+            expect(saved?.[0].history.habits.map(({ name }) => name)).toEqual(["Drink water"]);
+        });
+    });
+
     describe("signing out", () => {
         async function signOutAndBackIn(): Promise<void> {
             await auth.signOut();
