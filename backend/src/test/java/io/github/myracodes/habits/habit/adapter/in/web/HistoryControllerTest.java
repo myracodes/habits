@@ -48,7 +48,8 @@ class HistoryControllerTest {
                                         "times", 2,
                                         "cadence", "WEEKLY",
                                         "days", List.of("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY",
-                                                "SATURDAY", "SUNDAY")),
+                                                "SATURDAY", "SUNDAY"),
+                                        "months", Map.of("first", 1, "last", 12)),
                                 "days", List.of(
                                         Map.of("date", "2026-12-10", "done", 2),
                                         Map.of("date", "2026-12-15", "done", 1)),

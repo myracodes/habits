@@ -1,8 +1,11 @@
 package io.github.myracodes.habits.habit.domain;
 
+import static java.time.Month.APRIL;
 import static java.time.Month.DECEMBER;
+import static java.time.Month.FEBRUARY;
 import static java.time.Month.JANUARY;
 import static java.time.Month.MARCH;
+import static java.time.Month.MAY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -681,6 +684,19 @@ class HabitTest {
 
         assertThat(checkup.streak(notStartedOn(checkup, SATURDAY), history, NO_PAUSE)).isEqualTo(3);
         assertThat(checkup.streak(completedOn(checkup, SATURDAY), history, NO_PAUSE)).isEqualTo(4);
+    }
+
+    @Test
+    void aYearlyHabitDoneOutsideItsMonthsCountsForItsYear() {
+        Frequency fromFebruaryToApril = Frequency.yearly(1, new MonthRange(FEBRUARY, APRIL));
+        Habit checkup = Habit.create(owner, "See the dentist", fromFebruaryToApril);
+        LocalDate lateIn2025 = LocalDate.of(2025, MAY, 20);
+        LocalDate earlyIn2026 = LocalDate.of(2026, JANUARY, 8);
+
+        Progress thisYear = checkup.progressOn(SATURDAY, List.of(checkIn(checkup, earlyIn2026)));
+
+        assertThat(thisYear.isCompleted()).isTrue();
+        assertThat(checkup.streak(thisYear, List.of(count(checkup, lateIn2025, 1)), NO_PAUSE)).isEqualTo(2);
     }
 
     @Test

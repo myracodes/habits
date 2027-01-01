@@ -6,6 +6,8 @@ import io.github.myracodes.habits.IntegrationTest;
 import io.github.myracodes.habits.security.SignedInUser;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -177,6 +179,75 @@ class HabitControllerTest {
     void rejectsAnUnknownDay() {
         assertThat(putHabit(user, UUID.randomUUID(), """
                 {"name": "Vitamins", "frequency": {"times": 1, "cadence": "DAILY", "days": ["FUNDAY"]}}
+                """))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void storesTheMonthsOfAYearlyHabit() {
+        UUID habitId = UUID.randomUUID();
+        putHabit(user, habitId, """
+                {"name": "See the dentist", "frequency":
+                    {"times": 1, "cadence": "YEARLY", "months": {"first": 2, "last": 4}}}
+                """);
+
+        assertThat(getHabit(user, habitId))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        {"frequency": {"months": {"first": 2, "last": 4}}}
+                        """);
+    }
+
+    @Test
+    void aHabitSentWithoutMonthsIsForTheWholeYear() {
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "See the dentist", "frequency": {"times": 1, "cadence": "YEARLY"}}
+                """))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        {"frequency": {"months": {"first": 1, "last": 12}}}
+                        """);
+    }
+
+    @Test
+    void rejectsMonthsForAMonthlyHabit() {
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "Budget", "frequency":
+                    {"times": 1, "cadence": "MONTHLY", "months": {"first": 2, "last": 4}}}
+                """))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .extractingPath("$.detail").asString().contains("only be chosen for a yearly habit");
+    }
+
+    @Test
+    void rejectsMonthsFromOneYearToTheNext() {
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "Ski", "frequency":
+                    {"times": 1, "cadence": "YEARLY", "months": {"first": 11, "last": 2}}}
+                """))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .extractingPath("$.detail").asString().contains("last month must not be before the first one");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 13})
+    void rejectsAMonthThatDoesNotExist(int month) {
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "See the dentist", "frequency":
+                    {"times": 1, "cadence": "YEARLY", "months": {"first": %d, "last": 12}}}
+                """.formatted(month)))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void rejectsMonthsWithoutTheLastOne() {
+        assertThat(putHabit(user, UUID.randomUUID(), """
+                {"name": "See the dentist", "frequency":
+                    {"times": 1, "cadence": "YEARLY", "months": {"first": 2}}}
                 """))
                 .hasStatus(HttpStatus.BAD_REQUEST);
     }

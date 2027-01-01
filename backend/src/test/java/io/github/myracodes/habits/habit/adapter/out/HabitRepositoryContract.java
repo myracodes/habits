@@ -11,9 +11,11 @@ import io.github.myracodes.habits.habit.domain.CategoryColour;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
+import io.github.myracodes.habits.habit.domain.MonthRange;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.Month;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -80,6 +82,28 @@ public abstract class HabitRepositoryContract {
 
         assertThat(habits().findById(habit.getId()).orElseThrow().getFrequency().days())
                 .containsExactly(DayOfWeek.SUNDAY);
+    }
+
+    @Test
+    void storesTheMonthsOfAYearlyHabit() {
+        Frequency fromFebruaryToApril = Frequency.yearly(1, new MonthRange(Month.FEBRUARY, Month.APRIL));
+        Habit habit = Habit.create(owner, "See the dentist", fromFebruaryToApril);
+
+        habits().save(habit);
+
+        assertThat(habits().findById(habit.getId()).orElseThrow().getFrequency()).isEqualTo(fromFebruaryToApril);
+    }
+
+    @Test
+    void savingAgainReplacesTheMonths() {
+        Habit habit = Habit.create(owner, "See the dentist", Frequency.yearly(1));
+        habits().save(habit);
+
+        MonthRange march = new MonthRange(Month.MARCH, Month.MARCH);
+        habit.changeFrequency(Frequency.yearly(1, march));
+        habits().save(habit);
+
+        assertThat(habits().findById(habit.getId()).orElseThrow().getFrequency().months()).isEqualTo(march);
     }
 
     @Test

@@ -4,7 +4,9 @@ import static java.time.DayOfWeek.MONDAY;
 import static java.time.DayOfWeek.SUNDAY;
 import static java.time.DayOfWeek.THURSDAY;
 import static java.time.DayOfWeek.TUESDAY;
+import static java.time.Month.APRIL;
 import static java.time.Month.DECEMBER;
+import static java.time.Month.FEBRUARY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -97,9 +99,44 @@ class FrequencyTest {
     @ParameterizedTest
     @EnumSource(value = Cadence.class, names = {"WEEKLY", "MONTHLY", "YEARLY"})
     void daysCanOnlyBeChosenForADailyHabit(Cadence cadence) {
-        assertThatThrownBy(() -> new Frequency(2, cadence, Set.of(TUESDAY, THURSDAY)))
+        assertThatThrownBy(() -> new Frequency(2, cadence, Set.of(TUESDAY, THURSDAY), MonthRange.WHOLE_YEAR))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("only be chosen for a daily habit");
+    }
+
+    @ParameterizedTest
+    @EnumSource(Cadence.class)
+    void isForTheWholeYearUnlessMonthsAreChosen(Cadence cadence) {
+        assertThat(new Frequency(1, cadence).months()).isEqualTo(MonthRange.WHOLE_YEAR);
+    }
+
+    @Test
+    void aYearlyHabitMayHaveItsMonths() {
+        MonthRange spring = new MonthRange(FEBRUARY, APRIL);
+
+        assertThat(Frequency.yearly(1, spring).months()).isEqualTo(spring);
+        assertThat(Frequency.yearly(1, spring)).isNotEqualTo(Frequency.yearly(1));
+    }
+
+    @Test
+    void aYearlyHabitIsDueOutsideItsMonthsToo() {
+        // Sunday 13 December: its months only tell when to show it, they do not change what counts.
+        assertThat(Frequency.yearly(1, new MonthRange(FEBRUARY, APRIL)).isDueOn(SUNDAY_13)).isTrue();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Cadence.class, names = {"DAILY", "WEEKLY", "MONTHLY"})
+    void monthsCanOnlyBeChosenForAYearlyHabit(Cadence cadence) {
+        MonthRange spring = new MonthRange(FEBRUARY, APRIL);
+
+        assertThatThrownBy(() -> new Frequency(1, cadence, Frequency.EVERY_DAY, spring))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("only be chosen for a yearly habit");
+    }
+
+    @Test
+    void rejectsMissingMonths() {
+        assertThatThrownBy(() -> Frequency.yearly(1, null)).isInstanceOf(NullPointerException.class);
     }
 
     @Test
