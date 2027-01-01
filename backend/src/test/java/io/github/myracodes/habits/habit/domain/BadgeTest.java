@@ -42,6 +42,7 @@ class BadgeTest {
             'days: a week, a month, about a season and a year', DAILY,   7,  30, 100, 365
             'weeks: about a month, a season, half a year, a year', WEEKLY,  4, 12,  26,  52
             'months: a season, half a year, a year, two years', MONTHLY, 3,  6,  12,  24
+            'years: from two, as one is not a streak yet',     YEARLY,  2,  3,   5,  10
             """)
     void setsStreakGoalsForEachCadence(String description, Cadence cadence, int first, int second, int third,
             int fourth) {

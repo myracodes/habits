@@ -18,7 +18,7 @@ import java.util.Set;
  */
 public record Frequency(int times, Cadence cadence, Set<DayOfWeek> days) {
 
-    /** Monday to Sunday: the days of a weekly or monthly habit, and of a daily habit by default. */
+    /** Monday to Sunday: the days of a weekly, monthly or yearly habit, and of a daily habit by default. */
     public static final Set<DayOfWeek> EVERY_DAY = Collections.unmodifiableSet(EnumSet.allOf(DayOfWeek.class));
 
     public Frequency {
@@ -58,6 +58,10 @@ public record Frequency(int times, Cadence cadence, Set<DayOfWeek> days) {
 
     public static Frequency monthly(int times) {
         return new Frequency(times, Cadence.MONTHLY);
+    }
+
+    public static Frequency yearly(int times) {
+        return new Frequency(times, Cadence.YEARLY);
     }
 
     /** Whether the habit is due on that day: always, unless it is a daily habit due on other days. */

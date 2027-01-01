@@ -7,7 +7,8 @@ import java.util.Objects;
 /**
  * Days when the user may miss their habits without losing a streak: a holiday, or days of sickness.
  * It is about all their habits. What is done during a pause counts as usual; what is missed is
- * skipped, see {@link Habit#streak}.
+ * skipped, see {@link Habit#streak}. Only a yearly habit has no use for them, see
+ * {@link Cadence#isProtectedByPauses}.
  *
  * <p>Pauses may be to come, or in the past: a pause declared afterwards repairs the streaks. They may
  * overlap, e.g. a sick day during a holiday: a day in two pauses is a day in a pause.

@@ -1,6 +1,8 @@
 package io.github.myracodes.habits.habit.domain;
 
 import static java.time.Month.DECEMBER;
+import static java.time.Month.JANUARY;
+import static java.time.Month.MARCH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -666,6 +668,29 @@ class HabitTest {
 
         assertThat(cleaning.streak(notStartedOn(cleaning, SATURDAY), history, holiday)).isEqualTo(1);
         assertThat(cleaning.streak(notStartedOn(cleaning, SATURDAY), history, NO_PAUSE)).isZero();
+    }
+
+    @Test
+    void streakOfAYearlyHabitCountsTheYearsInARow() {
+        Habit checkup = Habit.create(owner, "See the dentist", Frequency.yearly(1));
+        // Any day of the year counts; not done yet this year: there is still time.
+        List<CheckInCount> history = List.of(
+                count(checkup, LocalDate.of(2023, MARCH, 14), 1),
+                count(checkup, LocalDate.of(2024, DECEMBER, 31), 1),
+                count(checkup, LocalDate.of(2025, JANUARY, 1), 1));
+
+        assertThat(checkup.streak(notStartedOn(checkup, SATURDAY), history, NO_PAUSE)).isEqualTo(3);
+        assertThat(checkup.streak(completedOn(checkup, SATURDAY), history, NO_PAUSE)).isEqualTo(4);
+    }
+
+    @Test
+    void aPauseDoesNotKeepTheStreakOfAYearlyHabit() {
+        Habit checkup = Habit.create(owner, "See the dentist", Frequency.yearly(1));
+        // Done in 2024, not in 2025, which had a holiday like nearly every year.
+        List<CheckInCount> history = List.of(count(checkup, LocalDate.of(2024, MARCH, 14), 1));
+        List<Pause> holiday = List.of(pause(LocalDate.of(2025, MARCH, 3), LocalDate.of(2025, MARCH, 16)));
+
+        assertThat(checkup.streak(notStartedOn(checkup, SATURDAY), history, holiday)).isZero();
     }
 
     @Test

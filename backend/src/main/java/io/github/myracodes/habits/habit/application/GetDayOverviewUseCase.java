@@ -4,7 +4,6 @@ import io.github.myracodes.habits.habit.application.port.CategoryRepository;
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import io.github.myracodes.habits.habit.application.port.PauseRepository;
-import io.github.myracodes.habits.habit.domain.Cadence;
 import io.github.myracodes.habits.habit.domain.Category;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInCount;
@@ -48,7 +47,7 @@ public class GetDayOverviewUseCase {
         List<Habit> userHabits = habits.findAllOwnedBy(user);
         // One query for every habit, rather than one per habit.
         List<HabitId> habitIds = userHabits.stream().map(Habit::getId).toList();
-        List<CheckIn> recentCheckIns = checkIns.findWithin(habitIds, allPeriodsContaining(day));
+        List<CheckIn> recentCheckIns = checkIns.findWithin(habitIds, currentPeriods(userHabits, day));
         // The whole history, for the achievements: one count per habit and day, a few thousand after years.
         List<CheckInCount> history = checkIns.countPerDay(habitIds);
         List<Pause> userPauses = pauses.findAllOwnedBy(user).stream()
@@ -69,13 +68,13 @@ public class GetDayOverviewUseCase {
     }
 
     /**
-     * The range covering the day, week and month that contain this day.
-     * Not just the month: a week can start in the previous month or end in the next one.
+     * The range covering the period of each habit that contains this day. Not just the longest one: a
+     * week can start in the month, or the year, before. A whole year is only read for a yearly habit.
      */
-    private static DateRange allPeriodsContaining(LocalDate day) {
+    private static DateRange currentPeriods(List<Habit> habits, LocalDate day) {
         DateRange range = new DateRange(day, day);
-        for (Cadence cadence : Cadence.values()) {
-            range = range.spanWith(cadence.periodContaining(day));
+        for (Habit habit : habits) {
+            range = range.spanWith(habit.getFrequency().cadence().periodContaining(day));
         }
         return range;
     }

@@ -123,7 +123,7 @@ public class Habit {
     }
 
     /**
-     * Progress over the period (day, week or month) that contains the given day.
+     * Progress over the period (day, week, month or year) that contains the given day.
      * Check-ins of other habits, outside that period, or on a day the habit is not due, are ignored:
      * on such a day, nothing is done, and nothing is to do.
      */
@@ -141,7 +141,8 @@ public class Habit {
      * Number of periods in a row where the target was reached, up to the period of {@code current}.
      * Days the habit is not due are skipped: they neither count nor break the streak. So are the periods
      * missed during a {@link Pause}; those completed during it count as usual. One day of pause is
-     * enough: a week with a day of holiday, if missed, does not break the streak of a weekly habit.
+     * enough: a week with a day of holiday, if missed, does not break the streak of a weekly habit. Only
+     * years are not protected, see {@link Cadence#isProtectedByPauses}.
      *
      * <p>That period only counts once completed. Until then, it does not break the streak: there is
      * still time to reach the target. Earlier periods are read from {@code checkInsPerDay}, and judged
@@ -280,9 +281,10 @@ public class Habit {
         return donePerPeriod.getOrDefault(period, 0) >= frequency.times();
     }
 
-    /** Whether the user was in a pause for at least one day of the period. */
-    private static boolean isPausedDuring(DateRange period, Collection<Pause> pauses) {
-        return pauses.stream().anyMatch(pause -> pause.getRange().overlaps(period));
+    /** Whether the period may be missed: the user was in a pause for at least one day of it. */
+    private boolean isPausedDuring(DateRange period, Collection<Pause> pauses) {
+        return frequency.cadence().isProtectedByPauses()
+                && pauses.stream().anyMatch(pause -> pause.getRange().overlaps(period));
     }
 
     /** A map from each period to the number of check-ins of this habit, like a "group by" in SQL. */

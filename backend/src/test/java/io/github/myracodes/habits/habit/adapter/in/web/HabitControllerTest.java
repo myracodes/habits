@@ -38,6 +38,22 @@ class HabitControllerTest {
     }
 
     @Test
+    void acceptsAYearlyHabit() {
+        UUID habitId = UUID.randomUUID();
+
+        assertThat(putHabit(user, habitId, """
+                {"name": "See the dentist", "frequency": {"times": 1, "cadence": "YEARLY"}}
+                """))
+                .hasStatusOk();
+
+        // Read back from the database, which checks the cadences too.
+        assertThat(getHabit(user, habitId))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.frequency.cadence").isEqualTo("YEARLY");
+    }
+
+    @Test
     void putAgainUpdatesTheHabit() {
         UUID habitId = UUID.randomUUID();
         putHabit(user, habitId, """
@@ -227,7 +243,7 @@ class HabitControllerTest {
     @Test
     void rejectsAnUnknownCadence() {
         assertThat(putHabit(user, UUID.randomUUID(), """
-                {"name": "Exercise", "frequency": {"times": 1, "cadence": "YEARLY"}}
+                {"name": "Exercise", "frequency": {"times": 1, "cadence": "HOURLY"}}
                 """))
                 .hasStatus(HttpStatus.BAD_REQUEST);
     }

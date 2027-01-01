@@ -3,6 +3,7 @@ package io.github.myracodes.habits.habit.application;
 import static io.github.myracodes.habits.habit.domain.Badge.Kind.CHECK_INS;
 import static io.github.myracodes.habits.habit.domain.Badge.Kind.STREAK;
 import static java.time.Month.DECEMBER;
+import static java.time.Month.JANUARY;
 import static java.time.Month.NOVEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -131,6 +132,19 @@ class GetDayOverviewUseCaseTest {
         List<HabitProgress> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).habits();
 
         assertThat(overview.getFirst().progress().isCompleted()).isTrue();
+    }
+
+    @Test
+    void countsYearlyCheckInsMadeMonthsBefore() {
+        Habit checkup = Habit.create(user, "See the dentist", Frequency.yearly(2));
+        habits.save(checkup);
+        checkIn(checkup, LocalDate.of(2025, DECEMBER, 31));
+        checkIn(checkup, LocalDate.of(2026, JANUARY, 1));
+
+        HabitProgress line = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).habits().getFirst();
+
+        assertThat(line.progress().done()).isEqualTo(1);
+        assertThat(line.achievements().totalCheckIns()).isEqualTo(2);
     }
 
     @Test

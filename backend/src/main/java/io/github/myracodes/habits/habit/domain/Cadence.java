@@ -2,7 +2,9 @@ package io.github.myracodes.habits.habit.domain;
 
 import static java.time.DayOfWeek.MONDAY;
 import static java.time.DayOfWeek.SUNDAY;
+import static java.time.temporal.TemporalAdjusters.firstDayOfYear;
 import static java.time.temporal.TemporalAdjusters.lastDayOfMonth;
+import static java.time.temporal.TemporalAdjusters.lastDayOfYear;
 import static java.time.temporal.TemporalAdjusters.nextOrSame;
 import static java.time.temporal.TemporalAdjusters.previousOrSame;
 
@@ -17,11 +19,12 @@ import java.util.stream.Stream;
 public enum Cadence {
     DAILY,
     WEEKLY,
-    MONTHLY;
+    MONTHLY,
+    YEARLY;
 
     /**
      * Returns the period of this cadence that contains the given day.
-     * Weeks run from Monday to Sunday.
+     * Weeks run from Monday to Sunday, years from January to December.
      */
     public DateRange periodContaining(LocalDate day) {
         Objects.requireNonNull(day, "day must not be null");
@@ -29,6 +32,7 @@ public enum Cadence {
             case DAILY -> new DateRange(day, day);
             case WEEKLY -> new DateRange(day.with(previousOrSame(MONDAY)), day.with(nextOrSame(SUNDAY)));
             case MONTHLY -> new DateRange(day.withDayOfMonth(1), day.with(lastDayOfMonth()));
+            case YEARLY -> new DateRange(day.with(firstDayOfYear()), day.with(lastDayOfYear()));
         };
     }
 
@@ -53,6 +57,15 @@ public enum Cadence {
                         period -> !period.start().isAfter(range.end()),
                         this::periodAfter)
                 .toList();
+    }
+
+    /**
+     * Whether a {@link Pause} during a period of this cadence, even of one day, protects the streak when
+     * the period is missed. Not for a year: nearly every year has a day of holiday, so no missed year
+     * would ever break a streak, and the rest of the year leaves the time to do the habit.
+     */
+    public boolean isProtectedByPauses() {
+        return this != YEARLY;
     }
 
 }

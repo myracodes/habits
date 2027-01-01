@@ -28,12 +28,16 @@ public record Badge(Kind kind, int goal) {
         }
     }
 
-    /** Streak goals, in periods of the cadence: about a week, a month, a season and a year of days. */
+    /**
+     * Streak goals, in periods of the cadence: about a week, a month, a season and a year of days.
+     * For years, they start at two: a single year is not a streak yet.
+     */
     private static List<Integer> streakGoals(Cadence cadence) {
         return switch (cadence) {
             case DAILY -> List.of(7, 30, 100, 365);
             case WEEKLY -> List.of(4, 12, 26, 52);
             case MONTHLY -> List.of(3, 6, 12, 24);
+            case YEARLY -> List.of(2, 3, 5, 10);
         };
     }
 

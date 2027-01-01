@@ -13,6 +13,8 @@ import io.github.myracodes.habits.habit.domain.CheckInId;
 import io.github.myracodes.habits.habit.domain.DateRange;
 import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
+import io.github.myracodes.habits.habit.domain.History;
+import io.github.myracodes.habits.habit.domain.PeriodSummary;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
 import java.util.List;
@@ -58,6 +60,20 @@ class GetHistoryUseCaseTest {
                         tuple("drink water", 1, 7),
                         tuple("Exercise", 0, 0),
                         tuple("Sing", 1, 1));
+    }
+
+    @Test
+    void countsTheWholeYearOfAYearlyHabitOverAWeek() {
+        Habit checkup = Habit.create(user, "See the dentist", Frequency.yearly(1));
+        habits.save(checkup);
+        LocalDate newYearsDay = LocalDate.of(2026, JANUARY, 1);
+        checkIn(checkup, newYearsDay);
+
+        History history = getHistory.historyDuring(user, WEEK).getFirst().history();
+
+        DateRange year = new DateRange(newYearsDay, LocalDate.of(2026, DECEMBER, 31));
+        assertThat(history.periods()).containsExactly(new PeriodSummary(year, 1, 1));
+        assertThat(history.days()).isEmpty();
     }
 
     @Test

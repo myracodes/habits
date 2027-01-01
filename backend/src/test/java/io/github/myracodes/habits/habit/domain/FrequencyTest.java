@@ -29,6 +29,7 @@ class FrequencyTest {
         assertThat(Frequency.daily(3)).isEqualTo(new Frequency(3, Cadence.DAILY));
         assertThat(Frequency.weekly(1)).isEqualTo(new Frequency(1, Cadence.WEEKLY));
         assertThat(Frequency.monthly(2)).isEqualTo(new Frequency(2, Cadence.MONTHLY));
+        assertThat(Frequency.yearly(1)).isEqualTo(new Frequency(1, Cadence.YEARLY));
     }
 
     @ParameterizedTest
@@ -94,7 +95,7 @@ class FrequencyTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Cadence.class, names = {"WEEKLY", "MONTHLY"})
+    @EnumSource(value = Cadence.class, names = {"WEEKLY", "MONTHLY", "YEARLY"})
     void daysCanOnlyBeChosenForADailyHabit(Cadence cadence) {
         assertThatThrownBy(() -> new Frequency(2, cadence, Set.of(TUESDAY, THURSDAY)))
                 .isInstanceOf(IllegalArgumentException.class)
