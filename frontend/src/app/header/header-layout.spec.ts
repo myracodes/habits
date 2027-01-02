@@ -110,19 +110,20 @@ describe("HeaderLayout", () => {
     it("shows the round buttons in the same order on every page", async () => {
         await withHabits(dailyHabit("Read", 0, 1));
 
-        for (const url of ["/", "/week", "/badges", "/habits/new", "/settings/about"]) {
+        for (const url of ["/", "/week", "/badges", "/habits", "/habits/new", "/settings/about"]) {
             const harness = await open(url);
 
             expect(buttons(harness), url).toEqual([
                 ["Aujourd'hui", "/"],
                 ["Niveau et badges", "/badges"],
                 ["Nouvelle habitude", "/habits/new"],
+                ["Mes habitudes", "/habits"],
                 ["Paramètres", "/settings"],
             ]);
         }
     });
 
-    it("leaves out the level until there is a habit to earn it with", async () => {
+    it("leaves out the level and the list of the habits until there is a habit", async () => {
         const harness = await open("/");
 
         expect(buttons(harness).map(([label]) => label)).toEqual([
@@ -132,7 +133,7 @@ describe("HeaderLayout", () => {
         ]);
     });
 
-    it("marks the button of the page shown, and the settings on each of their pages", async () => {
+    it("marks the button of the page shown, on each of the pages under it", async () => {
         await withHabits(dailyHabit("Read", 0, 1));
 
         for (const [url, marked] of [
@@ -140,6 +141,8 @@ describe("HeaderLayout", () => {
             ["/week", []],
             ["/badges", [["Niveau et badges", "page"]]],
             ["/habits/new", [["Nouvelle habitude", "page"]]],
+            ["/habits", [["Mes habitudes", "true"]]],
+            ["/habits/0b9e2a3c-6f1d-4a8e-9c2b-1f2e3d4c5b6a", [["Mes habitudes", "true"]]],
             ["/settings", [["Paramètres", "true"]]],
             ["/settings/categories", [["Paramètres", "true"]]],
         ] as const) {

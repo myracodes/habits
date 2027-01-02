@@ -41,15 +41,8 @@
     }
 }
 
-// What the colours of the rows mean, then the way to edit the habits.
+// What the colours of the rows mean.
 .legend {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-    align-items: center;
-}
-
-.legend-list {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs) var(--space-m);

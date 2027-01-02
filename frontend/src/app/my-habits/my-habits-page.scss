@@ -1,0 +1,84 @@
+.my-habits {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    padding: var(--space-m);
+}
+
+// Like the title of the forms.
+h1 {
+    font-size: 1.25rem;
+}
+
+// The name of a category, smaller than those of its habits: it only sorts them.
+h2 {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+// The colour of the category, from the data-colour of its group, as under the habits of Today; its
+// outline keeps a pale colour visible.
+.swatch {
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: var(--category-colour);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+}
+
+.habit-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li + li {
+        border-top: 1px solid var(--color-line);
+    }
+}
+
+// The whole row opens the habit's form: its name over what it asks for, then the chevron.
+.habit {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    min-height: 3.25rem;
+    padding-block: var(--space-xs);
+    color: var(--color-text);
+    text-decoration: none;
+    border-radius: var(--radius-tile);
+
+    &:focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+}
+
+.text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.frequency,
+.note {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.chevron {
+    flex-shrink: 0;
+    font-size: 1.5rem;
+    color: var(--color-text-muted);
+}

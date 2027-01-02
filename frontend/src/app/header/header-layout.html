@@ -58,6 +58,22 @@
                 <path d="M12 5v14M5 12h14" />
             </svg>
         </a>
+        @if (hasHabits()) {
+            <!-- Marked on the list and on the form of a habit, but not on the form of a new one. -->
+            <a
+                class="button icon my-habits"
+                routerLink="/habits"
+                [class.current]="inMyHabits()"
+                [attr.aria-current]="inMyHabits() ? true : null"
+                aria-label="Mes habitudes"
+            >
+                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <!-- A pencil. -->
+                    <path d="M4 20h4L19 9l-4-4L4 16z" />
+                    <path d="m13 7 4 4" />
+                </svg>
+            </a>
+        }
         <!-- What is rarely changed (account, categories, archives): on pages of their own. Marked on
              each of them too: true says the place, "page" would say the very page. -->
         <a

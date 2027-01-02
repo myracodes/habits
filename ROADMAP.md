@@ -58,6 +58,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10q-1 | Months of a yearly habit, in the API: e.g. from February to April, stored and sent; they change nothing to what counts                                                                                                                                                  | ✅     |
 | 10q-2 | Months of a yearly habit, in the app: chosen in the form, shown on Today from the first month until it is done, late after the last one                                                                                                                                 | ✅     |
 | 10r   | A category created from the habit form, with the habit it is for: one more option in the list, then its name and its colour                                                                                                                                             | ✅     |
+| 10s   | "Mes habitudes", a page with every habit followed and what it asks for, to change any of them, behind a pencil in the header of every page; Today only checks in                                                                                                        | ✅     |
 | 11    | Backups                                                                                                                                                                                                                                                                 | ❔     |
 | 12    | Reminders                                                                                                                                                                                                                                                               | ⬜     |
 | 13    | CV showcase: final polish                                                                                                                                                                                                                                               | ⬜     |
@@ -96,8 +97,9 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] Pastel palette and gradients, soft shadows, white cards with a coloured top edge, inspired by calendor
 - [x] Rounded corners on buttons, inputs, cards and the weekday picker, instead of square ones
 - [x] Smaller controls: lower inputs and buttons, while taps stay easy
-- [x] The same header on every page: today's date, a link to Today too, then home, the level and badges, a new habit and the settings, always in the same order, the one of the page shown marked. "Retour" only in the settings, where the page before is not one tap away; "Annuler" under "Enregistrer" in the forms
-- [x] Today's title is the day shown, between its arrows ("Aujourd'hui", "Vendredi 11 déc."); the house and the date bring it back to today. Its edit button is under the list it changes
+- [x] The same header on every page: today's date, a link to Today too, then home, the level and badges, a new habit, my habits and the settings, always in the same order, the one of the page shown marked. "Retour" only in the settings, where the page before is not one tap away; "Annuler" under "Enregistrer" in the forms
+- [x] Today's title is the day shown, between its arrows ("Aujourd'hui", "Vendredi 11 déc."); the house and the date bring it back to today
+- [x] "Mes habitudes": every habit followed, whatever the day, by category, with what it asks for; each opens its form. Chosen over an edit mode on Today, which a button on every page could not open clearly
 
 ### Fluid UI and offline sync
 

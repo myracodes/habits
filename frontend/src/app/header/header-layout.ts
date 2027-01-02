@@ -1,11 +1,12 @@
 import { Component, computed, DOCUMENT, inject } from "@angular/core";
-import { RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
+import { isActive, Router, RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
 import { HabitStore } from "../habits/habit-store";
 import { formatFrenchDate } from "../shared/locale";
 
 /**
  * Every signed-in page, under the same header: today's date, then the round buttons, always in the
- * same order (home, level and badges, new habit, settings). The button of the page shown is marked.
+ * same order (home, level and badges, new habit, my habits, settings). The button of the page shown
+ * is marked.
  * Like a layout route in React Router, as the tab bar.
  */
 @Component({
@@ -17,6 +18,7 @@ import { formatFrenchDate } from "../shared/locale";
 })
 export class HeaderLayout {
     private readonly document = inject(DOCUMENT);
+    private readonly router = inject(Router);
     protected readonly store = inject(HabitStore);
 
     /** "mercredi 16 déc.", "mardi 1er déc.": short, next to the buttons. */
@@ -25,8 +27,14 @@ export class HeaderLayout {
     protected readonly dateLabel = computed(
         () => `Aujourd'hui, ${formatFrenchDate(this.store.day(), "EEEE d MMMM")}`,
     );
-    /** The level is a small bonus, not the point: shown once there is a habit to earn it with. */
+    /** The level and the list of the habits are shown once there is a habit. */
     protected readonly hasHabits = computed(() => (this.store.overview()?.habits.length ?? 0) > 0);
+
+    // isActive gives a signal: whether the address shown is this one, or one under it.
+    private readonly underHabits = isActive("/habits", this.router);
+    private readonly onNewHabit = isActive("/habits/new", this.router);
+    /** On the list of the habits or the form of one of them: /habits/new has a button of its own. */
+    protected readonly inMyHabits = computed(() => this.underHabits() && !this.onNewHabit());
 
     /**
      * On Today, showing another day, the house and the date bring it back to today. From another

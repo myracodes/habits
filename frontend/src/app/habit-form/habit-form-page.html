@@ -160,7 +160,7 @@
                 {{ habitForm().submitting() ? "Enregistrement…" : "Enregistrer" }}
             </button>
             <!-- Leaves without saving. -->
-            <a class="text-button" routerLink="/">Annuler</a>
+            <a class="text-button" [routerLink]="wayBack()">Annuler</a>
             @if (habitId()) {
                 <!-- Archived, it keeps its history: the gentler way to stop a habit, first. -->
                 <button class="text-button" type="button" (click)="archive()">

@@ -10,12 +10,11 @@ import {
     chosenMonthsLabel,
     completedLabel,
     currentPeriodLabel,
-    daysLabel,
-    monthsLabel,
+    frequencyLabel,
     periodCellLabel,
     periodRowSummaryLabel,
     progressLabel,
-    spokenDaysLabel,
+    spokenFrequencyLabel,
     weekDayLabel,
     weekSummaryLabel,
 } from "./habit-labels";
@@ -150,19 +149,19 @@ describe("currentPeriodLabel", () => {
     });
 });
 
-describe("daysLabel and spokenDaysLabel", () => {
-    it("say nothing for a habit due every day", () => {
-        const everyDay = { times: 1, cadence: "DAILY" } as const;
-
-        expect(daysLabel(everyDay)).toBeUndefined();
-        expect(spokenDaysLabel(everyDay)).toBeUndefined();
+describe("frequencyLabel and spokenFrequencyLabel", () => {
+    it("say how many times, and nothing more for a habit due every day", () => {
+        expect(frequencyLabel({ times: 3, cadence: "DAILY" })).toBe("3 fois par jour");
+        expect(frequencyLabel({ times: 1, cadence: "WEEKLY" })).toBe("1 fois par semaine");
+        expect(frequencyLabel({ times: 2, cadence: "MONTHLY" })).toBe("2 fois par mois");
+        expect(spokenFrequencyLabel({ times: 1, cadence: "YEARLY" })).toBe("1 fois par an");
     });
 
     it("name a single day in words", () => {
         const sundays = { times: 1, cadence: "DAILY", days: ["SUNDAY"] } as const;
 
-        expect(daysLabel(sundays)).toBe("le dimanche");
-        expect(spokenDaysLabel(sundays)).toBe("le dimanche");
+        expect(frequencyLabel(sundays)).toBe("1 fois par jour · le dimanche");
+        expect(spokenFrequencyLabel(sundays)).toBe("1 fois par jour, le dimanche");
     });
 
     it("shorten several days, from Monday to Sunday, and say them in words", () => {
@@ -172,8 +171,20 @@ describe("daysLabel and spokenDaysLabel", () => {
             days: ["FRIDAY", "MONDAY", "WEDNESDAY"],
         } as const;
 
-        expect(daysLabel(days)).toBe("lun., mer., ven.");
-        expect(spokenDaysLabel(days)).toBe("lundi, mercredi et vendredi");
+        expect(frequencyLabel(days)).toBe("1 fois par jour · lun., mer., ven.");
+        expect(spokenFrequencyLabel(days)).toBe("1 fois par jour, lundi, mercredi et vendredi");
+    });
+
+    it("name the months of a yearly habit that has its own", () => {
+        const yearly = { times: 1, cadence: "YEARLY" } as const;
+        const spring = { ...yearly, months: { first: 2, last: 4 } };
+
+        expect(frequencyLabel(spring)).toBe("1 fois par an · entre février et avril");
+        expect(spokenFrequencyLabel(spring)).toBe("1 fois par an, entre février et avril");
+        expect(frequencyLabel({ ...yearly, months: { first: 8, last: 8 } })).toBe(
+            "1 fois par an · en août",
+        );
+        expect(frequencyLabel({ ...yearly, months: { first: 1, last: 12 } })).toBe("1 fois par an");
     });
 });
 
@@ -192,25 +203,11 @@ describe("chosenDaysLabel", () => {
     });
 });
 
-describe("monthsLabel and chosenMonthsLabel", () => {
-    const yearly = { times: 1, cadence: "YEARLY" } as const;
-
-    it("name the months of a yearly habit, and what choosing them does", () => {
-        expect(monthsLabel({ ...yearly, months: { first: 2, last: 4 } })).toBe(
-            "entre février et avril",
-        );
+describe("chosenMonthsLabel", () => {
+    it("says what choosing the months does", () => {
         expect(chosenMonthsLabel({ first: 2, last: 4 })).toBe(
             "Affichée dès février, cachée une fois faite.",
         );
-    });
-
-    it("name a single month", () => {
-        expect(monthsLabel({ ...yearly, months: { first: 8, last: 8 } })).toBe("en août");
-    });
-
-    it("say nothing more than the whole year without months", () => {
-        expect(monthsLabel(yearly)).toBeUndefined();
-        expect(monthsLabel({ ...yearly, months: { first: 1, last: 12 } })).toBeUndefined();
         expect(chosenMonthsLabel({ first: 1, last: 12 })).toBe("Toute l'année");
     });
 });

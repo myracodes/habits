@@ -321,6 +321,13 @@ describe("HabitFormPage", () => {
             expect(field<HTMLSelectElement>(fixture, "select").value).toBe("DAILY");
         });
 
+        it("can be left without saving, back to the habits", async () => {
+            const fixture = await renderFormOf(water);
+
+            expect(field(fixture, ".actions a").textContent).toBe("Annuler");
+            expect(field(fixture, ".actions a").getAttribute("href")).toBe("/habits");
+        });
+
         it("ticks the days the habit is due", async () => {
             const fixture = await renderFormOf({
                 ...water,
@@ -334,7 +341,7 @@ describe("HabitFormPage", () => {
             ).toEqual(["samedi", "dimanche"]);
         });
 
-        it("saves the changes on the same habit", async () => {
+        it("saves the changes on the same habit, then goes back to the habits", async () => {
             const fixture = await renderFormOf(water);
             type(fixture, ".times", "8");
 
@@ -346,9 +353,10 @@ describe("HabitFormPage", () => {
                 frequency: { times: 8, cadence: "DAILY", days: EVERY_DAY, months: WHOLE_YEAR },
                 categoryId: null,
             });
+            expect(router.navigateByUrl).toHaveBeenCalledWith("/habits");
         });
 
-        it("deletes the habit once confirmed, then goes back to today", async () => {
+        it("deletes the habit once confirmed, then goes back to the habits", async () => {
             vi.spyOn(window, "confirm").mockReturnValue(true);
             const fixture = await renderFormOf(water);
 
@@ -358,7 +366,7 @@ describe("HabitFormPage", () => {
             expect(window.confirm).toHaveBeenCalledWith(
                 "Supprimer «\u00a0Drink water\u00a0» pour toujours\u00a0? Son historique, ses points et ses badges seront effacés.",
             );
-            expect(router.navigateByUrl).toHaveBeenCalledWith("/");
+            expect(router.navigateByUrl).toHaveBeenCalledWith("/habits");
             backend.expectOne({ method: "DELETE", url: `/api/habits/${water.id}` });
         });
 
@@ -377,7 +385,7 @@ describe("HabitFormPage", () => {
             backend.expectOne({ method: "DELETE", url: `/api/habits/${water.id}` });
         });
 
-        it("archives the habit on the phone's day without asking, then goes back to today", async () => {
+        it("archives the habit on the phone's day without asking, then goes back to the habits", async () => {
             vi.spyOn(window, "confirm");
             const fixture = await renderFormOf(water);
 
@@ -387,7 +395,7 @@ describe("HabitFormPage", () => {
             await settle();
 
             expect(window.confirm).not.toHaveBeenCalled();
-            expect(router.navigateByUrl).toHaveBeenCalledWith("/");
+            expect(router.navigateByUrl).toHaveBeenCalledWith("/habits");
             const request = backend.expectOne({
                 method: "PUT",
                 url: `/api/habits/${water.id}/archive`,

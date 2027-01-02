@@ -169,8 +169,27 @@ export function deletionQuestion(name: string): string {
     return `Supprimer «\u00a0${name}\u00a0» pour toujours\u00a0? Son historique, ses points et ses badges seront effacés.`;
 }
 
+/**
+ * What a habit asks for, in the list of the habits: "3 fois par jour", "1 fois par jour · lun., mer.,
+ * ven.", "1 fois par an · entre février et avril".
+ */
+export function frequencyLabel(frequency: Frequency): string {
+    const when = daysLabel(frequency) ?? monthsLabel(frequency);
+    return [timesLabel(frequency), ...(when === undefined ? [] : [when])].join(" · ");
+}
+
+/** The same, for screen readers: "1 fois par jour, lundi, mercredi et vendredi". */
+export function spokenFrequencyLabel(frequency: Frequency): string {
+    const when = spokenDaysLabel(frequency) ?? monthsLabel(frequency);
+    return [timesLabel(frequency), ...(when === undefined ? [] : [when])].join(", ");
+}
+
+function timesLabel({ times, cadence }: Frequency): string {
+    return `${count(times, TIME)} par ${PERIOD[cadence].one}`;
+}
+
 /** The days of a habit due on some days only: "le dimanche", "lun., mer., ven.". */
-export function daysLabel(frequency: Frequency): string | undefined {
+function daysLabel(frequency: Frequency): string | undefined {
     return isDueEveryDay(frequency) ? undefined : someDaysLabel(daysOf(frequency));
 }
 
@@ -193,7 +212,7 @@ function someDaysLabel(days: readonly DayOfWeek[]): string {
 }
 
 /** The same, for screen readers: "le dimanche", "lundi, mercredi et vendredi". */
-export function spokenDaysLabel(frequency: Frequency): string | undefined {
+function spokenDaysLabel(frequency: Frequency): string | undefined {
     if (isDueEveryDay(frequency)) {
         return undefined;
     }
@@ -205,7 +224,7 @@ export function spokenDaysLabel(frequency: Frequency): string | undefined {
 }
 
 /** The months of a yearly habit that has its own: "entre février et avril", "en mars". */
-export function monthsLabel(frequency: Frequency): string | undefined {
+function monthsLabel(frequency: Frequency): string | undefined {
     if (isForWholeYear(frequency)) {
         return undefined;
     }

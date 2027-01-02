@@ -53,11 +53,6 @@
     }
 }
 
-// While editing, the link takes the whole row: its chevron sits where the undo arrow would be.
-a.main {
-    grid-column: 1 / -1;
-}
-
 app-progress-ring {
     width: 2rem;
     height: 2rem;
@@ -119,16 +114,6 @@ app-progress-ring {
 :host(.completed) .streak {
     color: var(--color-text);
     filter: none;
-}
-
-.chevron {
-    flex-shrink: 0;
-    width: var(--tap-size);
-    // Undoes the gap before it: the counts stay where they are out of editing.
-    margin-inline-start: calc(-1 * var(--space-s));
-    font-size: 1.5rem;
-    color: var(--color-text-muted);
-    text-align: center;
 }
 
 .undo {

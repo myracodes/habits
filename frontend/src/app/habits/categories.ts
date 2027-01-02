@@ -1,6 +1,6 @@
 import { Category, CategoryColour, Habit } from "./habit";
 
-// The rules of the categories page: their colours, and their order.
+// The rules of the categories: their colours, their order, and the habits they group.
 
 /** The colours to choose from, in the order of the rainbow of the theme. */
 export const CATEGORY_COLOURS: readonly CategoryColour[] = [
@@ -44,18 +44,25 @@ export function moved(
         );
 }
 
+/** The habits of a category. Without one: those in none, or in a category that is not known. */
+export interface CategoryGroup<T extends Habit> {
+    readonly category: Category | undefined;
+    readonly habits: readonly T[];
+}
+
 /**
  * The habits grouped by category, in the order of the categories given; the habits without a
- * category come last. Within a group, the habits keep their order.
+ * category come last. Within a group, the habits keep their order. No group is empty.
  */
-export function byCategory<T extends Habit>(
+export function groupedByCategory<T extends Habit>(
     habits: readonly T[],
     categories: readonly Category[],
-): T[] {
-    const rank = (habit: T) => {
-        const index = categories.findIndex(({ id }) => id === habit.categoryId);
-        return index === -1 ? categories.length : index;
-    };
-    // Array.prototype.sort is stable: equal ranks stay in their order.
-    return [...habits].sort((first, second) => rank(first) - rank(second));
+): CategoryGroup<T>[] {
+    const categoryOf = (habit: T) => categories.find(({ id }) => id === habit.categoryId);
+    return [...categories, undefined]
+        .map((category) => ({
+            category,
+            habits: habits.filter((habit) => categoryOf(habit) === category),
+        }))
+        .filter((group) => group.habits.length > 0);
 }

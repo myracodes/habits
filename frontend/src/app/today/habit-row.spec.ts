@@ -10,12 +10,11 @@ describe("HabitRow", () => {
     });
 
     /** The row of the habit on the day shown, today by default. */
-    async function renderRow(habit: HabitProgress, editing = false, day = TEST_DAY) {
+    async function renderRow(habit: HabitProgress, day = TEST_DAY) {
         const fixture = TestBed.createComponent(HabitRow);
         fixture.componentRef.setInput("habit", habit);
         fixture.componentRef.setInput("day", day);
         fixture.componentRef.setInput("today", TEST_DAY);
-        fixture.componentRef.setInput("editing", editing);
         await fixture.whenStable();
         return fixture;
     }
@@ -56,17 +55,6 @@ describe("HabitRow", () => {
         expect(inTime.querySelector(".late")).toBeNull();
     });
 
-    it("says the months of a yearly habit while editing, late or not", async () => {
-        const habit = inMonths(yearlyHabit("See the dentist", 1), 2, 4);
-        const row = element(await renderRow(habit, true));
-
-        expect(row.querySelector(".period")?.textContent).toBe("entre février et avril");
-        expect(row.querySelector(".late")).toBeNull();
-        expect(row.querySelector("a")?.getAttribute("aria-label")).toBe(
-            "Modifier See the dentist, entre février et avril",
-        );
-    });
-
     describe("the check of the day shown", () => {
         // TEST_DAY is Saturday 12 December 2026, in the week from Monday 7.
         const MONDAY = "2026-12-07";
@@ -97,7 +85,7 @@ describe("HabitRow", () => {
         });
 
         it("says another day was done, once there", async () => {
-            const row = element(await renderRow(weeklyHabit("Sing", 3, MONDAY), false, MONDAY));
+            const row = element(await renderRow(weeklyHabit("Sing", 3, MONDAY), MONDAY));
 
             expect(ring(row)).toEqual({ completed: false, checked: true });
             expect(spoken(row)).toContain("1 sur 3 cette semaine, fait ce jour-là");
@@ -227,9 +215,7 @@ describe("HabitRow", () => {
         const sing = weeklyHabit("Sing", 3, "2026-12-07");
 
         expect(element(await renderRow(sing)).querySelector(".undo")).toBeNull();
-        expect(
-            element(await renderRow(sing, false, "2026-12-07")).querySelector(".undo"),
-        ).not.toBeNull();
+        expect(element(await renderRow(sing, "2026-12-07")).querySelector(".undo")).not.toBeNull();
     });
 
     it("offers to undo only when there is a check-in to undo", async () => {
@@ -247,15 +233,5 @@ describe("HabitRow", () => {
         // An arrow for the eyes, words for screen readers.
         expect(button.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
         expect(button.getAttribute("aria-label")).toBe("Annuler la dernière fois de Drink water");
-    });
-
-    it("links to the habit's form while editing, instead of checking in", async () => {
-        const habit = dailyHabit("Drink water", 1, 3);
-        const row = element(await renderRow(habit, true));
-
-        const link = row.querySelector("a")!;
-        expect(link.getAttribute("href")).toBe(`/habits/${habit.id}`);
-        expect(link.getAttribute("aria-label")).toBe("Modifier Drink water");
-        expect(row.querySelector("button")).toBeNull();
     });
 });

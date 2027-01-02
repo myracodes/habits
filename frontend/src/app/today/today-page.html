@@ -57,7 +57,6 @@
                             [category]="row.category"
                             [day]="store.shownDay()"
                             [today]="store.day()"
-                            [editing]="editing()"
                             (checkIn)="store.checkIn(habit.id)"
                             (undo)="store.undo(habit)"
                         />
@@ -67,23 +66,17 @@
         } @else {
             <p class="message">Rien de prévu aujourd'hui.</p>
         }
-        <footer class="legend">
-            <!-- What the colours of the rows mean. For the eyes: screen readers hear the category
-                 of each habit in its row. -->
-            @if (legend().length > 0) {
-                <ul class="legend-list" aria-hidden="true">
-                    @for (category of legend(); track category.id) {
-                        <li [attr.data-colour]="category.colour">
-                            <span class="swatch"></span>{{ category.name }}
-                        </li>
-                    }
-                </ul>
-            }
-            <!-- Next to the list it changes: while editing, each habit opens its form. -->
-            <button class="text-button edit" type="button" (click)="editing.set(!editing())">
-                {{ editing() ? "Terminer" : "Modifier les habitudes" }}
-            </button>
-        </footer>
+        <!-- What the colours of the rows mean. For the eyes: screen readers hear the category of each
+             habit in its row. -->
+        @if (legend().length > 0) {
+            <ul class="legend" aria-hidden="true">
+                @for (category of legend(); track category.id) {
+                    <li [attr.data-colour]="category.colour">
+                        <span class="swatch"></span>{{ category.name }}
+                    </li>
+                }
+            </ul>
+        }
     } @else {
         <div class="message">
             @if (hasArchives()) {

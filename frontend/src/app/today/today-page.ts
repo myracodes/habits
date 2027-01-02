@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { byCategory } from "../habits/categories";
+import { groupedByCategory } from "../habits/categories";
 import { isFollowed } from "../habits/day-overview";
 import { PAUSE_REASONS, relativeDayLabel } from "../habits/habit-labels";
 import { HabitStore } from "../habits/habit-store";
@@ -42,7 +42,6 @@ export class TodayPage {
     protected readonly pauseReasons = PAUSE_REASONS;
     /** The pause of the day shown, if any: a holiday or a sick day. The rest of the page is the same. */
     protected readonly pause = computed(() => pauseOn(this.store.pauses(), this.store.shownDay()));
-    protected readonly editing = signal(false);
     /** The habits followed on the day shown: archived ones are not. */
     protected readonly followedHabits = computed(() =>
         (this.store.shownOverview()?.habits ?? []).filter(isFollowed),
@@ -50,26 +49,25 @@ export class TodayPage {
     protected readonly hasArchives = computed(() =>
         (this.store.overview()?.habits ?? []).some((habit) => !isFollowed(habit)),
     );
-    /** The habits to do on the day shown; all of them while editing, to change any. */
-    protected readonly shownHabits = computed(() => {
-        const habits = this.followedHabits();
-        return this.editing()
-            ? habits
-            : habits.filter((habit) => isShownOn(habit, this.store.shownDay()));
-    });
+    /** The habits to do on the day shown. */
+    protected readonly shownHabits = computed(() =>
+        this.followedHabits().filter((habit) => isShownOn(habit, this.store.shownDay())),
+    );
+    private readonly groups = computed(() =>
+        groupedByCategory(this.shownHabits(), this.store.categories()),
+    );
     /** The habits shown, grouped by category, each with its category. */
-    protected readonly rows = computed(() => {
-        const categories = this.store.categories();
-        return byCategory(this.shownHabits(), categories).map((habit) => ({
-            habit,
-            category: categories.find(({ id }) => id === habit.categoryId),
-        }));
-    });
+    protected readonly rows = computed(() =>
+        this.groups().flatMap(({ category, habits }) =>
+            habits.map((habit) => ({ habit, category })),
+        ),
+    );
     /** The categories of the habits shown, in their order: what the colours of the rows mean. */
-    protected readonly legend = computed(() => {
-        const shown = new Set(this.rows().map(({ category }) => category));
-        return this.store.categories().filter((category) => shown.has(category));
-    });
+    protected readonly legend = computed(() =>
+        this.groups()
+            .map(({ category }) => category)
+            .filter((category) => category !== undefined),
+    );
 
     /** A word about the data shown, when they may not be what the server has. */
     protected readonly syncMessage = computed(() => {

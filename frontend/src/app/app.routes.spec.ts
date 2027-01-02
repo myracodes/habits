@@ -16,6 +16,7 @@ import { BadgesPage } from "./badges/badges-page";
 import { CategoriesPage } from "./categories/categories-page";
 import { CategoryFormPage } from "./categories/category-form-page";
 import { HabitFormPage } from "./habit-form/habit-form-page";
+import { MyHabitsPage } from "./my-habits/my-habits-page";
 import { PauseFormPage } from "./pauses/pause-form-page";
 import { PausesPage } from "./pauses/pauses-page";
 import { LocalStore } from "./shared/local-store";
@@ -64,6 +65,10 @@ describe("routes", () => {
     describe("signed in", () => {
         it("opens the Today page at the root", async () => {
             expect(await open("/", TodayPage)).toBeInstanceOf(TodayPage);
+        });
+
+        it("opens the list of the habits", async () => {
+            expect(await open("/habits", MyHabitsPage)).toBeInstanceOf(MyHabitsPage);
         });
 
         it("opens an empty form to create a habit", async () => {
@@ -123,7 +128,7 @@ describe("routes", () => {
         });
 
         it("covers the tab bar with the pages opened from the tabs", async () => {
-            for (const url of ["/badges", "/habits/new"]) {
+            for (const url of ["/badges", "/habits", "/habits/new"]) {
                 await harness.navigateByUrl(url);
 
                 expect(tabBar()).toBeNull();
@@ -170,6 +175,7 @@ describe("routes", () => {
                 "/month",
                 "/year",
                 "/badges",
+                "/habits",
                 "/habits/new",
                 "/settings",
                 "/settings/account",

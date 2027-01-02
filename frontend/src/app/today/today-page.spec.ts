@@ -296,28 +296,11 @@ describe("TodayPage", () => {
             expect(names(fixture)).toEqual(["Yoga", "Piano"]);
         });
 
-        it("shows every habit while editing, with the days of those due on some days only", async () => {
-            const fixture = await renderPageWith(...habits());
-
-            click(fixture, "button.edit");
-            await update(fixture);
-
-            expect(names(fixture)).toEqual(["Vitamins", "Yoga", "Piano"]);
-            const rows = fixture.nativeElement.querySelectorAll("li");
-            expect(rows[0].querySelector(".period").textContent).toBe("le dimanche");
-            expect(rows[1].querySelector(".period").textContent).toBe("sam., dim.");
-            expect(rows[2].querySelector(".period")).toBeNull();
-            expect(rows[1].querySelector("a").getAttribute("aria-label")).toBe(
-                "Modifier Yoga, samedi et dimanche",
-            );
-        });
-
-        it("says when nothing is planned today, and still offers to edit the habits", async () => {
+        it("says when nothing is planned today", async () => {
             const fixture = await renderPageWith(dueOn(dailyHabit("Vitamins", 0, 1), "SUNDAY"));
 
             expect(text(fixture)).toContain("Rien de prévu aujourd'hui.");
             expect(text(fixture)).not.toContain("Créer ta première habitude");
-            expect(fixture.nativeElement.querySelector("button.edit")).not.toBeNull();
         });
     });
 
@@ -337,14 +320,11 @@ describe("TodayPage", () => {
             return fixture;
         }
 
-        it("wait for their months, and can still be edited", async () => {
+        it("wait for their months", async () => {
             const fixture = await renderPageOn("2026-01-31");
 
             expect(names(fixture)).toEqual([]);
             expect(text(fixture)).toContain("Rien de prévu aujourd'hui.");
-            click(fixture, "button.edit");
-            await update(fixture);
-            expect(names(fixture)).toEqual(["See the dentist"]);
         });
 
         it("are shown in their months, with the days left", async () => {
@@ -376,15 +356,12 @@ describe("TodayPage", () => {
     describe("archived habits", () => {
         const archived = (habit: HabitProgress) => ({ ...habit, archivedOn: "2026-12-10" });
 
-        it("are not shown, even while editing", async () => {
+        it("are not shown", async () => {
             const fixture = await renderPageWith(
                 archived(dailyHabit("Piano", 0, 1)),
                 dailyHabit("Read", 0, 1),
             );
 
-            expect(text(fixture)).not.toContain("Piano");
-            click(fixture, "button.edit");
-            await update(fixture);
             expect(text(fixture)).not.toContain("Piano");
             expect(text(fixture)).toContain("Read");
         });
@@ -405,22 +382,6 @@ describe("TodayPage", () => {
 
             expect(text(fixture)).not.toContain("Piano");
             backend.expectOne({ method: "PUT", url: `/api/habits/${piano.id}/archive` });
-        });
-    });
-
-    describe("editing", () => {
-        it("turns each habit into a link to its form", async () => {
-            const habit = dailyHabit("Drink water", 1, 3);
-            const fixture = await renderPageWith(habit);
-
-            const edit = fixture.nativeElement.querySelector(".legend button.edit");
-            expect(edit.textContent.trim()).toBe("Modifier les habitudes");
-            click(fixture, "button.edit");
-
-            expect(fixture.nativeElement.querySelector("li a").getAttribute("href")).toBe(
-                `/habits/${habit.id}`,
-            );
-            expect(edit.textContent.trim()).toBe("Terminer");
         });
     });
 
@@ -598,7 +559,7 @@ describe("TodayPage", () => {
         }
 
         function legend(fixture: ComponentFixture<TodayPage>): string[] {
-            return [...fixture.nativeElement.querySelectorAll(".legend-list li")].map(
+            return [...fixture.nativeElement.querySelectorAll(".legend li")].map(
                 (item: HTMLElement) => `${item.dataset["colour"]} ${item.textContent!.trim()}`,
             );
         }
@@ -634,16 +595,6 @@ describe("TodayPage", () => {
             );
         });
 
-        it("names the category in the links to edit the habits", async () => {
-            const fixture = await renderPageIn(inCategory(dailyHabit("Vitamins", 0, 1), health));
-
-            click(fixture, "button.edit");
-
-            expect(rows(fixture)[0].querySelector("a")!.getAttribute("aria-label")).toBe(
-                "Modifier Vitamins, Health",
-            );
-        });
-
         it("explains the colours of the habits shown, under them", async () => {
             const fixture = await renderPageIn(
                 inCategory(dailyHabit("Piano", 0, 1), leisure),
@@ -654,9 +605,9 @@ describe("TodayPage", () => {
 
             expect(legend(fixture)).toEqual(["MINT Health", "ROSE Leisure"]);
             // Screen readers hear the category in each row instead.
-            expect(
-                fixture.nativeElement.querySelector(".legend-list").getAttribute("aria-hidden"),
-            ).toBe("true");
+            expect(fixture.nativeElement.querySelector(".legend").getAttribute("aria-hidden")).toBe(
+                "true",
+            );
         });
     });
 });

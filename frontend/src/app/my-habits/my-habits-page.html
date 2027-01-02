@@ -1,0 +1,53 @@
+<section class="card my-habits" aria-labelledby="my-habits-title">
+    <!-- In the card, like the forms: a page this small needs no big title. -->
+    <h1 id="my-habits-title">Mes habitudes</h1>
+    @switch (view()) {
+        @case ("loading") {
+            <p class="note appear-late" role="status">Chargement…</p>
+        }
+        @case ("failed") {
+            <div class="note" role="alert">
+                <p>Le serveur est injoignable.</p>
+                <button class="text-button" type="button" (click)="store.refresh()">
+                    Réessayer
+                </button>
+            </div>
+        }
+        @default {
+            @for (group of groups(); track group.category?.id) {
+                <div class="group" [attr.data-colour]="group.category?.colour">
+                    @if (titled()) {
+                        <h2>
+                            @if (group.category) {
+                                <span class="swatch" aria-hidden="true"></span>
+                            }
+                            {{ group.category?.name ?? "Sans catégorie" }}
+                        </h2>
+                    }
+                    <ul class="habit-list">
+                        @for (habit of group.rows; track habit.id) {
+                            <li>
+                                <a class="habit" [routerLink]="['/habits', habit.id]">
+                                    <span class="text">
+                                        <span class="name">{{ habit.name }}</span>
+                                        <!-- Short for the eyes, in words for screen readers. -->
+                                        <span class="frequency" aria-hidden="true">{{
+                                            habit.frequency
+                                        }}</span>
+                                        <span class="visually-hidden"
+                                            >, {{ habit.spokenFrequency }}</span
+                                        >
+                                    </span>
+                                    <span class="chevron" aria-hidden="true">›</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            } @empty {
+                <p class="note">Aucune habitude suivie pour l'instant.</p>
+                <a class="button primary" routerLink="/habits/new">Créer une habitude</a>
+            }
+        }
+    }
+</section>

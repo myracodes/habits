@@ -1,5 +1,5 @@
-import { byCategory, moved, nextPosition } from "./categories";
-import { Category } from "./habit";
+import { groupedByCategory, moved, nextPosition } from "./categories";
+import { Category, HabitProgress } from "./habit";
 import { dailyHabit } from "./testing";
 
 describe("categories", () => {
@@ -49,7 +49,14 @@ describe("categories", () => {
         });
     });
 
-    describe("byCategory", () => {
+    describe("groupedByCategory", () => {
+        /** Each group: the name of its category, then those of its habits. */
+        const names = (habits: HabitProgress[], categories: Category[]) =>
+            groupedByCategory(habits, categories).map((group) => [
+                group.category?.name,
+                ...group.habits.map(({ name }) => name),
+            ]);
+
         const inCategory = (name: string, { id }: Category) => ({
             ...dailyHabit(name, 0, 1),
             categoryId: id,
@@ -63,11 +70,9 @@ describe("categories", () => {
                 inCategory("Drink water", health),
             ];
 
-            expect(byCategory(habits, [health, leisure]).map(({ name }) => name)).toEqual([
-                "Vitamins",
-                "Drink water",
-                "Piano",
-                "Sing",
+            expect(names(habits, [health, leisure])).toEqual([
+                ["Health", "Vitamins", "Drink water"],
+                ["Leisure", "Piano", "Sing"],
             ]);
         });
 
@@ -79,12 +84,17 @@ describe("categories", () => {
                 inCategory("Vitamins", health),
             ];
 
-            expect(byCategory(habits, [health]).map(({ name }) => name)).toEqual([
-                "Vitamins",
-                "Read",
-                "Walk",
-                "Clean",
+            expect(names(habits, [health])).toEqual([
+                ["Health", "Vitamins"],
+                [undefined, "Read", "Walk", "Clean"],
             ]);
+        });
+
+        it("leaves out the categories without habits", () => {
+            expect(names([inCategory("Piano", leisure)], [health, leisure])).toEqual([
+                ["Leisure", "Piano"],
+            ]);
+            expect(names([], [health])).toEqual([]);
         });
     });
 });

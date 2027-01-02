@@ -11,7 +11,7 @@
     align-items: center;
 }
 
-// Room for the longest day, "mercredi 30 sept.", next to the four buttons. A link that reads as
+// Room for the longest day, "dimanche 1er sept.", next to the five buttons. A link that reads as
 // the date: the house next to it says where both lead.
 .date {
     display: flex;
@@ -26,6 +26,11 @@
     color: var(--color-text);
     text-decoration: none;
     border-radius: var(--radius-control);
+
+    // The smallest iPhones (SE, mini: 375px): the longest days fit on one line in smaller letters.
+    @media (width < 390px) {
+        font-size: 0.9rem;
+    }
 
     &:focus-visible {
         outline: 3px solid var(--color-accent);

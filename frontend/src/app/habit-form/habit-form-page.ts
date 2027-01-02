@@ -88,6 +88,9 @@ export class HabitFormPage implements OnInit {
     /** The id in the address, given by the router. Undefined for a new habit. */
     readonly habitId = input<string>();
 
+    /** Once done: a new habit is on Today, one that changed was opened from the list of the habits. */
+    protected readonly wayBack = computed(() => (this.habitId() === undefined ? "/" : "/habits"));
+
     /** Chosen once: saving twice must not create two habits, nor two categories. */
     private readonly newHabitId = crypto.randomUUID();
     private readonly newCategoryId = crypto.randomUUID();
@@ -210,7 +213,7 @@ export class HabitFormPage implements OnInit {
         if (habitId === undefined) {
             return;
         }
-        await this.router.navigateByUrl("/");
+        await this.router.navigateByUrl(this.wayBack());
         this.store.archiveHabit(habitId);
     }
 
@@ -221,7 +224,7 @@ export class HabitFormPage implements OnInit {
             return;
         }
         // Leaves the page first: without its habit, it would say it could not be loaded for a moment.
-        await this.router.navigateByUrl("/");
+        await this.router.navigateByUrl(this.wayBack());
         this.store.deleteHabit(habit.id);
         void this.historyStore.forgetHabit(habit.id);
     }
@@ -244,7 +247,7 @@ export class HabitFormPage implements OnInit {
             },
             categoryId,
         });
-        await this.router.navigateByUrl("/");
+        await this.router.navigateByUrl(this.wayBack());
     }
 
     /** The id of the category chosen, null for none. A new one is created, after the others. */

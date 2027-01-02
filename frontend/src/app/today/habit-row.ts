@@ -1,15 +1,6 @@
-import { NgTemplateOutlet } from "@angular/common";
 import { Component, computed, DestroyRef, inject, input, output, signal } from "@angular/core";
-import { RouterLink } from "@angular/router";
 import { Category, HabitProgress } from "../habits/habit";
-import {
-    completedLabel,
-    currentPeriodLabel,
-    daysLabel,
-    monthsLabel,
-    progressLabel,
-    spokenDaysLabel,
-} from "../habits/habit-labels";
+import { completedLabel, currentPeriodLabel, progressLabel } from "../habits/habit-labels";
 import { completesPeriod, isDoneOn, lastCheckInOn } from "../habits/habit-progress";
 import { isLateOn } from "../habits/months";
 import { ProgressRing } from "../shared/progress-ring";
@@ -23,12 +14,11 @@ const CONFETTI_PIECES = 12;
  * daily habit, the period it is about. Its ring's colour tells the period, its check the day: a
  * weekly habit checked in that day has its check before its week is complete. A tap checks it in on
  * that day, the arrow beside it removes its last check-in of that day. The tap that completes the
- * period is celebrated with confetti. While editing, the row is a link to the habit's form instead,
- * which says the days of a habit due on some days only, or the months of a yearly habit.
+ * period is celebrated with confetti.
  */
 @Component({
     selector: "app-habit-row",
-    imports: [NgTemplateOutlet, ProgressRing, RouterLink],
+    imports: [ProgressRing],
     templateUrl: "./habit-row.html",
     styleUrl: "./habit-row.scss",
     host: {
@@ -45,28 +35,13 @@ export class HabitRow {
     readonly day = input.required<string>();
     /** The phone's day, to say "fait aujourd'hui" or "fait ce jour-là". */
     readonly today = input.required<string>();
-    readonly editing = input(false);
 
     readonly checkIn = output();
     readonly undo = output();
 
-    protected readonly period = computed(() => {
-        const habit = this.habit();
-        // While editing, every habit is listed, even if not due today: its days or months say why.
-        const due = this.editing()
-            ? (daysLabel(habit.frequency) ?? monthsLabel(habit.frequency))
-            : undefined;
-        return due ?? currentPeriodLabel(habit, this.day());
-    });
+    protected readonly period = computed(() => currentPeriodLabel(this.habit(), this.day()));
     /** Its months are over, and it is not done: the row says it a little louder. */
-    protected readonly late = computed(() => !this.editing() && isLateOn(this.habit(), this.day()));
-    protected readonly editLabel = computed(() => {
-        const { name, frequency } = this.habit();
-        const due = spokenDaysLabel(frequency) ?? monthsLabel(frequency);
-        return [`Modifier ${name}`, due, this.category()?.name]
-            .filter((part) => part !== undefined)
-            .join(", ");
-    });
+    protected readonly late = computed(() => isLateOn(this.habit(), this.day()));
     protected readonly progress = computed(() =>
         [progressLabel(this.habit(), this.day(), this.today()), this.category()?.name]
             .filter((part) => part !== undefined)
