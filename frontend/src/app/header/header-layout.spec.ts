@@ -10,6 +10,7 @@ import { dayOverview, moveToDay } from "../habits/day-overview";
 import { HabitProgress } from "../habits/habit";
 import { HabitStore } from "../habits/habit-store";
 import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
+import { Preferences } from "../settings/preferences";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { HeaderLayout } from "./header-layout";
@@ -131,6 +132,25 @@ describe("HeaderLayout", () => {
             "Nouvelle habitude",
             "Paramètres",
         ]);
+    });
+
+    it("leaves out the level when the user hides it, and shows it again", async () => {
+        await withHabits(dailyHabit("Read", 0, 1));
+        const harness = await open("/");
+        const labels = () => buttons(harness).map(([label]) => label);
+
+        TestBed.inject(Preferences).showBadges(false);
+        await harness.fixture.whenStable();
+        expect(labels()).toEqual([
+            "Aujourd'hui",
+            "Nouvelle habitude",
+            "Mes habitudes",
+            "Paramètres",
+        ]);
+
+        TestBed.inject(Preferences).showBadges(true);
+        await harness.fixture.whenStable();
+        expect(labels()).toContain("Niveau et badges");
     });
 
     it("marks the button of the page shown, on each of the pages under it", async () => {

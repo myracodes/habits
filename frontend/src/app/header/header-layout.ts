@@ -1,6 +1,7 @@
 import { Component, computed, DOCUMENT, inject } from "@angular/core";
 import { isActive, Router, RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
 import { HabitStore } from "../habits/habit-store";
+import { Preferences } from "../settings/preferences";
 import { formatFrenchDate } from "../shared/locale";
 
 /**
@@ -20,6 +21,7 @@ export class HeaderLayout {
     private readonly document = inject(DOCUMENT);
     private readonly router = inject(Router);
     protected readonly store = inject(HabitStore);
+    protected readonly preferences = inject(Preferences);
 
     /** "mercredi 16 déc.", "mardi 1er déc.": short, next to the buttons. */
     protected readonly date = computed(() => formatFrenchDate(this.store.day(), "EEEE d MMM"));
@@ -27,7 +29,7 @@ export class HeaderLayout {
     protected readonly dateLabel = computed(
         () => `Aujourd'hui, ${formatFrenchDate(this.store.day(), "EEEE d MMMM")}`,
     );
-    /** The level and the list of the habits are shown once there is a habit. */
+    /** The level, unless the user hides it, and the list of the habits are shown once there is a habit. */
     protected readonly hasHabits = computed(() => (this.store.overview()?.habits.length ?? 0) > 0);
 
     // isActive gives a signal: whether the address shown is this one, or one under it.

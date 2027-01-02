@@ -52,6 +52,27 @@
             </a>
         </li>
         <li>
+            <!-- A single choice: changed here, without a page of its own. On: shown in the header. -->
+            <label class="setting">
+                <span class="tile badges" aria-hidden="true">
+                    <svg class="line-icon" viewBox="0 0 24 24">
+                        <!-- A cup with two handles, on a stem. -->
+                        <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+                        <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />
+                        <path d="M12 14v6M8 20h8" />
+                    </svg>
+                </span>
+                <span class="name">Niveau et badges</span>
+                <input
+                    class="switch"
+                    type="checkbox"
+                    role="switch"
+                    [checked]="preferences.badgesShown()"
+                    (change)="toggleBadges()"
+                />
+            </label>
+        </li>
+        <li>
             <a class="setting" routerLink="/settings/about">
                 <span class="tile about" aria-hidden="true">
                     <svg class="line-icon" viewBox="0 0 24 24">
