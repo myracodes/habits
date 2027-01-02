@@ -31,7 +31,8 @@ class DatabaseSchemaTest {
                 "habits.check_in",
                 "habits.flyway_schema_history",
                 "habits.habit",
-                "habits.pause");
+                "habits.pause",
+                "habits.preferences");
     }
 
 }

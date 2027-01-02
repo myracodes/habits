@@ -64,7 +64,8 @@ Two packages are shared by the features: `user/domain` (`UserId`, the id of the 
 - A field added to a request is optional, with a default, as long as an older app may send requests without it: the app on the phone updates later than the API, and its outbox may hold changes saved before (e.g. a frequency without `days` is due every day).
 - Errors use the problem details format (RFC 9457), mapped in `ApiExceptionHandler`: 400 invalid value, 404 not found, 409 conflict; 503 when Supabase could not delete an account, which the same request finishes later. Spring Security answers 401, without a body, when the token is missing or invalid.
 - Dates in URLs and JSON use the ISO format: `2026-12-12`.
-- The app reads everything the Today screen needs with the day overview (`GET /api/days/{date}`), the user's categories and pauses included: no endpoint lists what it already gives.
+- The app reads everything the Today screen needs with the day overview (`GET /api/days/{date}`), the user's categories, pauses and preferences included: no endpoint lists what it already gives.
+- What a user has only one of has no id in its address: `PUT /api/preferences` replaces the signed-in user's preferences. A user who never chose any has none stored: the defaults are in the domain (`Preferences.DEFAULT`).
 
 ## Pauses
 

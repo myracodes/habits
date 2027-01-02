@@ -12,6 +12,7 @@ import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCategoryRepos
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryCheckInRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryHabitRepository;
 import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryPauseRepository;
+import io.github.myracodes.habits.habit.adapter.out.memory.InMemoryPreferencesRepository;
 import io.github.myracodes.habits.habit.domain.Achievements;
 import io.github.myracodes.habits.habit.domain.Badge;
 import io.github.myracodes.habits.habit.domain.Category;
@@ -24,6 +25,7 @@ import io.github.myracodes.habits.habit.domain.Frequency;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.Pause;
 import io.github.myracodes.habits.habit.domain.PauseReason;
+import io.github.myracodes.habits.habit.domain.Preferences;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -42,8 +44,9 @@ class GetDayOverviewUseCaseTest {
     private final InMemoryCheckInRepository checkIns = new InMemoryCheckInRepository();
     private final InMemoryCategoryRepository categories = new InMemoryCategoryRepository();
     private final InMemoryPauseRepository pauses = new InMemoryPauseRepository();
+    private final InMemoryPreferencesRepository preferences = new InMemoryPreferencesRepository();
     private final GetDayOverviewUseCase getDayOverview =
-            new GetDayOverviewUseCase(habits, checkIns, categories, pauses);
+            new GetDayOverviewUseCase(habits, checkIns, categories, pauses, preferences);
     private final UserId user = new UserId(UUID.randomUUID());
 
     @Test
@@ -76,6 +79,19 @@ class GetDayOverviewUseCaseTest {
         List<Pause> overview = getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).pauses();
 
         assertThat(overview).containsExactly(sickDay, nextHoliday);
+    }
+
+    @Test
+    void givesThePreferencesOfTheUserOrTheDefaultOnes() {
+        preferences.save(new UserId(UUID.randomUUID()), new Preferences(false));
+
+        assertThat(getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).preferences())
+                .isEqualTo(Preferences.DEFAULT);
+
+        preferences.save(user, new Preferences(false));
+
+        assertThat(getDayOverview.overviewOn(user, TUESDAY_DECEMBER_1).preferences())
+                .isEqualTo(new Preferences(false));
     }
 
     @Test

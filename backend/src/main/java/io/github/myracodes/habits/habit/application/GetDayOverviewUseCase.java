@@ -4,6 +4,7 @@ import io.github.myracodes.habits.habit.application.port.CategoryRepository;
 import io.github.myracodes.habits.habit.application.port.CheckInRepository;
 import io.github.myracodes.habits.habit.application.port.HabitRepository;
 import io.github.myracodes.habits.habit.application.port.PauseRepository;
+import io.github.myracodes.habits.habit.application.port.PreferencesRepository;
 import io.github.myracodes.habits.habit.domain.Category;
 import io.github.myracodes.habits.habit.domain.CheckIn;
 import io.github.myracodes.habits.habit.domain.CheckInCount;
@@ -12,6 +13,7 @@ import io.github.myracodes.habits.habit.domain.Experience;
 import io.github.myracodes.habits.habit.domain.Habit;
 import io.github.myracodes.habits.habit.domain.HabitId;
 import io.github.myracodes.habits.habit.domain.Pause;
+import io.github.myracodes.habits.habit.domain.Preferences;
 import io.github.myracodes.habits.habit.domain.Progress;
 import io.github.myracodes.habits.user.domain.UserId;
 import java.time.LocalDate;
@@ -19,8 +21,8 @@ import java.util.List;
 
 /**
  * All the user's habits with their progress on a given day and what they achieved (streak, points, badges),
- * sorted by name, the experience they earned, their categories, in their order, and their pauses: the
- * data of the "Today" screen, which groups the habits by category.
+ * sorted by name, the experience they earned, their categories, in their order, their pauses and their
+ * preferences: the data of the "Today" screen, which groups the habits by category.
  *
  * <p>Habits not due that day are there too, with nothing to do: the app leaves them out of the day,
  * but their streaks, points and badges still count.
@@ -31,16 +33,19 @@ public class GetDayOverviewUseCase {
     private final CheckInRepository checkIns;
     private final CategoryRepository categories;
     private final PauseRepository pauses;
+    private final PreferencesRepository preferences;
 
     public GetDayOverviewUseCase(
             HabitRepository habits,
             CheckInRepository checkIns,
             CategoryRepository categories,
-            PauseRepository pauses) {
+            PauseRepository pauses,
+            PreferencesRepository preferences) {
         this.habits = habits;
         this.checkIns = checkIns;
         this.categories = categories;
         this.pauses = pauses;
+        this.preferences = preferences;
     }
 
     public DayOverview overviewOn(UserId user, LocalDate day) {
@@ -64,7 +69,8 @@ public class GetDayOverviewUseCase {
         List<Category> userCategories = categories.findAllOwnedBy(user).stream()
                 .sorted(Category.BY_POSITION)
                 .toList();
-        return new DayOverview(lines, new Experience(points), userCategories, userPauses);
+        Preferences userPreferences = preferences.findByOwner(user).orElse(Preferences.DEFAULT);
+        return new DayOverview(lines, new Experience(points), userCategories, userPauses, userPreferences);
     }
 
     /**

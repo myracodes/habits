@@ -9,7 +9,8 @@ public record DayOverviewResponse(
         List<HabitProgressResponse> habits,
         ExperienceResponse experience,
         List<CategoryResponse> categories,
-        List<PauseResponse> pauses) {
+        List<PauseResponse> pauses,
+        PreferencesDto preferences) {
 
     static DayOverviewResponse from(LocalDate date, DayOverview overview) {
         return new DayOverviewResponse(
@@ -17,7 +18,8 @@ public record DayOverviewResponse(
                 overview.habits().stream().map(HabitProgressResponse::from).toList(),
                 ExperienceResponse.from(overview.experience()),
                 overview.categories().stream().map(CategoryResponse::from).toList(),
-                overview.pauses().stream().map(PauseResponse::from).toList());
+                overview.pauses().stream().map(PauseResponse::from).toList(),
+                PreferencesDto.from(overview.preferences()));
     }
 
 }

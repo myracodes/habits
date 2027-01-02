@@ -1,7 +1,8 @@
 #!/bin/sh
-# Empties the local database: the habits, categories, check-ins and pauses of every account. The
-# tables and Flyway's history stay, so the API keeps running; `npm run dev-data`, in frontend/, then
-# fills it again. Run it while the API runs: sh scripts/reset-local-database.sh, in backend/.
+# Empties the local database: the habits, categories, check-ins, pauses and preferences of every
+# account. The tables and Flyway's history stay, so the API keeps running; `npm run dev-data`, in
+# frontend/, then fills it again. Run it while the API runs: sh scripts/reset-local-database.sh, in
+# backend/.
 #
 # It goes through Docker Compose, to the database of compose.yaml: it cannot reach Supabase's.
 set -eu
@@ -12,7 +13,7 @@ if [ -z "$(docker compose ps --quiet --status running postgres)" ]; then
     exit 1
 fi
 
-printf "Delete every habit, category, check-in and pause of the local database, for every account? [y/N] "
+printf "Delete every habit, category, check-in, pause and preference of the local database, for every account? [y/N] "
 read -r answer
 if [ "$answer" != "y" ]; then
     echo "Nothing deleted."

@@ -36,7 +36,10 @@ class AccountControllerTest {
         assertThat(mvc.delete().uri("/api/account").with(user)).hasStatus(HttpStatus.NO_CONTENT);
 
         assertThat(mvc.get().uri(DAY).with(user)).bodyJson().isLenientlyEqualTo("""
-                {"habits": [], "categories": [], "pauses": [], "experience": {"points": 0}}
+                {
+                  "habits": [], "categories": [], "pauses": [], "experience": {"points": 0},
+                  "preferences": {"badgesShown": true}
+                }
                 """);
         assertThat(mvc.get().uri(DAY).with(otherUser)).bodyJson().extractingPath("$.habits").asArray().hasSize(1);
         assertThat(accounts.exists(new UserId(user.id()))).isFalse();
@@ -100,6 +103,12 @@ class AccountControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"reason": "HOLIDAY", "start": "2026-12-12", "end": "2026-12-12"}
+                        """)
+                .exchange();
+        mvc.put().uri("/api/preferences").with(owner)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"badgesShown": false}
                         """)
                 .exchange();
     }
