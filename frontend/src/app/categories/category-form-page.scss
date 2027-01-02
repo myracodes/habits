@@ -9,59 +9,6 @@ h1 {
     font-size: 1.25rem;
 }
 
-// Eight round swatches in a row, apart.
-.colours {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    // Wide enough for the ring of the chosen one.
-    gap: var(--space-s);
-}
-
-// The colour of the swatch comes from its data-colour. Chosen: a ring around it, and a check mark,
-// so that it is told apart without seeing colours.
-.colour {
-    // Keeps the hidden radio button inside its swatch.
-    position: relative;
-    display: grid;
-    place-items: center;
-    justify-self: center;
-    width: 100%;
-    max-width: var(--tap-size);
-    aspect-ratio: 1;
-    cursor: pointer;
-    background-color: var(--category-colour);
-    border: 1px solid var(--color-border);
-    border-radius: 50%;
-    transition: transform 0.15s ease;
-
-    &:active {
-        transform: scale(0.92);
-    }
-
-    &:has(input:checked) {
-        outline: 2px solid var(--color-text);
-        outline-offset: 2px;
-
-        &::after {
-            width: 40%;
-            height: 20%;
-            content: "";
-            border-bottom: 2px solid var(--color-on-pastel);
-            border-left: 2px solid var(--color-on-pastel);
-            transform: translateY(-15%) rotate(-45deg);
-        }
-    }
-
-    &:has(input:focus-visible) {
-        outline: 3px solid var(--color-accent);
-        outline-offset: 2px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        transition: none;
-    }
-}
-
 .actions {
     display: flex;
     flex-direction: column;

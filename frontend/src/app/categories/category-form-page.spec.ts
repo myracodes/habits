@@ -166,6 +166,19 @@ describe("CategoryFormPage", () => {
             expect(request.request.body).toEqual({ name: "Home", colour: "SKY", position: 5 });
         });
 
+        it("keeps what is being typed when new data arrive", async () => {
+            await knowing(health);
+            const fixture = await renderForm();
+            type(fixture, "Home");
+            // Shown before the data arrive: otherwise, the field would have nothing to lose.
+            await fixture.whenStable();
+
+            await knowing(health, leisure);
+            await update(fixture);
+
+            expect(element<HTMLInputElement>(fixture, "#category-name").value).toBe("Home");
+        });
+
         it("asks for a name instead of sending a blank one", async () => {
             const fixture = await renderForm();
 

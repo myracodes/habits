@@ -1,0 +1,38 @@
+@let name = fields().name;
+@let nameErrors = name().touched() ? name().errors() : [];
+<div class="field">
+    <!-- The placeholder names the field on screen: the label stays, for screen readers. -->
+    <label class="visually-hidden" for="category-name">Nom</label>
+    <input
+        id="category-name"
+        type="text"
+        autocomplete="off"
+        placeholder="Nom de la catégorie"
+        [formField]="name"
+        [attr.aria-invalid]="nameErrors.length > 0"
+        [attr.aria-describedby]="nameErrors.length > 0 ? 'category-name-error' : null"
+    />
+    @if (nameErrors.length > 0) {
+        <p class="field-error" id="category-name-error">{{ nameErrors[0].message }}</p>
+    }
+</div>
+
+<fieldset class="field">
+    <!-- The colours say what they are on screen. -->
+    <legend class="visually-hidden">Couleur</legend>
+    <div class="colours">
+        @for (colour of colours; track colour) {
+            <!-- A radio button, drawn as a round swatch: its colour for the eyes, its name for screen readers. -->
+            <label class="colour" [attr.data-colour]="colour">
+                <input
+                    class="visually-hidden"
+                    type="radio"
+                    name="colour"
+                    [checked]="fields().colour().value() === colour"
+                    (change)="fields().colour().value.set(colour)"
+                />
+                <span class="visually-hidden">{{ colourNames[colour] }}</span>
+            </label>
+        }
+    </div>
+</fieldset>

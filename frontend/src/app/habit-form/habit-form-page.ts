@@ -1,5 +1,6 @@
-import { Component, computed, inject, input, linkedSignal, OnInit } from "@angular/core";
+import { Component, computed, inject, input, linkedSignal, OnInit, untracked } from "@angular/core";
 import {
+    apply,
     form,
     FormField,
     FormRoot,
@@ -9,6 +10,13 @@ import {
     validate,
 } from "@angular/forms/signals";
 import { Router, RouterLink } from "@angular/router";
+import {
+    CategoryFields,
+    CategoryModel,
+    categoryRules,
+    emptyCategory,
+} from "../categories/category-fields";
+import { nextPosition } from "../habits/categories";
 import { daysOf, EVERY_DAY } from "../habits/frequency";
 import { Cadence, DayOfWeek, Habit, MonthRange } from "../habits/habit";
 import {
@@ -31,12 +39,16 @@ interface HabitFormModel {
     days: readonly DayOfWeek[];
     /** The months to do a yearly habit in, from "1" to "12": a select only gives text. */
     months: { first: string; last: string };
-    /** The id of its category; empty for none, the value of a select's first option. */
+    /** The id of its category, or one of the two other options: NO_CATEGORY, NEW_CATEGORY. */
     categoryId: string;
+    /** The category to create with the habit, when NEW_CATEGORY is chosen. */
+    newCategory: CategoryModel;
 }
 
 const NO_CATEGORY = "";
-const NEW_HABIT: HabitFormModel = {
+/** Never mixed up with a category: their ids are UUIDs. */
+const NEW_CATEGORY = "new";
+const NEW_HABIT: Omit<HabitFormModel, "newCategory"> = {
     name: "",
     times: 1,
     cadence: "DAILY",
@@ -54,7 +66,7 @@ const WHOLE_NUMBER = "Saisis un nombre entier, 1 ou plus.";
 /** Creates a habit (/habits/new), or edits or deletes one (/habits/{habitId}). */
 @Component({
     selector: "app-habit-form-page",
-    imports: [FormField, FormRoot, RouterLink],
+    imports: [CategoryFields, FormField, FormRoot, RouterLink],
     templateUrl: "./habit-form-page.html",
     styleUrl: "./habit-form-page.scss",
 })
@@ -65,6 +77,8 @@ export class HabitFormPage implements OnInit {
 
     protected readonly weekDays = EVERY_DAY;
     protected readonly dayNames = DAY_NAMES;
+    protected readonly noCategory = NO_CATEGORY;
+    protected readonly newCategory = NEW_CATEGORY;
     // Named here, once the French names are loaded (provideFrenchLocale).
     protected readonly months = MONTHS.map((month) => ({
         value: String(month),
@@ -74,8 +88,9 @@ export class HabitFormPage implements OnInit {
     /** The id in the address, given by the router. Undefined for a new habit. */
     readonly habitId = input<string>();
 
-    /** Chosen once: saving twice must not create two habits. */
+    /** Chosen once: saving twice must not create two habits, nor two categories. */
     private readonly newHabitId = crypto.randomUUID();
+    private readonly newCategoryId = crypto.randomUUID();
 
     /** The habit being edited, as known on the phone. */
     protected readonly existing = computed(() => {
@@ -94,7 +109,11 @@ export class HabitFormPage implements OnInit {
     /** Empty for a new habit; filled with the habit once it is known. */
     protected readonly model = linkedSignal<HabitFormModel>(() => {
         const habit = this.habitToEdit();
-        return habit === undefined ? NEW_HABIT : toFormModel(habit);
+        return {
+            ...(habit === undefined ? NEW_HABIT : toFormModel(habit)),
+            // Read once, untracked: new data must not empty what is being typed.
+            newCategory: emptyCategory(untracked(this.store.categories)),
+        };
     });
 
     /** The days chosen, in words under their buttons: "Tous les jours", "Le dimanche". */
@@ -148,6 +167,11 @@ export class HabitFormPage implements OnInit {
                     ? { kind: "beforeFirst", message: "Il est avant le premier mois." }
                     : undefined,
             );
+            // A category is only filled in to create one: its rules are those of its own form.
+            hidden(habit.newCategory, {
+                when: ({ valueOf }) => valueOf(habit.categoryId) !== NEW_CATEGORY,
+            });
+            apply(habit.newCategory, categoryRules);
         },
         // Called by [formRoot] on submit, only when the form is valid.
         { submission: { action: () => this.save() } },
@@ -204,7 +228,9 @@ export class HabitFormPage implements OnInit {
 
     /** Saved on the phone and shown at once; the outbox sends it to the server. */
     private async save(): Promise<void> {
-        const { name, times, cadence, days, months, categoryId } = this.model();
+        const { name, times, cadence, days, months } = this.model();
+        // First: the outbox sends the changes in order, and the server must know the category.
+        const categoryId = this.saveCategory();
         this.store.saveHabit({
             id: this.habitId() ?? this.newHabitId,
             name: name.trim(),
@@ -216,10 +242,25 @@ export class HabitFormPage implements OnInit {
                 days: cadence === "DAILY" ? days : EVERY_DAY,
                 months: cadence === "YEARLY" ? toMonths(months) : WHOLE_YEAR,
             },
-            // Deleted meanwhile, e.g. on another device: the server would refuse it.
-            categoryId: this.store.category(categoryId) === undefined ? null : categoryId,
+            categoryId,
         });
         await this.router.navigateByUrl("/");
+    }
+
+    /** The id of the category chosen, null for none. A new one is created, after the others. */
+    private saveCategory(): string | null {
+        const { categoryId, newCategory } = this.model();
+        if (categoryId === NEW_CATEGORY) {
+            this.store.saveCategory({
+                id: this.newCategoryId,
+                name: newCategory.name.trim(),
+                colour: newCategory.colour,
+                position: nextPosition(this.store.categories()),
+            });
+            return this.newCategoryId;
+        }
+        // Deleted meanwhile, e.g. on another device: the server would refuse it.
+        return this.store.category(categoryId) === undefined ? null : categoryId;
     }
 }
 
@@ -231,7 +272,7 @@ function toMonths({ first, last }: HabitFormModel["months"]): MonthRange {
     return { first: Number(first), last: Number(last) };
 }
 
-function toFormModel({ name, frequency, categoryId }: Habit): HabitFormModel {
+function toFormModel({ name, frequency, categoryId }: Habit): Omit<HabitFormModel, "newCategory"> {
     return {
         name,
         times: frequency.times,

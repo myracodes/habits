@@ -134,17 +134,25 @@
             </fieldset>
         }
 
-        @if (store.categories().length > 0) {
-            <div class="field">
-                <!-- "Sans catégorie" or the name of the category says what it is on screen. -->
-                <label class="visually-hidden" for="habit-category">Catégorie</label>
-                <select id="habit-category" [formField]="habitForm.categoryId">
-                    <option value="">Sans catégorie</option>
-                    @for (category of store.categories(); track category.id) {
-                        <option [value]="category.id">{{ category.name }}</option>
-                    }
-                </select>
-            </div>
+        <div class="field">
+            <!-- "Sans catégorie" or the name of the category says what it is on screen. -->
+            <label class="visually-hidden" for="habit-category">Catégorie</label>
+            <select id="habit-category" [formField]="habitForm.categoryId">
+                <option [value]="noCategory">Sans catégorie</option>
+                @for (category of store.categories(); track category.id) {
+                    <option [value]="category.id">{{ category.name }}</option>
+                }
+                <option [value]="newCategory">Nouvelle catégorie…</option>
+            </select>
+        </div>
+
+        @if (!habitForm.newCategory().hidden()) {
+            <!-- Created with the habit, by the same button. -->
+            <fieldset class="field">
+                <!-- The option chosen just above says what it is on screen. -->
+                <legend class="visually-hidden">Nouvelle catégorie</legend>
+                <app-category-fields [fields]="habitForm.newCategory" />
+            </fieldset>
         }
 
         <div class="actions">

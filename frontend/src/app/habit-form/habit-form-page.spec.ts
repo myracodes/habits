@@ -570,10 +570,14 @@ describe("HabitFormPage", () => {
             return request.request.body.categoryId;
         }
 
-        it("is not asked while the user has no category", async () => {
+        it("can be created while the user has no category", async () => {
             const fixture = await renderFormOf(water);
 
-            expect(categoryPicker(fixture)).toBeNull();
+            expect([...categoryPicker(fixture)!.options].map(({ text }) => text)).toEqual([
+                "Sans catégorie",
+                "Nouvelle catégorie…",
+            ]);
+            expect(field(fixture, "#category-name")).toBeNull();
         });
 
         it("is chosen among the categories, in their order, or none", async () => {
@@ -585,6 +589,7 @@ describe("HabitFormPage", () => {
                 "Sans catégorie",
                 "Health",
                 "Leisure",
+                "Nouvelle catégorie…",
             ]);
             expect(picker.value).toBe("");
             expect(
@@ -636,6 +641,98 @@ describe("HabitFormPage", () => {
             await submit(fixture);
 
             expect(savedCategory(water.id)).toBeNull();
+        });
+
+        describe("when it is a new one", () => {
+            /** The form of a new habit, "Sing", with "Nouvelle catégorie…" chosen. */
+            async function renderWithNewCategory(): Promise<ComponentFixture<HabitFormPage>> {
+                const fixture = await renderNewHabitForm();
+                type(fixture, "#habit-name", "Sing");
+                type(fixture, "#habit-category", "new");
+                await fixture.whenStable();
+                return fixture;
+            }
+
+            function savedRequest() {
+                return backend.expectOne(({ method }) => method === "PUT");
+            }
+
+            it("asks for its name and its colour, one not taken yet at first", async () => {
+                await knowCategories([]);
+                const fixture = await renderWithNewCategory();
+
+                expect(field(fixture, "#category-name").getAttribute("placeholder")).toBe(
+                    "Nom de la catégorie",
+                );
+                // MINT and ROSE are taken: the first of the others.
+                expect(field(fixture, "label.colour:has(input:checked)").dataset["colour"]).toBe(
+                    "LEMON",
+                );
+                const legends = [...fixture.nativeElement.querySelectorAll("legend")];
+                expect(legends.map(({ textContent }) => textContent)).toContain(
+                    "Nouvelle catégorie",
+                );
+            });
+
+            it("is created before the habit, which is put in it", async () => {
+                await knowCategories([]);
+                const fixture = await renderWithNewCategory();
+                type(fixture, "#category-name", "  Home ");
+                field(fixture, "label.colour[data-colour=SKY] input").click();
+
+                await submit(fixture);
+
+                // One at a time: the server knows the category when the habit arrives.
+                const category = savedRequest();
+                const categoryId = category.request.url.split("/").at(-1);
+                expect(category.request.url).toBe(`/api/categories/${categoryId}`);
+                expect(categoryId).toMatch(UUID);
+                expect(category.request.body).toEqual({ name: "Home", colour: "SKY", position: 2 });
+                category.flush(null);
+                await settle();
+                const habit = savedRequest();
+                expect(habit.request.url).toMatch(/^\/api\/habits\//);
+                expect(habit.request.body.categoryId).toBe(categoryId);
+                expect(router.navigateByUrl).toHaveBeenCalledWith("/");
+            });
+
+            it("needs a name: nothing is saved without it", async () => {
+                await knowCategories([]);
+                const fixture = await renderWithNewCategory();
+
+                await submit(fixture);
+
+                expect(text(fixture)).toContain("Donne un nom à ta catégorie.");
+                expect(router.navigateByUrl).not.toHaveBeenCalled();
+                backend.expectNone(() => true);
+            });
+
+            it("is not created when another option is chosen in the end", async () => {
+                await knowCategories([]);
+                const fixture = await renderWithNewCategory();
+                type(fixture, "#category-name", "Home");
+                type(fixture, "#habit-category", leisure.id);
+                await fixture.whenStable();
+                expect(field(fixture, "#category-name")).toBeNull();
+
+                await submit(fixture);
+
+                expect(savedCategory()).toBe(leisure.id);
+            });
+
+            it("keeps what is being typed when new data arrive", async () => {
+                await knowCategories([]);
+                const fixture = await renderWithNewCategory();
+                type(fixture, "#category-name", "Home");
+                // Shown before the data arrive: otherwise, the field would have nothing to lose.
+                await fixture.whenStable();
+
+                await knowCategories([]);
+                await update(fixture);
+
+                expect(field<HTMLInputElement>(fixture, "#habit-name").value).toBe("Sing");
+                expect(field<HTMLInputElement>(fixture, "#category-name").value).toBe("Home");
+            });
         });
     });
 });

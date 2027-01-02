@@ -57,6 +57,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10p   | Archived habits deleted for good from their page, without restoring them first; a deleted habit leaves no trace, on the phone either                                                                                                                                    | ✅     |
 | 10q-1 | Months of a yearly habit, in the API: e.g. from February to April, stored and sent; they change nothing to what counts                                                                                                                                                  | ✅     |
 | 10q-2 | Months of a yearly habit, in the app: chosen in the form, shown on Today from the first month until it is done, late after the last one                                                                                                                                 | ✅     |
+| 10r   | A category created from the habit form, with the habit it is for: one more option in the list, then its name and its colour                                                                                                                                             | ✅     |
 | 11    | Backups                                                                                                                                                                                                                                                                 | ❔     |
 | 12    | Reminders                                                                                                                                                                                                                                                               | ⬜     |
 | 13    | CV showcase: final polish                                                                                                                                                                                                                                               | ⬜     |
@@ -83,6 +84,7 @@ Showcase items (tests, CI, README) are added along the way; step 13 is the final
 - [x] Months of a yearly habit, e.g. the dentist between February and April: hidden from Today before, late after, out of the way once done. Whole months, quicker to choose than dates, and a reminder only: done in any other month, it counts for its year all the same
 - [x] Check in on another day than today: arrows on Today, like in the dashboards, to the days before (a check-in forgotten) and after (in advance, e.g. vitamins taken on Saturday for Sunday)
 - [x] Categories made by the user, e.g. Leisure or Health: one per habit, habits grouped by category
+- [x] Create a category from the habit form, without leaving it: "Enregistrer" creates both, "Annuler" neither
 - [x] Archive a habit without losing its history
 - [x] Delete a habit for good, followed or archived: unlike an archive, nothing is kept
 - [ ] Icon or colour per habit
