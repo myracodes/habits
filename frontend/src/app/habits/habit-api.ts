@@ -10,6 +10,7 @@ import {
     Habit,
     History,
     Pause,
+    Preferences,
     SaveCategoryRequest,
     SaveHabitRequest,
     SavePauseRequest,
@@ -78,6 +79,10 @@ export class HabitApi {
 
     deletePause(id: string): Promise<void> {
         return firstValueFrom(this.http.delete<void>(this.url(`pauses/${id}`)));
+    }
+
+    savePreferences(preferences: Preferences): Promise<Preferences> {
+        return firstValueFrom(this.http.put<Preferences>(this.url("preferences"), preferences));
     }
 
     /** Deletes the signed-in user's account and all their data, for good. */

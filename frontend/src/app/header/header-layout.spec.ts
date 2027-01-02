@@ -10,7 +10,6 @@ import { dayOverview, moveToDay } from "../habits/day-overview";
 import { HabitProgress } from "../habits/habit";
 import { HabitStore } from "../habits/habit-store";
 import { dailyHabit, settle, TEST_DAY } from "../habits/testing";
-import { Preferences } from "../settings/preferences";
 import { LocalStore } from "../shared/local-store";
 import { MemoryStore } from "../shared/memory-store";
 import { HeaderLayout } from "./header-layout";
@@ -135,12 +134,16 @@ describe("HeaderLayout", () => {
     });
 
     it("leaves out the level when the user hides it, and shows it again", async () => {
-        await withHabits(dailyHabit("Read", 0, 1));
+        const store = TestBed.inject(HabitStore);
+        const refreshed = store.refresh();
+        backend
+            .expectOne(`/api/days/${TEST_DAY}`)
+            .flush(
+                dayOverview(TEST_DAY, [dailyHabit("Read", 0, 1)], [], [], { badgesShown: false }),
+            );
+        await refreshed;
         const harness = await open("/");
         const labels = () => buttons(harness).map(([label]) => label);
-
-        TestBed.inject(Preferences).showBadges(false);
-        await harness.fixture.whenStable();
         expect(labels()).toEqual([
             "Aujourd'hui",
             "Nouvelle habitude",
@@ -148,9 +151,12 @@ describe("HeaderLayout", () => {
             "Paramètres",
         ]);
 
-        TestBed.inject(Preferences).showBadges(true);
+        store.savePreferences({ badgesShown: true });
         await harness.fixture.whenStable();
+        // At once: the server has not answered yet.
         expect(labels()).toContain("Niveau et badges");
+        await settle();
+        backend.expectOne({ method: "PUT", url: "/api/preferences" });
     });
 
     it("marks the button of the page shown, on each of the pages under it", async () => {

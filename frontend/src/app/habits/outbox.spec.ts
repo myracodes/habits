@@ -122,6 +122,16 @@ describe("Outbox", () => {
             expect(request.request.body).toEqual({ name: "Health", colour: "MINT", position: 2 });
         });
 
+        it("sends the preferences as a PUT, without an id: a user has one set of them", async () => {
+            const outbox = await startOutbox();
+
+            outbox.add({ type: "savePreferences", preferences: { badgesShown: false } });
+            await wait();
+
+            const request = backend.expectOne({ method: "PUT", url: "/api/preferences" });
+            expect(request.request.body).toEqual({ badgesShown: false });
+        });
+
         it("sends the deletion of a category as a DELETE", async () => {
             const outbox = await startOutbox();
             const categoryId = crypto.randomUUID();

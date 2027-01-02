@@ -213,6 +213,8 @@ function send(api: HabitApi, change: Change): Promise<unknown> {
         }
         case "deletePause":
             return api.deletePause(change.pauseId);
+        case "savePreferences":
+            return api.savePreferences(change.preferences);
     }
 }
 

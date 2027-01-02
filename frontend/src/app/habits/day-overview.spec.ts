@@ -3,6 +3,7 @@ import {
     dayOverview,
     moveToDay,
     pausesOf,
+    preferencesOf,
     withHabit,
     withoutHabit,
 } from "./day-overview";
@@ -51,6 +52,15 @@ describe("day overview on the phone", () => {
         });
     });
 
+    describe("preferencesOf", () => {
+        it("gives the default ones in what the phone saved before they existed", () => {
+            const { preferences, ...saved } = saturday();
+
+            expect(preferences).toEqual({ badgesShown: true });
+            expect(preferencesOf(saved)).toEqual({ badgesShown: true });
+        });
+    });
+
     describe("moveToDay", () => {
         it("keeps the week's check-ins on the next day of the same week", () => {
             const overview = saturday(checkIn(water, "2026-12-12"), checkIn(sing, "2026-12-12"));
@@ -66,6 +76,13 @@ describe("day overview on the phone", () => {
             const overview = dayOverview("2026-12-12", saturday().habits, [], [holiday]);
 
             expect(pausesOf(moveToDay(overview, "2026-12-13"))).toEqual([holiday]);
+        });
+
+        it("keeps the preferences", () => {
+            const hidden = { badgesShown: false };
+            const overview = dayOverview("2026-12-12", saturday().habits, [], [], hidden);
+
+            expect(preferencesOf(moveToDay(overview, "2026-12-13"))).toEqual(hidden);
         });
 
         it("keeps the categories", () => {

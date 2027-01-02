@@ -127,6 +127,11 @@ h1 {
         }
     }
 
+    &:disabled {
+        cursor: default;
+        opacity: 0.6;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         &,
         &::before {

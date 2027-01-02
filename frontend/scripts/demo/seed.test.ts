@@ -17,6 +17,7 @@ class FakeApi implements Api {
     readonly checkIns = new Map<string, { habitId: string; date: Day }>();
     readonly pauses = new Map<string, { reason: string; start: Day; end: Day }>();
     readonly deleted: string[] = [];
+    preferences: unknown;
 
     async get<T>(path: string): Promise<T> {
         const habit = this.habits.get(this.id(path, /^\/api\/habits\/([^/]+)$/));
@@ -25,7 +26,9 @@ class FakeApi implements Api {
     }
 
     async put(path: string, body: unknown): Promise<void> {
-        if (path.startsWith("/api/categories/")) {
+        if (path === "/api/preferences") {
+            this.preferences = body;
+        } else if (path.startsWith("/api/categories/")) {
             this.categories.set(this.id(path, /^\/api\/categories\/([^/]+)$/), body);
         } else if (path.startsWith("/api/pauses/")) {
             const id = this.id(path, /^\/api\/pauses\/([^/]+)$/);
@@ -171,6 +174,15 @@ describe("seed", () => {
 
         assert.ok(!api.checkIns.has(sentBefore));
         assert.ok(api.checkInsOf("meditate").includes(missed));
+    });
+
+    it("shows again the badges that a visitor hid", async () => {
+        const api = new FakeApi();
+        api.preferences = { badgesShown: false };
+
+        await seed(api, DEMO_USER, TODAY, 7);
+
+        assert.deepEqual(api.preferences, { badgesShown: true });
     });
 
     it("follows again a habit that a visitor archived", async () => {

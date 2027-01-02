@@ -1,7 +1,6 @@
 import { Component, computed, DOCUMENT, inject } from "@angular/core";
 import { isActive, Router, RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
 import { HabitStore } from "../habits/habit-store";
-import { Preferences } from "../settings/preferences";
 import { formatFrenchDate } from "../shared/locale";
 
 /**
@@ -21,7 +20,6 @@ export class HeaderLayout {
     private readonly document = inject(DOCUMENT);
     private readonly router = inject(Router);
     protected readonly store = inject(HabitStore);
-    protected readonly preferences = inject(Preferences);
 
     /** "mercredi 16 déc.", "mardi 1er déc.": short, next to the buttons. */
     protected readonly date = computed(() => formatFrenchDate(this.store.day(), "EEEE d MMM"));

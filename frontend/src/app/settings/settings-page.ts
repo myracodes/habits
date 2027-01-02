@@ -1,7 +1,7 @@
-import { Component, inject } from "@angular/core";
+import { Component, computed, inject, OnInit } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { HabitStore } from "../habits/habit-store";
 import { PauseIcon } from "../shared/pause-icon";
-import { Preferences } from "./preferences";
 
 /**
  * What is rarely changed, out of the today page: a list like the iPhone's Settings, each row
@@ -13,10 +13,21 @@ import { Preferences } from "./preferences";
     templateUrl: "./settings-page.html",
     styleUrl: "./settings-page.scss",
 })
-export class SettingsPage {
-    protected readonly preferences = inject(Preferences);
+export class SettingsPage implements OnInit {
+    private readonly store = inject(HabitStore);
+
+    protected readonly badgesShown = computed(() => this.store.preferences().badgesShown);
+    /** Until the preferences are known, a switch would show a choice that may not be the user's. */
+    protected readonly known = computed(() => this.store.overview() !== undefined);
+
+    ngOnInit(): void {
+        // Opened from its address: the preferences may not be known on the phone yet.
+        if (!this.known()) {
+            void this.store.refresh();
+        }
+    }
 
     protected toggleBadges(): void {
-        this.preferences.showBadges(!this.preferences.badgesShown());
+        this.store.savePreferences({ badgesShown: !this.badgesShown() });
     }
 }

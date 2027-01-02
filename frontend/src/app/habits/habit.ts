@@ -152,9 +152,15 @@ export interface Experience {
     readonly nextLevelStart: number;
 }
 
+/** How the user likes the app to look. */
+export interface Preferences {
+    /** Whether the header leads to the level and the badges. Hidden, they are still earned. */
+    readonly badgesShown: boolean;
+}
+
 /**
  * Answer of GET /api/days/{date}: every habit with its progress, sorted by name, the user's experience,
- * their categories, in their order, and their pauses.
+ * their categories, in their order, their pauses and their preferences.
  */
 export interface DayOverview {
     readonly date: string;
@@ -167,6 +173,8 @@ export interface DayOverview {
      * it with pausesOf().
      */
     readonly pauses?: readonly Pause[];
+    /** Missing in what the phone saved before they existed: read them with preferencesOf(). */
+    readonly preferences?: Preferences;
 }
 
 /** How many times a habit was checked in on one day. */

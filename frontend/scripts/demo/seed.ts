@@ -1,7 +1,8 @@
 /**
- * Writes the demo account's data through the API, as the app would: its categories, habits and
- * pauses, then the check-ins of the last days. Every write is idempotent, so running it again only adds
- * what is missing, and puts back what a visitor changed (a name, an undone check-in, an archive).
+ * Writes the demo account's data through the API, as the app would: its preferences, categories,
+ * habits and pauses, then the check-ins of the last days. Every write is idempotent, so running it
+ * again only adds what is missing, and puts back what a visitor changed (a name, an undone check-in, an
+ * archive, the badges hidden).
  */
 import { addDays, type Day, daysFrom } from "./days.ts";
 import { demoIds, type DemoIds } from "./ids.ts";
@@ -41,6 +42,8 @@ export async function seed(
     const ids = demoIds(userId);
     const { categoryId, habitId, pauseId } = ids;
     const firstDay = addDays(today, 1 - days);
+    // The demo shows every feature: a visitor may have hidden the badges for the next ones.
+    await api.put("/api/preferences", { badgesShown: true });
     for (const [position, category] of DEMO_CATEGORIES.entries()) {
         await api.put(`/api/categories/${categoryId(category.key)}`, {
             name: category.name,

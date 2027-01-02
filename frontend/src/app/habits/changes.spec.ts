@@ -1,4 +1,4 @@
-import { categoriesOf, dayOverview, pausesOf } from "./day-overview";
+import { categoriesOf, dayOverview, pausesOf, preferencesOf } from "./day-overview";
 import { applyChange, Change } from "./changes";
 import { Category, CheckIn, DayOverview, Habit } from "./habit";
 import { progressOf } from "./habit-progress";
@@ -144,6 +144,26 @@ describe("applyChange", () => {
         const changed = applyChange(overview, { type: "deletePause", pauseId: sickDay.id });
 
         expect(pausesOf(changed)).toEqual([holiday]);
+    });
+
+    it("replaces the preferences, and keeps the rest", () => {
+        const before = dayOverview(day, overviewWith(morning).habits, [health], [holiday]);
+
+        const changed = applyChange(before, {
+            type: "savePreferences",
+            preferences: { badgesShown: false },
+        });
+
+        expect(preferencesOf(changed)).toEqual({ badgesShown: false });
+        expect(changed).toEqual({ ...before, preferences: { badgesShown: false } });
+    });
+
+    it("keeps the preferences when something else changes", () => {
+        const hidden = dayOverview(day, overviewWith().habits, [], [], { badgesShown: false });
+
+        const changed = applyChange(hidden, { type: "checkIn", checkIn: morning });
+
+        expect(preferencesOf(changed)).toEqual({ badgesShown: false });
     });
 
     it("archives a habit after a day, and keeps that day when it is archived again", () => {

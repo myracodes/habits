@@ -4,8 +4,14 @@ import { LocalStore } from "../shared/local-store";
 import { toLocalIsoDate } from "../shared/local-date";
 import { applyChange, changesPastStreaks } from "./changes";
 import { moved } from "./categories";
-import { categoriesOf, moveToDay, pausesOf } from "./day-overview";
-import { Category, DayOverview, Habit, HabitProgress, Pause } from "./habit";
+import {
+    categoriesOf,
+    DEFAULT_PREFERENCES,
+    moveToDay,
+    pausesOf,
+    preferencesOf,
+} from "./day-overview";
+import { Category, DayOverview, Habit, HabitProgress, Pause, Preferences } from "./habit";
 import { HabitApi } from "./habit-api";
 import { lastCheckInOn } from "./habit-progress";
 import { Outbox } from "./outbox";
@@ -94,6 +100,12 @@ export class HabitStore {
     readonly pauses = computed(() => {
         const overview = this.overview();
         return overview === undefined ? [] : pausesOf(overview);
+    });
+
+    /** How the user likes the app to look, with the changes not sent yet. */
+    readonly preferences = computed(() => {
+        const overview = this.overview();
+        return overview === undefined ? DEFAULT_PREFERENCES : preferencesOf(overview);
     });
 
     /** The day shown on Today: the phone's day, or another one opened with the arrows. */
@@ -272,6 +284,10 @@ export class HabitStore {
 
     deletePause(pauseId: string): void {
         this.outbox.add({ type: "deletePause", pauseId });
+    }
+
+    savePreferences(preferences: Preferences): void {
+        this.outbox.add({ type: "savePreferences", preferences });
     }
 
     /**

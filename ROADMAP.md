@@ -61,6 +61,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ to do · ❔ to decide
 | 10s   | "Mes habitudes", a page with every habit followed and what it asks for, to change any of them, behind a pencil in the header of every page; Today only checks in                                                                                                        | ✅     |
 | 10t   | The level and the badges can be hidden: a switch in the settings takes their button out of the header, kept on the phone; nothing is lost                                                                                                                               | ✅     |
 | 10u-1 | Preferences of a user, in the API: whether the level and the badges are shown, given with the day overview, deleted with the account                                                                                                                                    | ✅     |
+| 10u-2 | Preferences of a user, in the app: hiding the level and the badges follows the account on every phone, even when it is changed offline                                                                                                                                  | ✅     |
 | 11    | Backups                                                                                                                                                                                                                                                                 | ❔     |
 | 12    | Reminders                                                                                                                                                                                                                                                               | ⬜     |
 | 13    | CV showcase: final polish                                                                                                                                                                                                                                               | ⬜     |
@@ -149,7 +150,7 @@ Both are pauses, with the same rules: only the icon differs, a palm tree for a h
 - [x] A settings page instead of the account page, opened from a cog icon on Today
 - [x] A list like the iPhone's Settings, each row opening its own page under "Retour": Compte, Catégories, Habitudes archivées, Infos, each with an icon on a pastel disc. Chosen over tabs, which leave no room for the sections to come (password, export, notifications), and accordions, which make the page jump as they open and close
 - [x] The links to the categories and to the archived habits leave Today
-- [x] Hide the level and the badges, for those who do not care about them: a switch in the list, on by default. They are still earned, and come back with the switch. Kept on the phone: signing out shows them again
+- [x] Hide the level and the badges, for those who do not care about them: a switch in the list, on by default. They are still earned, and come back with the switch. Kept with the account, on the server: chosen once for every phone. On the phone only was simpler, but signing out lost it
 - [x] Information: the app's version and the search for an update, and what the admin can see
 
 ### Account and security

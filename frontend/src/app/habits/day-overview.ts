@@ -1,5 +1,5 @@
 import { experienceOf } from "./experience";
-import { Category, DayOverview, Habit, HabitProgress, Pause } from "./habit";
+import { Category, DayOverview, Habit, HabitProgress, Pause, Preferences } from "./habit";
 import { duePeriodBefore, isDueOn } from "./frequency";
 import { EarnedBefore, earnedBefore, progressOf } from "./habit-progress";
 import { byStart, isPausedDuring } from "./pauses";
@@ -8,15 +8,19 @@ import { periodContaining } from "./period";
 // Changes to a day's overview made on the phone, with the backend's rules (GetDayOverviewUseCase).
 // Each function returns a new overview: the one it is given never changes.
 
-/** The overview of these habits, categories and pauses, with the experience the points add up to. */
+/** Those of a user who has not chosen anything yet, as on the server (Preferences.DEFAULT). */
+export const DEFAULT_PREFERENCES: Preferences = { badgesShown: true };
+
+/** The overview of these parts, with the experience the points of the habits add up to. */
 export function dayOverview(
     date: string,
     habits: readonly HabitProgress[],
     categories: readonly Category[] = [],
     pauses: readonly Pause[] = [],
+    preferences = DEFAULT_PREFERENCES,
 ): DayOverview {
     const points = habits.reduce((sum, habit) => sum + habit.points, 0);
-    return { date, habits, experience: experienceOf(points), categories, pauses };
+    return { date, habits, experience: experienceOf(points), categories, pauses, preferences };
 }
 
 /** The overview with these parts changed, and the others kept. */
@@ -24,8 +28,8 @@ function changed(
     overview: DayOverview,
     parts: Partial<Omit<DayOverview, "experience">>,
 ): DayOverview {
-    const { date, habits, categories, pauses } = { ...overview, ...parts };
-    return dayOverview(date, habits, categories, pauses);
+    const { date, habits, categories, pauses, preferences } = { ...overview, ...parts };
+    return dayOverview(date, habits, categories, pauses, preferences);
 }
 
 /** The user's categories, in their order: none in what the phone saved before they existed. */
@@ -36,6 +40,11 @@ export function categoriesOf(overview: DayOverview): readonly Category[] {
 /** The user's pauses, the oldest first: none in what the phone saved before they existed. */
 export function pausesOf(overview: DayOverview): readonly Pause[] {
     return overview.pauses ?? [];
+}
+
+/** The user's preferences: the default ones in what the phone saved before they existed. */
+export function preferencesOf(overview: DayOverview): Preferences {
+    return overview.preferences ?? DEFAULT_PREFERENCES;
 }
 
 /**
@@ -173,6 +182,11 @@ export function withPause(overview: DayOverview, pause: Pause): DayOverview {
 /** The overview without this pause; its streaks too wait for the server's answer. */
 export function withoutPause(overview: DayOverview, pauseId: string): DayOverview {
     return changed(overview, { pauses: pausesOf(overview).filter(({ id }) => id !== pauseId) });
+}
+
+/** The overview with these preferences instead of the ones before. */
+export function withPreferences(overview: DayOverview, preferences: Preferences): DayOverview {
+    return changed(overview, { preferences });
 }
 
 /** Sorted by name, ignoring case, like the server (Java's String.CASE_INSENSITIVE_ORDER). */

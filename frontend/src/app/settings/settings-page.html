@@ -67,7 +67,8 @@
                     class="switch"
                     type="checkbox"
                     role="switch"
-                    [checked]="preferences.badgesShown()"
+                    [checked]="badgesShown()"
+                    [disabled]="!known()"
                     (change)="toggleBadges()"
                 />
             </label>

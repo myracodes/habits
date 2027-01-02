@@ -8,8 +8,9 @@ import {
     withoutHabit,
     withoutPause,
     withPause,
+    withPreferences,
 } from "./day-overview";
-import { Category, CheckIn, DayOverview, Habit, Pause } from "./habit";
+import { Category, CheckIn, DayOverview, Habit, Pause, Preferences } from "./habit";
 import { withCheckIn, withoutCheckIn } from "./habit-progress";
 
 /**
@@ -27,7 +28,8 @@ export type Change =
     | { readonly type: "saveCategory"; readonly category: Category }
     | { readonly type: "deleteCategory"; readonly categoryId: string }
     | { readonly type: "savePause"; readonly pause: Pause }
-    | { readonly type: "deletePause"; readonly pauseId: string };
+    | { readonly type: "deletePause"; readonly pauseId: string }
+    | { readonly type: "savePreferences"; readonly preferences: Preferences };
 
 /**
  * The overview as it will be once the server has the change.
@@ -60,6 +62,8 @@ export function applyChange(overview: DayOverview, change: Change): DayOverview 
             return withPause(overview, change.pause);
         case "deletePause":
             return withoutPause(overview, change.pauseId);
+        case "savePreferences":
+            return withPreferences(overview, change.preferences);
     }
 }
 

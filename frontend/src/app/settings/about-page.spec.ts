@@ -45,7 +45,8 @@ describe("AboutPage", () => {
         expect([...data.querySelectorAll("li")].map((item) => item.textContent.trim())).toEqual([
             "ton e-mail et le jour de ta dernière connexion\u00a0;",
             "tes habitudes, tes catégories et les jours où tu les as faites\u00a0;",
-            "tes pauses de série\u00a0: leurs dates, et si c'est des vacances ou une maladie.",
+            "tes pauses de série\u00a0: leurs dates, et si c'est des vacances ou une maladie\u00a0;",
+            "si tu affiches ou non le niveau et les badges.",
         ]);
     });
 
